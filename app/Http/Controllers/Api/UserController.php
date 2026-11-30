@@ -213,9 +213,16 @@ class UserController extends ApiBaseController
             ]);
         }
 
+        $mailResult = app(\App\Services\MailService::class)->sendAccountCredentialsEmail(
+            $user,
+            (string) $data['password'],
+            'Agent'
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Sub Agent created successfully.',
+            'warning' => $mailResult['warning'],
             'data' => $user->load(['roles', 'permissions']),
             'redirect' => route('users.index'),
         ], 201);

@@ -9,6 +9,7 @@ use App\Observers\CustomerObserver;
 use App\Observers\LeadObserver;
 use App\Observers\StaffObserver;
 use App\Services\GoogleCalendarService;
+use App\Services\MailService;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Pagination\Paginator::useBootstrapFive();
+
+        if (!app()->runningUnitTests() && config('mail.verify_on_startup', false)) {
+            app(MailService::class)->verifyOnStartup();
+        }
 
         \App\Models\Deal::observe(\App\Observers\DealObserver::class);
         Customer::observe(CustomerObserver::class);

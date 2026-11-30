@@ -97,10 +97,16 @@ class TeamMemberController extends Controller
             auth()->id()
         );
 
+        $createdUser = User::query()->find($newId);
+        $mailResult = $createdUser
+            ? app(\App\Services\MailService::class)->sendAccountCredentialsEmail($createdUser, (string) $payload['password'], 'Team Member')
+            : ['dispatched' => false, 'warning' => null];
+
         return response()->json([
             'status' => true,
             'message' => 'Team member created successfully',
             'id' => $newId,
+            'warning' => $mailResult['warning'],
         ]);
     }
 
