@@ -40,7 +40,7 @@
                                 Hello {{ $userName }},
                             </h1>
                             <p style="margin:0 0 20px 0; font-size:15px; line-height:1.6; color:#334155;">
-                                Your <strong>{{ $roleLabel }}</strong> account has been created on the <strong>Riskon Insurance CRM</strong>. Below are your temporary login credentials to get started:
+                                Your <strong>{{ $roleLabel }}</strong> account has been created on the <strong>Riskon Insurance CRM</strong>. Below are your login credentials to get started:
                             </p>
 
                             <!-- Credentials Table -->
@@ -71,7 +71,7 @@
                                 </tr>
                                 <tr>
                                     <td style="padding:14px 18px; font-size:13px; font-weight:600; color:#64748b;">
-                                        Temporary Password
+                                        Password
                                     </td>
                                     <td style="padding:14px 18px; font-size:14px; font-family:'Courier New', Courier, monospace; font-weight:700; color:#0f172a;">
                                         {{ $plainPassword }}
@@ -80,12 +80,18 @@
                             </table>
 
                             <!-- CTA Button -->
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
                                 <tr>
-                                    <td align="center" style="border-radius:8px; background-color:#0f172a;">
-                                        <a href="{{ $loginUrl }}" target="_blank" style="display:inline-block; padding:13px 26px; font-size:14px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:8px;">
-                                            Login to Riskon
-                                        </a>
+                                    <td align="right">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                            <tr>
+                                                <td align="center" style="border-radius:8px; background-color:#0f172a;">
+                                                    <a href="{{ $loginUrl }}" target="_blank" style="display:inline-block; padding:13px 26px; font-size:14px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:8px;">
+                                                        Login to Riskon
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </table>
                                     </td>
                                 </tr>
                             </table>
@@ -94,7 +100,7 @@
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fffbeb; border:1px solid #fde68a; border-radius:8px;">
                                 <tr>
                                     <td style="padding:14px 16px; font-size:13px; line-height:1.5; color:#92400e;">
-                                        <strong>Security Notice:</strong> For your account safety, please log in and change this temporary password immediately from your profile settings. Never share your password with anyone.
+                                        <strong>Security Notice:</strong> For your account safety, please log in and change your password immediately from your profile settings. Never share your password with anyone.
                                     </td>
                                 </tr>
                             </table>

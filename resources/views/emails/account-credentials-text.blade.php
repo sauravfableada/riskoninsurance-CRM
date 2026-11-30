@@ -6,12 +6,12 @@ Login Credentials:
 - Name: {{ $userName }}
 - Email: {{ $userEmail }}
 - Phone: {{ $userPhone }}
-- Temporary Password: {{ $plainPassword }}
+- Password: {{ $plainPassword }}
 
 Login to Riskon: {{ $loginUrl }}
 
 Security Notice:
-For your security, please change your temporary password immediately after your first login.
+For your security, please change your password immediately after your first login.
 
 Need help? Contact support at {{ $supportEmail }}.
 
