@@ -37,12 +37,12 @@ return [
         'smtp' => [
             'transport' => 'smtp',
             'url' => env('MAIL_URL'),
-            'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
-            'port' => env('MAIL_PORT', 587),
-            'encryption' => env('MAIL_ENCRYPTION', 'tls'),
-            'username' => env('MAIL_USERNAME'),
-            'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'host' => env('SMTP_HOST', env('MAIL_HOST', 'smtp.mailgun.org')),
+            'port' => (int) env('SMTP_PORT', env('MAIL_PORT', 587)),
+            'encryption' => env('SMTP_ENCRYPTION', env('MAIL_ENCRYPTION', 'tls')),
+            'username' => env('SMTP_USER', env('MAIL_USERNAME')),
+            'password' => env('SMTP_PASS', env('MAIL_PASSWORD')),
+            'timeout' => (int) env('SMTP_TIMEOUT', 15),
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
@@ -120,9 +120,13 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => env('SMTP_FROM', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+        'name' => env('SMTP_FROM_NAME', env('MAIL_FROM_NAME', 'Riskon Insurance')),
     ],
+
+    'login_url' => env('APP_LOGIN_URL', rtrim((string) env('APP_URL', 'http://127.0.0.1:8000'), '/') . '/login'),
+
+    'verify_on_startup' => env('SMTP_VERIFY_ON_STARTUP', false),
 
     /*
     |--------------------------------------------------------------------------
