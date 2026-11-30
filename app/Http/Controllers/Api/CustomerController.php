@@ -159,12 +159,12 @@ class CustomerController extends Controller
         try {
             $rules = [
                 'name' => ['required', 'string', 'max:255'],
-                'email' => ['nullable', 'email', 'max:255', Rule::unique('customers', 'email')->whereNull('deleted_at')],
+                'email' => ['nullable', 'string', 'max:255'],
                 'password' => ['nullable', 'string', 'min:6'],
-                'country_code' => ['nullable', 'regex:/^\+[0-9]{1,4}$/'],
-                'phone' => ['required', 'regex:/^\+[0-9]{5,19}$/', Rule::unique('customers', 'phone')->whereNull('deleted_at')],
-                'whatsapp_country_code' => ['nullable', 'regex:/^\+[0-9]{1,4}$/'],
-                'whatsapp' => ['nullable', 'regex:/^\+[0-9]{5,19}$/'],
+                'country_code' => ['nullable', 'string', 'max:10'],
+                'phone' => ['nullable', 'string', 'max:50'],
+                'whatsapp_country_code' => ['nullable', 'string', 'max:10'],
+                'whatsapp' => ['nullable', 'string', 'max:50'],
                 'address' => ['nullable', 'string'],
                 'dob' => ['nullable', 'date'],
                 'anniversary_date' => ['nullable', 'date'],
@@ -263,12 +263,12 @@ class CustomerController extends Controller
         try {
             $rules = [
                 'name' => ['required', 'string', 'max:255'],
-                'email' => ['nullable', 'email', 'max:255', Rule::unique('customers', 'email')->ignore($customer->id)->whereNull('deleted_at')],
+                'email' => ['nullable', 'string', 'max:255'],
                 'password' => ['nullable', 'string', 'min:6'],
-                'country_code' => ['nullable', 'regex:/^\+[0-9]{1,4}$/'],
-                'phone' => ['required', 'regex:/^\+[0-9]{5,19}$/', Rule::unique('customers', 'phone')->ignore($customer->id)->whereNull('deleted_at')],
-                'whatsapp_country_code' => ['nullable', 'regex:/^\+[0-9]{1,4}$/'],
-                'whatsapp' => ['nullable', 'regex:/^\+[0-9]{5,19}$/'],
+                'country_code' => ['nullable', 'string', 'max:10'],
+                'phone' => ['nullable', 'string', 'max:50'],
+                'whatsapp_country_code' => ['nullable', 'string', 'max:10'],
+                'whatsapp' => ['nullable', 'string', 'max:50'],
                 'address' => ['nullable', 'string'],
                 'dob' => ['nullable', 'date'],
                 'anniversary_date' => ['nullable', 'date'],
@@ -438,16 +438,9 @@ class CustomerController extends Controller
             $email = trim((string) ($rowData['email'] ?? ''));
             $phone = trim((string) ($rowData['phone'] ?? ''));
 
-            if ($name === '' || ($email === '' && $phone === '')) {
+            if ($name === '') {
                 $skipped++;
-                $errors[] = "Row {$rowNumber}: Name and either Email or Phone are required.";
-                continue;
-            }
-
-            // Basic email validation if provided
-            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $skipped++;
-                $errors[] = "Row {$rowNumber}: Invalid email format.";
+                $errors[] = "Row {$rowNumber}: Name is required.";
                 continue;
             }
 
@@ -529,14 +522,27 @@ class CustomerController extends Controller
     {
         $countryCode = (string) $request->input('country_code', $customer?->country_code ?: '+91');
         $whatsappCountryCode = (string) $request->input('whatsapp_country_code', $customer?->whatsapp_country_code ?: '+91');
-        $phone = preg_replace('/\D+/', '', (string) $request->input('phone', ''));
-        $whatsapp = preg_replace('/\D+/', '', (string) $request->input('whatsapp', ''));
+        $rawPhone = $request->input('phone');
+        $rawWhatsapp = $request->input('whatsapp');
+
+        $phone = ($rawPhone !== null && trim((string)$rawPhone) !== '') ? trim((string)$rawPhone) : null;
+        $whatsapp = ($rawWhatsapp !== null && trim((string)$rawWhatsapp) !== '') ? trim((string)$rawWhatsapp) : null;
+
+        if ($phone !== null && !str_starts_with($phone, '+')) {
+            $digits = preg_replace('/\D+/', '', $phone);
+            $phone = $digits !== '' ? $countryCode . $digits : $phone;
+        }
+
+        if ($whatsapp !== null && !str_starts_with($whatsapp, '+')) {
+            $wDigits = preg_replace('/\D+/', '', $whatsapp);
+            $whatsapp = $wDigits !== '' ? $whatsappCountryCode . $wDigits : $whatsapp;
+        }
 
         $request->merge([
             'country_code' => $countryCode,
-            'phone' => $phone !== '' ? $countryCode . $phone : null,
+            'phone' => $phone,
             'whatsapp_country_code' => $whatsappCountryCode,
-            'whatsapp' => $whatsapp !== '' ? $whatsappCountryCode . $whatsapp : null,
+            'whatsapp' => $whatsapp,
         ]);
     }
 }

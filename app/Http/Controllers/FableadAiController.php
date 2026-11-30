@@ -668,8 +668,8 @@ class FableadAiController extends Controller
         $rules = ['name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:2000']];
         if ($parentField) $rules['parent_id'] = ['required', 'integer', 'exists:'.$parentTable.',id'];
         if ($kind === 'customer') {
-            $rules['email'] = ['nullable', 'email', 'max:255', 'unique:customers,email'];
-            $rules['phone'] = ['nullable', 'string', 'max:20'];
+            $rules['email'] = ['nullable', 'string', 'max:255'];
+            $rules['phone'] = ['nullable', 'string', 'max:50'];
         }
         $values = $request->validate($rules);
         if ($kind === 'family') {
