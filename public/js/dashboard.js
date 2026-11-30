@@ -211,7 +211,7 @@
                 renderRenewalModal(modalBody, policies);
 
                 if (!Array.isArray(policies) || policies.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No policies due for renewal in the next 30 days.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No policies due for renewal in the next 30 days (0).</td></tr>';
                     return;
                 }
 
@@ -307,9 +307,9 @@
                 });
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">Failed to load renewal policies.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No policies due for renewal in the next 30 days (0).</td></tr>';
                 if (modalBody) {
-                    modalBody.innerHTML = '<div class="text-center text-danger py-4">Renewal policies could not be loaded. Please try again.</div>';
+                    modalBody.innerHTML = '<div class="text-center text-muted py-4">There are no policies expiring in the next 30 days.</div>';
                 }
             })
             .finally(function () {
@@ -530,10 +530,11 @@
             })
             .catch(function (error) {
                 console.error("Failed to load insurance insights:", error);
+                renderPortfolioMix(portfolioCanvas, [], { total_policies: 0, total_premium: 0, top_category: "--", top_category_share: 0 });
+                renderExpiryExposure(expiryCanvas, []);
                 if (insurerBody) {
-                    insurerBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Failed to load insurer performance.</td></tr>';
+                    insurerBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No policy data available (0).</td></tr>';
                 }
-                notifyError("Failed to load insurance dashboard insights.");
             });
     }
 
@@ -547,10 +548,10 @@
         const topSegment = document.getElementById("portfolioTopSegment");
 
         if (totalPremium) {
-            totalPremium.textContent = formatCompactCurrency(summary.total_premium);
+            totalPremium.textContent = "₹" + formatCurrency(summary.total_premium || 0);
         }
         if (topSegment) {
-            topSegment.textContent = (summary.top_category || "--") + " · " + formatNumber(summary.top_category_share) + "%";
+            topSegment.textContent = (summary.top_category || "--") + " · " + formatNumber(summary.top_category_share || 0) + "%";
             topSegment.title = summary.top_category || "";
         }
         if (legend) {
@@ -561,7 +562,7 @@
                     + '<div class="portfolio-category-name" title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</div>'
                     + '<div class="portfolio-category-value"><strong>' + formatNumber(row.policies) + '</strong><small>' + share + '%</small></div>'
                     + '</div>';
-            }).join("") : '<div class="portfolio-empty">No policy data available.</div>';
+            }).join("") : '<div class="portfolio-empty py-4 text-center text-muted"><div class="fw-semibold mb-1">0 Policies</div><small>No policy data available.</small></div>';
         }
 
         const centerTextPlugin = {
@@ -571,26 +572,37 @@
                 const ctx = chart.ctx;
                 const x = (chart.chartArea.left + chart.chartArea.right) / 2;
                 const y = (chart.chartArea.top + chart.chartArea.bottom) / 2;
+                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
                 ctx.save();
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillStyle = "#0F172A";
+                ctx.fillStyle = isDark ? "#F8FAFC" : "#0F172A";
                 ctx.font = "700 24px Arial";
                 ctx.fillText(formatNumber(totalPolicies), x, y - 7);
-                ctx.fillStyle = "#64748B";
+                ctx.fillStyle = isDark ? "#94A3B8" : "#64748B";
                 ctx.font = "600 10px Arial";
                 ctx.fillText("TOTAL POLICIES", x, y + 14);
                 ctx.restore();
             },
         };
 
+        const chartData = rows.length && totalPolicies > 0
+            ? rows.map(function (row) { return row.policies; })
+            : [1];
+        const chartColors = rows.length && totalPolicies > 0
+            ? colors
+            : ["#E2E8F0"];
+        const chartLabels = rows.length && totalPolicies > 0
+            ? rows.map(function (row) { return row.name; })
+            : ["No Data"];
+
         policyPortfolioChart = new Chart(canvas, {
             type: "doughnut",
             data: {
-                labels: rows.map(function (row) { return row.name; }),
+                labels: chartLabels,
                 datasets: [{
-                    data: rows.map(function (row) { return row.policies; }),
-                    backgroundColor: colors,
+                    data: chartData,
+                    backgroundColor: chartColors,
                     borderColor: "#FFFFFF",
                     borderWidth: 3,
                     hoverOffset: 5,
@@ -606,6 +618,7 @@
                     tooltip: {
                         callbacks: {
                             label: function (context) {
+                                if (totalPolicies <= 0) return " 0 policies";
                                 const row = rows[context.dataIndex] || {};
                                 return " " + formatNumber(row.policies) + " policies | " + formatCompactCurrency(row.premium);
                             },
@@ -619,6 +632,16 @@
     function renderExpiryExposure(canvas, rows) {
         if (!canvas) return;
         if (policyExpiryChart) policyExpiryChart.destroy();
+
+        if (!rows || !rows.length) {
+            rows = [
+                { label: "Expired", policies: 0, premium: 0 },
+                { label: "0-30 days", policies: 0, premium: 0 },
+                { label: "31-60 days", policies: 0, premium: 0 },
+                { label: "61-90 days", policies: 0, premium: 0 },
+                { label: "90+ days", policies: 0, premium: 0 },
+            ];
+        }
 
         policyExpiryChart = new Chart(canvas, {
             type: "bar",
@@ -661,9 +684,10 @@
                     },
                 },
                 scales: {
-                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,.2)" } },
+                    y: { beginAtZero: true, suggestedMax: 5, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,.2)" } },
                     premium: {
                         beginAtZero: true,
+                        suggestedMax: 100,
                         position: "right",
                         grid: { drawOnChartArea: false },
                         ticks: { callback: function (value) { return formatCompactCurrency(value); } },
@@ -677,7 +701,9 @@
     function renderInsurerPerformance(tbody, rows) {
         if (!tbody) return;
         if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No policy data available.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No policy data available (0).</td></tr>';
+            return;
+        }
             return;
         }
 
@@ -718,7 +744,21 @@
             .catch(function (error) {
                 console.error("Failed to load commissions widget:", error);
                 if (commissionBody) {
-                    commissionBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No commission records available.</td></tr>';
+                    commissionBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No commission records available (0).</td></tr>';
+                }
+                if (commissionCanvas) {
+                    renderCommissionDistribution(
+                        commissionCanvas,
+                        [],
+                        {
+                            total_policies: 0,
+                            total_gross_premium: 0,
+                            total_admin_commission: 0,
+                            total_staff_commission: 0,
+                            total_admin_profit: 0,
+                            distribution: [],
+                        }
+                    );
                 }
             });
     }

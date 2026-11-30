@@ -3,14 +3,8 @@
  * Handles dark/light mode switching and persistence.
  */
 (function () {
-    // Migrate to dark theme if first time running updated theme
-    if (!localStorage.getItem('crm-theme-version-2')) {
-        localStorage.setItem('crm-theme', 'dark');
-        localStorage.setItem('crm-theme-version-2', 'true');
-    }
-
-    // 1. Initial theme application (defaults to 'dark' for sleek Black & White theme)
-    const savedTheme = localStorage.getItem('crm-theme') || 'dark';
+    // 1. Initial theme application (defaults to 'light')
+    const savedTheme = localStorage.getItem('crm-theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     // 2. Initialize interactive elements when DOM is ready
@@ -34,7 +28,7 @@
         }
 
         // Synchronize icon state with current theme
-        const currentTheme = localStorage.getItem('crm-theme') || 'dark';
+        const currentTheme = localStorage.getItem('crm-theme') || 'light';
         applyTheme(currentTheme);
 
         // Toggle event listener

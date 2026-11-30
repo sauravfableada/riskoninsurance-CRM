@@ -109,6 +109,27 @@
         .login-card {
             width: 100%;
             max-width: 450px;
+            background: #ffffff !important;
+            color: #1e293b !important;
+        }
+
+        .login-card .form-control {
+            background-color: #ffffff !important;
+            color: #1e293b !important;
+            border: 2px solid #e2e8f0 !important;
+        }
+
+        .login-card .form-label {
+            color: #1e293b !important;
+        }
+
+        .login-card .small-desc,
+        .login-card .text-muted {
+            color: #64748b !important;
+        }
+
+        .login-card .login-title {
+            color: #17234a !important;
         }
 
         .form-control {
