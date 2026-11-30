@@ -195,7 +195,7 @@ class SmtpAndCredentialsMailTest extends TestCase
         $this->assertStringContainsString('Team Member', $html);
         $this->assertStringContainsString('Login to Riskon', $html);
         $this->assertStringContainsString('https://crm.riskon.test/login', $html);
-        $this->assertStringContainsString('change this temporary password', $html);
+        $this->assertStringContainsString('change your password', $html);
 
         $this->assertStringContainsString('TempPass@123', $text);
         $this->assertStringContainsString('https://crm.riskon.test/login', $text);

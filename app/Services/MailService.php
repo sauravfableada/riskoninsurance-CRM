@@ -133,6 +133,8 @@ class MailService
         }
 
         try {
+            $this->fallbackMailService->configurePrimaryMailer();
+
             $mailable = new AccountCredentialsMail(
                 userName: (string) $user->name,
                 userEmail: (string) $user->email,
