@@ -30,9 +30,9 @@
 
                             <!-- Header -->
                             <div class="text-center">
-                                <img src="{{ env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/logo/fableadLogo.png' : '/logo/fableadLogo.png' }}"
-                                    alt="Fablead Logo" class="mb-2 mb-md-3 logo-img">
-                                <p class="text-muted mb-0 small-desc">Welcome to Fablead Insurance CRM. Manage clients,
+                                <img src="{{ asset('logo/riskon_logo.png') }}"
+                                    alt="Riskon Insurance" class="mb-2 mb-md-3 logo-img" style="max-height: 52px; object-fit: contain;">
+                                <p class="text-muted mb-0 small-desc">Welcome to Riskon Insurance CRM. Manage clients,
                                     policies, and renewals with ease.</p>
                             </div>
 
@@ -88,7 +88,7 @@
                                 <!-- Login Button -->
                                 <div class="d-grid">
                                     <button type="submit" class="btn btn-lg fw-semibold text-white"
-                                        style="background: linear-gradient(135deg, #2b3a69, #182244); border: none;">
+                                        style="background: linear-gradient(135deg, #F59E0B, #D97706); border: none; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);">
                                         Sign In
                                     </button>
                                 </div>
@@ -129,8 +129,8 @@
         }
 
         .form-control:focus {
-            border-color: #17234a;
-            box-shadow: 0 0 0 4px rgba(27, 28, 77, 0.12);
+            border-color: #F59E0B;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
         }
 
         .logo-img {

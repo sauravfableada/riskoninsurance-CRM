@@ -9,15 +9,15 @@
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 8px 13px;
-    border: 1px solid #bdd0e8;
-    border-radius: 9px;
-    background: #edf3fb;
-    color: #174b84;
+    padding: 8px 14px;
+    border: 1.5px solid #F59E0B;
+    border-radius: 10px;
+    background: #FFFBEB;
+    color: #D97706;
     font-weight: 700;
     font-size: .9rem;
-    box-shadow: 0 2px 5px rgba(34, 75, 120, .06);
-    transition: background .2s, box-shadow .2s;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, .15);
+    transition: all .2s ease;
 }
 .dashboard-renewal-button-icon {
     display: inline-flex;
@@ -25,20 +25,22 @@
     justify-content: center;
     width: 27px;
     height: 27px;
-    border-radius: 5px;
-    background: #dfeaf8;
+    border-radius: 6px;
+    background: #FEF3C7;
+    color: #F59E0B;
 }
-.dashboard-renewal-button:hover { background: #dfeaf8; color: #123f72; border-color: #9bb9dd; }
-.dashboard-renewal-button:focus-visible { outline: 3px solid #8eb8ec; outline-offset: 3px; }
+.dashboard-renewal-button:hover { background: #F59E0B; color: #FFFFFF; border-color: #D97706; box-shadow: 0 4px 12px rgba(245, 158, 11, .3); }
+.dashboard-renewal-button:hover .dashboard-renewal-button-icon { background: rgba(255,255,255,0.25); color: #fff; }
+.dashboard-renewal-button:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; }
 .dashboard-overview-header { margin-bottom: 12px !important; }
 #dashboardStats { margin-bottom: 0 !important; --bs-gutter-y: 10px; }
 .dashboard-page .policy-tabs { margin-top: 20px !important; }
 #dashboardStats > div > a { display: block; height: 100%; }
-#dashboardStats .metric-card { border: 1px solid #d9e1eb; border-left: 4px solid var(--metric-accent); border-radius: 18px; background: linear-gradient(120deg, #f9fafb 0%, var(--metric-background) 100%); }
-#dashboardStats .metric-card-customers { --metric-accent: #3c6b99; --metric-background: #e8edf3; }
-#dashboardStats .metric-card-policies { --metric-accent: #8063a8; --metric-background: #eee9f2; }
-#dashboardStats .metric-card-active { --metric-accent: #ae7b30; --metric-background: #f1ece3; }
-#dashboardStats .metric-card-renewals { --metric-accent: #ae7b30; --metric-background: #f1ece3; }
+#dashboardStats .metric-card { border: 1px solid #E5E7EB; border-left: 4px solid var(--metric-accent); border-radius: 18px; background: linear-gradient(120deg, #FFFFFF 0%, var(--metric-background) 100%); box-shadow: 0 2px 8px rgba(15, 23, 42, .04); }
+#dashboardStats .metric-card-customers { --metric-accent: #2563EB; --metric-background: #EFF6FF; }
+#dashboardStats .metric-card-policies { --metric-accent: #F59E0B; --metric-background: #FFFBEB; }
+#dashboardStats .metric-card-active { --metric-accent: #10B981; --metric-background: #ECFDF5; }
+#dashboardStats .metric-card-renewals { --metric-accent: #F59E0B; --metric-background: #FFFBEB; }
 #dashboardStats .card-body { padding: 16px 22px; min-height: 132px; display: flex; flex-direction: column; justify-content: center; }
 #dashboardStats .metric-label { text-transform: none; letter-spacing: 0; font-size: .92rem; font-weight: 650; color: #5d7189; margin-bottom: 6px !important; }
 #dashboardStats .metric-value { color: #0b213b; font-size: 2.2rem; }

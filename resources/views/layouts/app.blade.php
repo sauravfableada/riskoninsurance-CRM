@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 
 <head>
     <meta charset="utf-8">
@@ -37,7 +37,7 @@
     <link rel="apple-touch-icon" sizes="512x512" href="{{ $icon512 }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -71,18 +71,38 @@
         }
 
         .crm-top-actions .header-menu-btn {
-            background-color: #0f172a;
-            border-color: #0f172a;
-            color: #ffffff;
+            background-color: #F59E0B !important;
+            border: 1.5px solid #F59E0B !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            transition: all 0.25s ease !important;
+        }
+
+        .crm-top-actions .header-menu-btn i,
+        .crm-top-actions .header-menu-btn svg,
+        .crm-top-actions .header-menu-btn span {
+            color: #ffffff !important;
+            transition: color 0.25s ease !important;
         }
 
         .crm-top-actions .header-menu-btn:hover,
         .crm-top-actions .header-menu-btn:focus,
         .crm-top-actions .header-menu-btn:active,
         .crm-top-actions .header-menu-btn.show {
-            background-color: #0f172a;
-            border-color: #0f172a;
-            color: #ffffff;
+            background-color: #ffffff !important;
+            border-color: #F59E0B !important;
+            color: #F59E0B !important;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35) !important;
+            transform: translateY(-1px);
+        }
+
+        .crm-top-actions .header-menu-btn:hover i,
+        .crm-top-actions .header-menu-btn:hover svg,
+        .crm-top-actions .header-menu-btn:hover span,
+        .crm-top-actions .header-menu-btn:focus i,
+        .crm-top-actions .header-menu-btn:focus svg,
+        .crm-top-actions .header-menu-btn:focus span {
+            color: #F59E0B !important;
         }
 
         @media (max-width: 576px) {
@@ -271,24 +291,14 @@
             <aside class="crm-sidebar shadow-sm" id="sidenav-main" style="min-width: 260px">
                 <div class="sidenav-header sidebar-logo-header">
                     <a class="navbar-brand sidebar-logo-card" href="{{ route('dashboard') }}" aria-label="Go to dashboard">
-                        <img src="{{ $companyLogoUrl ?? asset('logo/fableadcrmLogo.png') }}"
+                        <img src="{{ $companyLogoUrl ?? asset('logo/riskon_logo.png') }}"
                             class="sidebar-company-logo"
-                            alt="{{ $companyName ? $companyName . ' logo' : 'Company logo' }}">
-                        <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/policysarthi-favicon.jpg' : '/images/template/policysarthi-favicon.jpg') }}"
+                            alt="{{ $companyName ? $companyName . ' logo' : 'Riskon Insurance logo' }}">
+                        <img src="{{ $shortCompanyLogoUrl ?? asset('logo/riskon_icon.png') }}"
                             class="sidebar-compact-logo"
-                            alt="AKP Insurance">
+                            alt="{{ $companyName ?: 'Riskon Insurance' }}">
                     </a>
                 </div>
-
-                @if(!$isCustomerUser)
-                <div class="sidenav-header" style="padding: 0px 8px;">
-                    <div class="profile-card brand-card">
-                        <img src="{{ $shortCompanyLogoUrl ?? (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/akpfavicon.png' : '/images/template/akpfavicon.png') }}"
-                            class="brand-logo-icon" alt="CRM Logo">
-                        <span class="brand-logo-text capitalize" title="{{ strtoupper($authUser?->name ?? 'FableadCRM') }}">{{ strtoupper($authUser?->name ?? 'FableadCRM') }}</span>
-                    </div>
-                </div>
-                @endif
 
                 <nav class="navbar-nav overflow-x-hidden" id="sidebar-nav" style="padding: 0px 8px; padding-bottom:25px;"
                      data-user-id="{{ auth()->id() }}" data-is-admin="{{ (!$isCustomerUser && auth()->user()?->isAdmin()) ? '1' : '0' }}">
@@ -1048,9 +1058,9 @@
                             </div>
                             @else
                             <a class="navbar-brand me-3 d-flex align-items-center" href="{{ route('customer.portal.dashboard') }}">
-                                <img src="{{ $companyLogoUrl ?? asset('logo/fableadcrmLogo.png') }}"
+                                <img src="{{ $companyLogoUrl ?? asset('logo/riskon_logo.png') }}"
                                     style="height: 38px; max-width: 170px; object-fit: contain;"
-                                    alt="Logo">
+                                    alt="{{ $companyName ?: 'Riskon Insurance' }}">
                             </a>
                             <div class="vr mx-2 text-muted opacity-25 d-none d-sm-block" style="height: 32px;"></div>
                             <div class="ms-2 d-none d-sm-block text-nowrap">
@@ -1089,14 +1099,14 @@
                         <div class="crm-top-actions">
                             @if(!$isCustomerUser)
                             <button type="button"
-                                class="btn top-action-btn premium-btn d-none d-lg-inline-flex flex-column align-items-center justify-content-center text-center lh-sm px-3 py-1"
+                                class="btn top-action-btn premium-btn d-none d-lg-inline-flex flex-column align-items-center justify-content-center text-center lh-sm px-2.5 py-0.5"
                                 data-bs-toggle="modal" data-bs-target="#subscriptionPlanModal"
                                 aria-label="View subscription plan details">
                                 <div class="d-inline-flex align-items-center gap-1">
-                                    <i class="fa-solid fa-crown" style="font-size: 0.85rem;"></i>
-                                    <span class="fw-semibold" style="font-size: 0.85rem;">{{ $currentPlanDisplayName ?? 'Basic Plan' }}</span>
+                                    <i class="fa-solid fa-crown" style="font-size: 0.70rem;"></i>
+                                    <span class="fw-semibold" style="font-size: 0.74rem; letter-spacing: 0.01em;">{{ $currentPlanDisplayName ?? 'Basic Plan' }}</span>
                                 </div>
-                                <span class="text-white-50" style="font-size: 0.65rem;">Expires: {{ $currentPlanExpiresAt?->format('d-m-Y') ?? '31-12-2026' }}</span>
+                                <span class="text-white-50" style="font-size: 0.58rem; opacity: 0.85;">Expires: {{ $currentPlanExpiresAt?->format('d-m-Y') ?? '31-12-2026' }}</span>
                             </button>
 
                             @if($authUser?->hasMatrixPermission('view_policies'))

@@ -146,8 +146,8 @@ class AppServiceProvider extends ServiceProvider
                 $shortCompanyLogoPath = \App\Models\Setting::query()->where('key', 'short_company_logo_path')->value('value');
                 $companyName = \App\Models\Setting::query()->where('key', 'company_name')->value('value');
                 
-                $defaultLogo = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/fableadcrmLogo.png');
-                $defaultFavicon = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'images/template/crmfavicon.png');
+                $defaultLogo = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_logo.png');
+                $defaultFavicon = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_icon.png');
                 
                 $companyLogoUrl = $companyLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($companyLogoPath)
                     ? route('profile.company_logo.image') . '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($companyLogoPath)
@@ -155,10 +155,10 @@ class AppServiceProvider extends ServiceProvider
 
                 $shortCompanyLogoUrl = $shortCompanyLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($shortCompanyLogoPath)
                     ? route('profile.short_company_logo.image') . '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($shortCompanyLogoPath)
-                    : null;
+                    : $defaultFavicon;
                     
-                $companyFaviconUrl = $companyLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($companyLogoPath)
-                    ? route('profile.company_logo.image') . '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($companyLogoPath)
+                $companyFaviconUrl = $shortCompanyLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($shortCompanyLogoPath)
+                    ? route('profile.short_company_logo.image') . '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($shortCompanyLogoPath)
                     : $defaultFavicon;
 
                 $companySignaturePath = \App\Models\Setting::query()->where('key', 'company_signature_path')->value('value');
@@ -166,9 +166,9 @@ class AppServiceProvider extends ServiceProvider
                     ? route('settings.signature.image') . '?v=' . time()
                     : null;
             } catch (\Throwable $e) {
-                $companyLogoUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/fableadcrmLogo.png');
-                $shortCompanyLogoUrl = null;
-                $companyFaviconUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'images/template/crmfavicon.png');
+                $companyLogoUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_logo.png');
+                $shortCompanyLogoUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_icon.png');
+                $companyFaviconUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_icon.png');
                 $companySignatureUrl = null;
             }
 

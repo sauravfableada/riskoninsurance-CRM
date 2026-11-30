@@ -38,8 +38,8 @@
     @php
         $logoPath = $settings['company_logo_path']->value ?? null;
         $logoUrl = $logoPath && Storage::disk('public')->exists($logoPath)
-            ? asset($logoPath)
-            : (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png');
+            ? asset('storage/' . $logoPath)
+            : asset('logo/riskon_logo.png');
         $whatsappEnabled = ($settings['whatsapp_integration_enabled']->value ?? '0') === '1';
         $socialIntegrationsEnabled = ($settings['social_integrations_enabled']->value ?? '0') === '1';
         $googleConnectionEnabled = ($settings['google_connection_enabled']->value ?? '0') === '1';

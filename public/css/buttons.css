@@ -1,40 +1,138 @@
-.btn-dark-blue {
-    background-color: #0a2540;
-    border-color: #0a2540;
-    color: #fff;
-    font-weight: 700;
-    transition: all 0.3s ease;
+/* ── Riskon Brand Buttons (Button: #F59E0B Yellow, Font: White, Hover: White background) ── */
+.btn-primary,
+.btn-dark-blue,
+.btn-dark,
+.crm-top-actions .header-menu-btn,
+.master-header-btn,
+button[style*="#0f172a"],
+a[style*="#0f172a"] {
+    background-color: #F59E0B !important;
+    background: #F59E0B !important;
+    border: 1.5px solid #F59E0B !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    transition: all 0.25s ease !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    text-decoration: none !important;
 }
 
+.btn-primary i,
+.btn-primary svg,
+.btn-primary span,
+.btn-dark-blue i,
+.btn-dark-blue svg,
+.btn-dark-blue span,
+.btn-dark i,
+.btn-dark svg,
+.btn-dark span,
+.crm-top-actions .header-menu-btn i,
+.crm-top-actions .header-menu-btn svg,
+.crm-top-actions .header-menu-btn span,
+.master-header-btn i,
+.master-header-btn svg,
+.master-header-btn span,
+button[style*="#0f172a"] i,
+button[style*="#0f172a"] span {
+    color: #FFFFFF !important;
+    transition: color 0.25s ease !important;
+}
+
+/* ── Hover: White Background with Gold text & border ── */
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
 .btn-dark-blue:hover,
-.btn-dark-blue:focus {
-    background-color: #051c33;
-    border-color: #051c33;
-    color: #fff;
+.btn-dark-blue:focus,
+.btn-dark-blue:active,
+.btn-dark:hover,
+.btn-dark:focus,
+.btn-dark:active,
+.crm-top-actions .header-menu-btn:hover,
+.crm-top-actions .header-menu-btn:focus,
+.crm-top-actions .header-menu-btn:active,
+.crm-top-actions .header-menu-btn.show,
+.master-header-btn:hover,
+.master-header-btn:focus,
+.master-header-btn:active,
+button[style*="#0f172a"]:hover,
+button[style*="#0f172a"]:focus,
+a[style*="#0f172a"]:hover,
+a[style*="#0f172a"]:focus {
+    background-color: #FFFFFF !important;
+    background: #FFFFFF !important;
+    border-color: #F59E0B !important;
+    color: #F59E0B !important;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4) !important;
+    transform: translateY(-1px);
 }
 
-.btn-dark-blue:focus {
-    box-shadow: 0 0 0 0.25rem rgba(10, 37, 64, 0.5);
+.btn-primary:hover i,
+.btn-primary:hover svg,
+.btn-primary:hover span,
+.btn-primary:focus i,
+.btn-primary:focus svg,
+.btn-primary:focus span,
+.btn-dark-blue:hover i,
+.btn-dark-blue:hover svg,
+.btn-dark-blue:hover span,
+.btn-dark-blue:focus i,
+.btn-dark-blue:focus svg,
+.btn-dark-blue:focus span,
+.btn-dark:hover i,
+.btn-dark:hover svg,
+.btn-dark:hover span,
+.btn-dark:focus i,
+.btn-dark:focus svg,
+.btn-dark:focus span,
+.crm-top-actions .header-menu-btn:hover i,
+.crm-top-actions .header-menu-btn:hover svg,
+.crm-top-actions .header-menu-btn:hover span,
+.crm-top-actions .header-menu-btn:focus i,
+.crm-top-actions .header-menu-btn:focus svg,
+.crm-top-actions .header-menu-btn:focus span,
+.master-header-btn:hover i,
+.master-header-btn:hover svg,
+.master-header-btn:hover span,
+button[style*="#0f172a"]:hover i,
+button[style*="#0f172a"]:hover span {
+    color: #F59E0B !important;
+}
+
+.btn-outline-primary {
+    background-color: #FFFBEB !important;
+    border: 1.5px solid #F59E0B !important;
+    color: #D97706 !important;
+    font-weight: 600 !important;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background: #F59E0B !important;
+    border-color: #F59E0B !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    transform: translateY(-1px);
 }
 
 .btn-outline-dark-blue {
-    background-color: transparent;
-    border-color: var(--crm-border, #0a2540);
-    color: var(--crm-text-body, #0a2540);
-    font-weight: 700;
-    transition: all 0.3s ease;
+    background-color: transparent !important;
+    border: 1.5px solid #F59E0B !important;
+    color: #F59E0B !important;
+    font-weight: 700 !important;
+    transition: all 0.25s ease !important;
+    border-radius: 10px !important;
 }
 
 .btn-outline-dark-blue:hover,
 .btn-outline-dark-blue:focus {
-    background-color: var(--crm-bg-soft, #0a2540);
-    border-color: var(--crm-border, #0a2540);
-    color: var(--crm-text-dark, #fff);
-}
-
-.btn-outline-dark-blue:focus {
-    box-shadow: 0 0 0 0.25rem rgba(10, 37, 64, 0.5);
-    outline: none;
+    background-color: #FFFFFF !important;
+    border-color: #F59E0B !important;
+    color: #0F172A !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    transform: translateY(-1px);
 }
 
 .crm-status-pill {
@@ -51,14 +149,15 @@
 }
 
 [data-theme="dark"] .btn-outline-dark-blue {
-    color: #cbd5e1 !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #F59E0B !important;
+    border-color: #F59E0B !important;
     background: transparent !important;
 }
 
 [data-theme="dark"] .btn-outline-dark-blue:hover,
 [data-theme="dark"] .btn-outline-dark-blue:focus {
-    color: #fff !important;
-    background: rgba(59, 91, 219, 0.2) !important;
-    border-color: rgba(96, 165, 250, 0.35) !important;
+    color: #0F172A !important;
+    background: #FFFFFF !important;
+    border-color: #F59E0B !important;
+}
 }
