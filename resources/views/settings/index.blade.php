@@ -1238,8 +1238,13 @@
 
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
                                 <span id="smtpSettingsStatus" class="settings-form-status"></span>
-                                <button type="submit" class="btn btn-dark-blue settings-submit-btn">Save SMTP
-                                    Settings</button>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" id="verifySmtpBtn" class="btn btn-outline-dark-blue">
+                                        <i class="bi bi-plug me-1"></i>Test SMTP Connection
+                                    </button>
+                                    <button type="submit" class="btn btn-dark-blue settings-submit-btn">Save SMTP
+                                        Settings</button>
+                                </div>
                             </div>
                         </div>
                     </div>
