@@ -68,8 +68,9 @@
     }
     .tab-button.active,
     .year-tab-button.active {
-        background-color: #173b8a;
-        color: #fff;
+        background-color: #F59E0B !important;
+        border-color: #F59E0B !important;
+        color: #fff !important;
     }
     .nav-button {
         background-color: #fff;

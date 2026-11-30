@@ -30,8 +30,9 @@
 
                             <!-- Header -->
                             <div class="text-center">
-                                <img src="{{ asset('logo/riskon_logo.png') }}"
-                                    alt="Riskon Insurance" class="mb-2 mb-md-3 logo-img" style="max-height: 52px; object-fit: contain;">
+                                <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/logo/riskon_logo.png' }}"
+                                    alt="Riskon Insurance" class="mb-2 mb-md-3 logo-img" style="height: 84px; width: 84px; object-fit: contain;"
+                                    onerror="this.src='{{ asset('logo/riskon_logo.png') }}';">
                                 <p class="text-muted mb-0 small-desc">Welcome to Riskon Insurance CRM. Manage clients,
                                     policies, and renewals with ease.</p>
                             </div>
@@ -93,12 +94,6 @@
                                     </button>
                                 </div>
                             </form>
-
-                            <footer class="mt-3 mt-md-3 text-center text-muted login-footer">
-                                &copy; {{ date('Y') }} Copyright - <a href="https://www.fableadtechnolabs.com/"
-                                    target="_blank" rel="noopener noreferrer" class="text-muted">Fablead Developers
-                                    Technolab</a>
-                            </footer>
                         </div>
                     </div>
                 </div>
@@ -134,8 +129,11 @@
         }
 
         .logo-img {
-            max-height: 55px;
-            height: auto;
+            max-height: 85px;
+            height: 80px;
+            width: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
         }
 
         .small-desc {
@@ -154,7 +152,8 @@
 
         @media (min-width: 768px) {
             .logo-img {
-                max-height: 80px;
+                height: 86px;
+                max-height: 90px;
             }
 
             .small-desc {

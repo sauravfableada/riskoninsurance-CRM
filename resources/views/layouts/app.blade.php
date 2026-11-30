@@ -291,12 +291,14 @@
             <aside class="crm-sidebar shadow-sm" id="sidenav-main" style="min-width: 260px">
                 <div class="sidenav-header sidebar-logo-header">
                     <a class="navbar-brand sidebar-logo-card" href="{{ route('dashboard') }}" aria-label="Go to dashboard">
-                        <img src="{{ $companyLogoUrl ?? asset('logo/riskon_logo.png') }}"
+                        <img src="{{ ($publicPath ?: '') . '/logo/riskon_logo.png' }}"
                             class="sidebar-company-logo"
-                            alt="{{ $companyName ? $companyName . ' logo' : 'Riskon Insurance logo' }}">
-                        <img src="{{ $shortCompanyLogoUrl ?? asset('logo/riskon_icon.png') }}"
+                            alt="{{ $companyName ? $companyName . ' logo' : 'Riskon Insurance logo' }}"
+                            onerror="this.src='{{ asset('logo/riskon_logo.png') }}';">
+                        <img src="{{ ($publicPath ?: '') . '/logo/riskon_icon.png' }}"
                             class="sidebar-compact-logo"
-                            alt="{{ $companyName ?: 'Riskon Insurance' }}">
+                            alt="{{ $companyName ?: 'Riskon Insurance' }}"
+                            onerror="this.src='{{ asset('logo/riskon_icon.png') }}';">
                     </a>
                 </div>
 

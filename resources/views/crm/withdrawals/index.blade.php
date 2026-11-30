@@ -30,9 +30,9 @@
         background: rgba(255, 255, 255, 0.7);
     }
     .commission-type-pills .filter-type-btn.active {
-        background: #0a2540;
+        background: #F59E0B !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 6px rgba(10, 37, 64, 0.25) !important;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35) !important;
     }
 
     /* Select2 filter dropdown custom styling */

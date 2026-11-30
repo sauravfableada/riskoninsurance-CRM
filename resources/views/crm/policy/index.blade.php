@@ -301,9 +301,9 @@
     }
 
     .custom-pills .nav-link.active {
-        background: linear-gradient(45deg, #0d6efd, #4dabf7);
+        background: linear-gradient(135deg, #F59E0B, #D97706) !important;
         color: #fff !important;
-        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
     }
 
     /* KYC Document Icons */
@@ -538,12 +538,22 @@
         height: 46px;
     }
     .clear-policy-filters {
-        padding: 0 8px;
+        padding: 0 14px;
         white-space: nowrap;
         font-size: 14px;
-        background: #0f172a !important;
-        border-color: #0f172a !important;
+        font-weight: 700;
+        background: #F59E0B !important;
+        border-color: #F59E0B !important;
         color: #fff !important;
+        border-radius: 8px;
+        transition: all 0.25s ease;
+    }
+
+    .clear-policy-filters:hover,
+    .clear-policy-filters:focus {
+        background: #FFFFFF !important;
+        border-color: #F59E0B !important;
+        color: #F59E0B !important;
     }
 
     .custom-filter-card {
