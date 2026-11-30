@@ -13,41 +13,45 @@
 
 /* ── CSS Variables ─────────────────────────────────────────── */
 :root {
-    /* Brand */
-    --crm-accent: #3B5BDB;
-    --crm-accent-hover: #2F4AC0;
-    --crm-accent-glow: rgba(59, 91, 219, .28);
+    /* Brand — Official Riskon Insurance Theme (Dark Black & White) */
+    --crm-accent: #F59E0B;
+    --crm-accent-hover: #D97706;
+    --crm-accent-glow: rgba(245, 158, 11, .28);
+    --crm-primary: #F59E0B;
+    --crm-primary-dark: #D97706;
+    --crm-secondary: #FFFFFF;
+    --crm-royal-blue: #3B82F6;
 
     /* Semantic */
-    --crm-success: #34D399;
-    /* muted emerald */
-    --crm-warning: #FBBF24;
-    /* warm amber */
-    --crm-danger: #F87171;
+    --crm-success: #10B981;
+    /* emerald */
+    --crm-warning: #F59E0B;
+    /* riskon amber */
+    --crm-danger: #EF4444;
     /* soft red */
-    --crm-info: #60A5FA;
-    /* steel blue */
+    --crm-info: #38BDF8;
+    /* corporate blue */
 
-    /* Backgrounds */
-    --crm-bg-page: #F1F5F9;
-    --crm-bg-sidebar: #0F172A;
-    --crm-bg-topbar: rgba(255, 255, 255, .82);
-    --crm-bg-card: #FFFFFF;
-    --crm-bg-soft: #F8FAFC;
-    --crm-bg-input: #FFFFFF;
+    /* Backgrounds — Premium Dark Black & White */
+    --crm-bg-page: #000000;
+    --crm-bg-sidebar: #0B0F19;
+    --crm-bg-topbar: rgba(11, 15, 25, 0.96);
+    --crm-bg-card: #0F172A;
+    --crm-bg-soft: #1E293B;
+    --crm-bg-input: #111827;
 
-    /* Text */
-    --crm-text-dark: #0F172A;
-    --crm-text-body: #334155;
-    --crm-text-muted: #64748B;
-    --crm-sidebar-text: #94A3B8;
+    /* Text — High Contrast Crisp White */
+    --crm-text-dark: #FFFFFF;
+    --crm-text-body: #F1F5F9;
+    --crm-text-muted: #94A3B8;
+    --crm-sidebar-text: #CBD5E1;
 
     /* Borders & Shadows */
-    --crm-border: #E2E8F0;
-    --crm-border-subtle: rgba(148, 163, 184, .12);
-    --crm-shadow-sm: 0 1px 3px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .06);
-    --crm-shadow: 0 4px 12px rgba(15, 23, 42, .10);
-    --crm-shadow-lg: 0 10px 28px rgba(15, 23, 42, .14);
+    --crm-border: rgba(255, 255, 255, 0.08);
+    --crm-border-subtle: rgba(245, 158, 11, .2);
+    --crm-shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
+    --crm-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    --crm-shadow-lg: 0 10px 30px rgba(0, 0, 0, .6);
     --crm-shadow-accent: 0 4px 14px var(--crm-accent-glow);
 
     /* Radii */
@@ -68,18 +72,37 @@
 
 /* ── Dark Mode ─────────────────────────────────────────────── */
 [data-theme="dark"] {
-    --crm-bg-page: #0B1120;
-    --crm-bg-topbar: rgba(15, 23, 42, .92);
-    --crm-bg-card: #1E293B;
-    --crm-bg-soft: #0F172A;
-    --crm-bg-input: #0F172A;
-    --crm-text-dark: #F1F5F9;
-    --crm-text-body: #CBD5E1;
-    --crm-text-muted: #64748B;
-    --crm-border: rgba(148, 163, 184, .14);
-    --crm-shadow-sm: 0 1px 3px rgba(0, 0, 0, .3);
-    --crm-shadow: 0 4px 12px rgba(0, 0, 0, .35);
-    --crm-shadow-lg: 0 10px 28px rgba(0, 0, 0, .45);
+    --crm-bg-page: #000000;
+    --crm-bg-sidebar: #0B0F19;
+    --crm-bg-topbar: rgba(11, 15, 25, .96);
+    --crm-bg-card: #0F172A;
+    --crm-bg-soft: #1E293B;
+    --crm-bg-input: #111827;
+    --crm-text-dark: #FFFFFF;
+    --crm-text-body: #F1F5F9;
+    --crm-text-muted: #94A3B8;
+    --crm-sidebar-text: #CBD5E1;
+    --crm-border: rgba(255, 255, 255, .08);
+    --crm-border-subtle: rgba(245, 158, 11, .2);
+    --crm-shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
+    --crm-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    --crm-shadow-lg: 0 10px 30px rgba(0, 0, 0, .6);
+}
+
+/* ── Light Mode Toggle Support ─────────────────────────────── */
+[data-theme="light"] {
+    --crm-bg-page: #F8FAFC;
+    --crm-bg-sidebar: #0B132B;
+    --crm-bg-topbar: rgba(255, 255, 255, .96);
+    --crm-bg-card: #FFFFFF;
+    --crm-bg-soft: #FFFBEB;
+    --crm-bg-input: #FFFFFF;
+    --crm-text-dark: #111827;
+    --crm-text-body: #374151;
+    --crm-text-muted: #6B7280;
+    --crm-sidebar-text: #94A3B8;
+    --crm-border: #E5E7EB;
+    --crm-border-subtle: rgba(245, 158, 11, .15);
 }
 
 /* ── Base ──────────────────────────────────────────────────── */
@@ -90,7 +113,7 @@
 }
 
 body {
-    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
     background-color: var(--crm-bg-page);
     color: var(--crm-text-body);
     -webkit-font-smoothing: antialiased;
@@ -160,34 +183,48 @@ a {
 
 .sidebar-logo-card {
     width: 100%;
-    height: 82px;
+    height: 88px;
     margin: 0;
-    padding: 10px 14px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transition: var(--crm-ease);
+}
+
+.sidebar-logo-card:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(245, 158, 11, 0.55);
+    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.22);
+    transform: translateY(-1px);
 }
 
 .sidebar-company-logo {
     display: block;
-    width: 100%;
-    height: 100%;
+    height: 72px;
+    width: 72px;
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
     object-position: center;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .sidebar-compact-logo {
     display: none;
-    width: 100%;
-    height: 100%;
+    height: 48px;
+    width: 48px;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
     object-position: center;
+    border-radius: 8px;
 }
 
 .profile-card.brand-card {
@@ -279,27 +316,27 @@ a {
 .crm-sidebar .nav-link:hover,
 .crm-sidebar .nav-link.ccc:hover {
     background: rgba(255, 255, 255, .06);
-    color: #F1F5F9;
-    border-left-color: rgba(59, 91, 219, .4);
+    color: #FFFFFF;
+    border-left-color: rgba(245, 158, 11, .5);
 }
 
 .crm-sidebar .nav-link:hover i,
 .crm-sidebar .nav-link.ccc:hover i {
-    color: currentColor !important;
+    color: #F59E0B !important;
     opacity: 1;
 }
 
 .crm-sidebar .nav-link.active,
 .crm-sidebar .nav-link.ccc.active {
-    background: rgba(59, 91, 219, .18);
-    color: #93C5FD;
-    border-left-color: var(--crm-accent);
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.05) 100%);
+    color: #FBBF24;
+    border-left-color: #F59E0B;
     font-weight: 600;
 }
 
 .crm-sidebar .nav-link.active i,
 .crm-sidebar .nav-link.ccc.active i {
-    color: currentColor !important;
+    color: #F59E0B !important;
     opacity: 1;
 }
 

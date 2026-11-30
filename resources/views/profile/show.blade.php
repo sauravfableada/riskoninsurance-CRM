@@ -15,7 +15,8 @@
             : (auth()->user()->job_title ?: 'Staff'));
 
     $defaultAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random&color=fff';
-    $defaultLogo = (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png');
+    $defaultLogo = asset('logo/riskon_logo.png');
+    $defaultIcon = asset('logo/riskon_icon.png');
     
     $avatarUrl = !empty($user->avatar_path)
         ? route('users.image', $user) . '?v=' . optional($user->updated_at)->timestamp
@@ -29,7 +30,7 @@
     $shortCompanyLogoPath = $settings['short_company_logo_path'] ?? null;
     $shortCompanyLogoUrl = $shortCompanyLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($shortCompanyLogoPath)
         ? route('profile.short_company_logo.image') . '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($shortCompanyLogoPath)
-        : $defaultLogo;
+        : $defaultIcon;
 @endphp
 
 <div class="profile-shell">

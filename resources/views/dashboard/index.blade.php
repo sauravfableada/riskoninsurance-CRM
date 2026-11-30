@@ -129,9 +129,9 @@
         }
 
         .policy-tabs .nav-link.active {
-            color: #fff;
-            background: #0f172a;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+            color: #fff !important;
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
             border-radius: 16px;
             font-weight: 600;
         }
@@ -254,7 +254,7 @@
             padding: 6px 10px;
             color: white;
             border-radius: 6px;
-            background: linear-gradient(45deg, #0f172a, #24B4F0) !important;
+            background: linear-gradient(135deg, #F59E0B, #D97706) !important;
             text-decoration: none;
         }
 
@@ -262,7 +262,7 @@
             padding: 6px 10px;
             color: white;
             border-radius: 6px;
-            background: linear-gradient(45deg, #0f172a, #24B4F0) !important;
+            background: linear-gradient(135deg, #F59E0B, #D97706) !important;
             text-decoration: none;
         }
 
@@ -351,8 +351,8 @@
         }
 
         .policy-tabs .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
-            background: #0f172a !important;
-            border-color: #0f172a !important;
+            background: #F59E0B !important;
+            border-color: #F59E0B !important;
             color: #fff !important;
         }
 
