@@ -183,45 +183,43 @@ a {
 
 .sidebar-logo-card {
     width: 100%;
-    height: 88px;
+    min-height: 80px;
+    height: auto;
     margin: 0;
     padding: 8px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(245, 158, 11, 0.28);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    background: #ffffff;
+    border: 2px solid #F59E0B;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.22);
     transition: var(--crm-ease);
 }
 
 .sidebar-logo-card:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(245, 158, 11, 0.55);
-    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.22);
+    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.35);
     transform: translateY(-1px);
 }
 
 .sidebar-company-logo {
     display: block;
-    height: 72px;
-    width: 72px;
+    height: auto;
+    max-height: 60px;
+    width: auto;
     max-width: 100%;
-    max-height: 100%;
     object-fit: contain;
     object-position: center;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
 }
 
 .sidebar-compact-logo {
     display: none;
-    height: 48px;
-    width: 48px;
-    max-width: 100%;
-    max-height: 100%;
+    height: auto;
+    max-height: 48px;
+    width: auto;
+    max-width: 48px;
     object-fit: contain;
     object-position: center;
     border-radius: 8px;

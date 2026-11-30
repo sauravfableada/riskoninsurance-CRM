@@ -160,4 +160,37 @@ button[style*="#0f172a"]:hover span {
     background: #FFFFFF !important;
     border-color: #F59E0B !important;
 }
+
+/* ── Universal Riskon Yellow (#F59E0B) Active States across all pages ── */
+.pagination .page-item.active .page-link,
+.page-link.active,
+.dataTables_paginate .page-item.active .page-link,
+#leadsPagination .page-item.active .page-link,
+.custom-pills .nav-link.active,
+.commission-role-pills .filter-role-btn.active,
+.commission-type-pills .filter-type-btn.active,
+.tab-button.active,
+.year-tab-button.active,
+.ar-tab-btn.active,
+.settings-main-tabs .nav-link.active,
+.nav-pills .nav-link.active,
+.clear-policy-filters,
+.btn-reset-filter {
+    background-color: #F59E0B !important;
+    background: #F59E0B !important;
+    border-color: #F59E0B !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35) !important;
+}
+
+.clear-policy-filters:hover,
+.clear-policy-filters:focus,
+.btn-reset-filter:hover,
+.btn-reset-filter:focus {
+    background-color: #FFFFFF !important;
+    background: #FFFFFF !important;
+    border-color: #F59E0B !important;
+    color: #F59E0B !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
 }

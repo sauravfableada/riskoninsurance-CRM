@@ -19,9 +19,9 @@
         border-radius: 999px;
     }
     .ar-tab-btn.active {
-        background-color: #0f172a !important;
+        background-color: #F59E0B !important;
         color: #ffffff !important;
-        border-color: #0f172a !important;
+        border-color: #F59E0B !important;
     }
 </style>
 @endpush

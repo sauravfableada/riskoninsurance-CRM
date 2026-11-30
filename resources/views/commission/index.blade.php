@@ -96,9 +96,9 @@
                 background: rgba(255, 255, 255, 0.6);
             }
             .commission-role-pills .filter-role-btn.active {
-                background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+                background: linear-gradient(135deg, #F59E0B, #D97706) !important;
                 color: #ffffff !important;
-                box-shadow: 0 2px 8px rgba(13, 110, 253, 0.35) !important;
+                box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35) !important;
             }
 
             #commissionEntriesTable {
