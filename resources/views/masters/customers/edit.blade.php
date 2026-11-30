@@ -93,9 +93,9 @@
 
                     @if($isVisible('email', true))
                     <div class="col-md-6 col-12">
-                        <label class="form-label fw-semibold">{{ $fieldLabel('email', 'Email') }} @if($isRequired('email', false))<span class="text-danger">*</span>@endif</label>
-                        <input type="email" name="email" class="form-control"
-                            value="{{ old('email', $customer->email) }}" placeholder="{{ $fieldLabel('email', 'email@example.com') }}" {{ $isRequired('email', false) ? 'required' : '' }}>
+                        <label class="form-label fw-semibold">{{ $fieldLabel('email', 'Email') }}</label>
+                        <input type="text" name="email" class="form-control"
+                            value="{{ old('email', $customer->email) }}" placeholder="{{ $fieldLabel('email', 'email@example.com') }}">
                         <div class="invalid-feedback"></div>
                     </div>
                     @endif
@@ -108,14 +108,14 @@
 
                     @if($isVisible('phone', true))
                     <div class="col-md-6 col-12">
-                        <label class="form-label fw-semibold">{{ $fieldLabel('phone', 'Phone no.') }} @if($isRequired('phone', true))<span class="text-danger">*</span>@endif</label>
+                        <label class="form-label fw-semibold">{{ $fieldLabel('phone', 'Phone no.') }}</label>
                         @php
                             $customerCountryCode = old('country_code', $customer->country_code ?: '+91');
                             $customerLocalPhone = str_starts_with((string) $customer->phone, $customerCountryCode) ? substr($customer->phone, strlen($customerCountryCode)) : $customer->phone;
                         @endphp
                         <div class="input-group">
                             <input type="text" name="country_code" class="form-control flex-grow-0" value="{{ $customerCountryCode }}" list="customerCountryCodes" maxlength="5" style="width:95px" aria-label="Country code">
-                            <input type="tel" name="phone" class="form-control" value="{{ old('phone', $customerLocalPhone) }}" maxlength="15" inputmode="numeric" autocomplete="tel" placeholder="{{ $fieldLabel('phone', 'Phone number') }}" {{ $isRequired('phone', true) ? 'required' : '' }}>
+                            <input type="tel" name="phone" class="form-control" value="{{ old('phone', $customerLocalPhone) }}" maxlength="15" inputmode="numeric" autocomplete="tel" placeholder="{{ $fieldLabel('phone', 'Phone number') }}">
                         </div>
                         <datalist id="customerCountryCodes"><option value="+91"><option value="+1"><option value="+44"><option value="+61"><option value="+971"><option value="+966"><option value="+65"><option value="+60"><option value="+974"></datalist>
                         <div class="invalid-feedback"></div>

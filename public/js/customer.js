@@ -702,75 +702,7 @@ $(document).ready(function () {
         }
 
         function checkDuplicateEmailPhone(email, phone, callback) {
-            if (!email && !phone) {
-                return callback(false);
-            }
-
-            var $emailField = $form.find('[name="email"]');
-            var $phoneField = $form.find('[name="phone"]');
-            clearFieldError($emailField);
-            clearFieldError($phoneField);
-
-            function applyErrors(customers) {
-                var filteredCustomers = (customers || []).filter(function (customer) {
-                    return !(currentCustomerId && customer.id == currentCustomerId);
-                });
-
-                var duplicateEmails = filteredCustomers.filter(function (customer) {
-                    return email && customer.email && customer.email.toLowerCase() === email.toLowerCase();
-                });
-                var duplicatePhones = filteredCustomers.filter(function (customer) {
-                    return phone && customer.phone && customer.phone === phone;
-                });
-
-                if (duplicateEmails.length) {
-                    setFieldError($emailField, 'The email has already been taken.');
-                }
-                if (duplicatePhones.length) {
-                    setFieldError($phoneField, 'The phone has already been taken.');
-                }
-
-                return duplicateEmails.length || duplicatePhones.length;
-            }
-
-            function searchQuery(query, done) {
-                $.ajax({
-                    url: '/api/customers/search',
-                    type: 'GET',
-                    cache: false,
-                    headers: authHeaders({}),
-                    data: {
-                        q: query,
-                        exclude_id: currentCustomerId
-                    },
-                    success: function (res) {
-                        done(res || []);
-                    },
-                    error: function () {
-                        done([]);
-                    }
-                });
-            }
-
-            if (email) {
-                searchQuery(email, function (customers) {
-                    if (applyErrors(customers)) {
-                        return callback(true);
-                    }
-                    if (phone) {
-                        searchQuery(phone, function (phoneCustomers) {
-                            callback(applyErrors(phoneCustomers));
-                        });
-                        return;
-                    }
-                    callback(false);
-                });
-                return;
-            }
-
-            searchQuery(phone, function (customers) {
-                callback(applyErrors(customers));
-            });
+            return callback(false);
         }
 
         $.validator.addMethod('strictEmail', function(value, element) {
@@ -787,8 +719,8 @@ $(document).ready(function () {
             errorElement: 'div',
             rules: {
                 name: { required: true, maxlength: 255 },
-                email: { strictEmail: true, maxlength: 255 },
-                phone: { required: true, maxlength: 50 },
+                email: { maxlength: 255 },
+                phone: { maxlength: 50 },
                 whatsapp: { maxlength: 50 },
                 company_name: { maxlength: 255 },
                 website: { maxlength: 255 },
@@ -800,12 +732,7 @@ $(document).ready(function () {
                 anniversary_date: { date: true }
             },
             messages: {
-                name: { required: 'Please enter customer name.' },
-                phone: {
-                    required: 'Please enter phone number.',
-                    maxlength: 'Phone number must not be greater than 50 characters.'
-                },
-                email: { strictEmail: 'Please enter a valid email address.' }
+                name: { required: 'Please enter customer name.' }
             },
             errorPlacement: function(error, element) {
                 error.addClass('invalid-feedback d-block');
