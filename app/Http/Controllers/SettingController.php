@@ -627,6 +627,24 @@ class SettingController extends Controller
         return back()->with('success', 'Settings saved successfully!');
     }
 
+    public function verifySmtp(Request $request): JsonResponse
+    {
+        $mailer = $request->input('mailer', 'smtp');
+        if (!in_array($mailer, ['smtp', 'smtp_fallback'], true)) {
+            $mailer = 'smtp';
+        }
+
+        $result = app(\App\Services\MailService::class)->verifyConnection($mailer);
+
+        return response()->json([
+            'success' => $result['ok'],
+            'message' => $result['ok']
+                ? "SMTP connection verified ({$result['host']}:{$result['port']})."
+                : ('SMTP verification failed: ' . ($result['error'] ?? 'Unknown error')),
+            'data' => $result,
+        ], $result['ok'] ? 200 : 422);
+    }
+
     public function apiIndex(): JsonResponse
     {
         $settings = Setting::query()

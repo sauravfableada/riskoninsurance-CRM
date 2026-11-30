@@ -13,7 +13,42 @@
         bindFeatureToggles();
         const saveUrl = config.settingsUpdate || config.apiSettingsUpdate;
         bindAjaxForm("smtpSettingsForm", config.apiSettingsIndex, saveUrl, "smtpSettingsStatus");
+        bindVerifySmtpButton();
         //hydrateSettings(config.apiSettingsIndex);
+    }
+
+    function bindVerifySmtpButton() {
+        const btn = document.getElementById("verifySmtpBtn");
+        const statusEl = document.getElementById("smtpSettingsStatus");
+        if (!btn) return;
+
+        btn.addEventListener("click", function () {
+            btn.disabled = true;
+            setStatus(statusEl, "Testing SMTP connection...", "text-muted");
+
+            fetch("/settings/verify-smtp", {
+                method: "POST",
+                headers: authHeaders({
+                    "Content-Type": "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json",
+                    "X-CSRF-TOKEN": csrf(),
+                }),
+                body: JSON.stringify({ mailer: "smtp" }),
+            })
+                .then(parseJson)
+                .then(function (payload) {
+                    setStatus(statusEl, payload.message || "SMTP connection verified.", "text-success");
+                    notify(payload.message || "SMTP connection verified.", "success");
+                })
+                .catch(function (error) {
+                    setStatus(statusEl, error.message || "SMTP connection failed.", "text-danger");
+                    notify(error.message || "SMTP connection failed.", "error");
+                })
+                .finally(function () {
+                    btn.disabled = false;
+                });
+        });
     }
 
     function bindSettingsFormMemory() {

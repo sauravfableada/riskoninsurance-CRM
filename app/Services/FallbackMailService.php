@@ -67,11 +67,14 @@ class FallbackMailService
         $settings ??= $this->getMailSettings();
 
         if (!empty($settings['mail_host'])) {
+            $port = !empty($settings['mail_port']) ? (int) $settings['mail_port'] : 587;
+            $encryption = $this->normalizeEncryption($settings['mail_encryption'] ?? null, $port);
+
             Config::set('mail.mailers.smtp.host', $settings['mail_host']);
-            Config::set('mail.mailers.smtp.port', !empty($settings['mail_port']) ? (int) $settings['mail_port'] : 587);
+            Config::set('mail.mailers.smtp.port', $port);
             Config::set('mail.mailers.smtp.username', $settings['mail_username'] ?? null);
             Config::set('mail.mailers.smtp.password', $settings['mail_password'] ?? null);
-            Config::set('mail.mailers.smtp.encryption', $settings['mail_encryption'] ?? null);
+            Config::set('mail.mailers.smtp.encryption', $encryption);
 
             if (!empty($settings['mail_from_address'])) {
                 Config::set('mail.from.address', $settings['mail_from_address']);
@@ -117,10 +120,11 @@ class FallbackMailService
 
         Config::set('mail.mailers.smtp_fallback.transport', 'smtp');
         Config::set('mail.mailers.smtp_fallback.host', $host);
-        Config::set('mail.mailers.smtp_fallback.port', $port !== null ? (int) $port : 587);
+        $resolvedPort = $port !== null ? (int) $port : 587;
+        Config::set('mail.mailers.smtp_fallback.port', $resolvedPort);
         Config::set('mail.mailers.smtp_fallback.username', $username);
         Config::set('mail.mailers.smtp_fallback.password', $password);
-        Config::set('mail.mailers.smtp_fallback.encryption', $encryption);
+        Config::set('mail.mailers.smtp_fallback.encryption', $this->normalizeEncryption($encryption, $resolvedPort));
 
         try {
             Mail::purge('smtp_fallback');
@@ -267,6 +271,19 @@ class FallbackMailService
             'mailable' => get_class($mailable),
             'recipient_count' => is_array($to) ? count($to) : 1,
         ]));
+    }
+
+    private function normalizeEncryption(?string $encryption, int $port): ?string
+    {
+        $enc = $encryption !== null ? strtolower(trim($encryption)) : null;
+        if ($port === 465 && ($enc === 'tls' || $enc === null || $enc === '')) {
+            return 'ssl';
+        }
+        if ($port === 587 && $enc === 'ssl') {
+            return 'tls';
+        }
+
+        return $enc === '' ? null : $enc;
     }
 
     private function firstNonEmpty(mixed ...$values): mixed
