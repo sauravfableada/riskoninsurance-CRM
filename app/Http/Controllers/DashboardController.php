@@ -16,6 +16,7 @@ use App\Models\FollowUp;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
+use App\Models\CommissionEntry;
 
 class DashboardController extends Controller
 {
@@ -551,9 +552,132 @@ class DashboardController extends Controller
                 'top_category' => '--',
                 'top_category_share' => 0,
             ],
-            'expiry_buckets' => [],
+            'expiry_buckets' => [
+                ['key' => 'expired', 'label' => 'Expired', 'policies' => 0, 'premium' => 0],
+                ['key' => '0_30', 'label' => '0-30 days', 'policies' => 0, 'premium' => 0],
+                ['key' => '31_60', 'label' => '31-60 days', 'policies' => 0, 'premium' => 0],
+                ['key' => '61_90', 'label' => '61-90 days', 'policies' => 0, 'premium' => 0],
+                ['key' => '90_plus', 'label' => '90+ days', 'policies' => 0, 'premium' => 0],
+            ],
             'insurers' => [],
         ];
+    }
+
+    public function apiCommissionsWidget(): JsonResponse
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+            }
+
+            if (!Schema::hasTable('commission_entries')) {
+                return response()->json([
+                    'success' => true,
+                    'data' => [
+                        'commissions' => [],
+                        'summary' => [
+                            'total_policies' => 0,
+                            'total_gross_premium' => 0,
+                            'total_admin_commission' => 0,
+                            'total_staff_commission' => 0,
+                            'total_admin_profit' => 0,
+                            'distribution' => [],
+                        ],
+                    ],
+                ]);
+            }
+
+            $query = CommissionEntry::with(['user', 'policy.company'])
+                ->orderBy('id', 'desc');
+
+            if (!$user->isAdmin() || $user->type === 'sub_agents') {
+                $query->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id)->orWhere('agent_id', $user->id);
+                });
+            }
+
+            $entries = $query->take(5)->get();
+
+            $aggQuery = CommissionEntry::query();
+            if (!$user->isAdmin() || $user->type === 'sub_agents') {
+                $aggQuery->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id)->orWhere('agent_id', $user->id);
+                });
+            }
+
+            $totalPolicies = (int) $aggQuery->distinct('policy_id')->count('policy_id');
+            $grossPremium = (float) $aggQuery->sum('premium_amount');
+            $adminCommission = (float) $aggQuery->sum('pay_in_amount');
+            $staffCommission = (float) $aggQuery->sum('pay_out_amount');
+            $adminNetProfit = (float) $aggQuery->sum('net_admin_profit');
+
+            $commissions = $entries->map(function ($entry) {
+                return [
+                    'id' => $entry->id,
+                    'name' => $entry->user?->name ?: ($entry->agent?->name ?: 'Agent'),
+                    'role' => $entry->user?->role ?: ($entry->user?->type ?: 'Sub-Agent'),
+                    'role_type' => ($entry->user?->type === 'staff') ? 'staff' : 'agent',
+                    'policy_number' => $entry->policy?->policy_number_no ?: ($entry->policy?->policy_number ?: '--'),
+                    'company' => $entry->policy?->company?->name ?: '--',
+                    'premium' => (float) ($entry->premium_amount ?: 0),
+                    'commission_amount' => (float) ($entry->pay_out_amount ?: ($entry->commission_amount ?: 0)),
+                    'commission_percentage' => (float) ($entry->pay_out_percentage ?: ($entry->commission_percentage ?: 0)),
+                    'admin_profit' => (float) ($entry->net_admin_profit ?: 0),
+                    'status' => $entry->payment_status ?: 'pending',
+                ];
+            })->values()->toArray();
+
+            $distribution = [];
+            if ($adminCommission > 0 || $staffCommission > 0 || $adminNetProfit > 0) {
+                $base = $adminCommission > 0 ? $adminCommission : ($adminNetProfit + $staffCommission);
+                $distribution = [
+                    [
+                        'name' => 'Admin Net Profit',
+                        'amount' => $adminNetProfit,
+                        'share' => $base > 0 ? round(($adminNetProfit / $base) * 100) : 0,
+                        'color' => '#10B981',
+                    ],
+                    [
+                        'name' => 'Agent Payout',
+                        'amount' => $staffCommission,
+                        'share' => $base > 0 ? round(($staffCommission / $base) * 100) : 0,
+                        'color' => '#2563EB',
+                    ],
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'commissions' => $commissions,
+                    'summary' => [
+                        'total_policies' => $totalPolicies,
+                        'total_gross_premium' => round($grossPremium, 2),
+                        'total_admin_commission' => round($adminCommission, 2),
+                        'total_staff_commission' => round($staffCommission, 2),
+                        'total_admin_profit' => round($adminNetProfit, 2),
+                        'distribution' => $distribution,
+                    ],
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Dashboard commissions widget error', ['error' => $e->getMessage()]);
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'commissions' => [],
+                    'summary' => [
+                        'total_policies' => 0,
+                        'total_gross_premium' => 0,
+                        'total_admin_commission' => 0,
+                        'total_staff_commission' => 0,
+                        'total_admin_profit' => 0,
+                        'distribution' => [],
+                    ],
+                ],
+            ]);
+        }
     }
 
     private function buildStats(): array

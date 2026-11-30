@@ -1150,10 +1150,7 @@
             </div>
         </div>
     </div>
-    <footer class="dashboard-footer text-center py-2 mt-4">
-        © {{ date('Y') }} Copyright - <a href="https://www.fableadtechnolabs.com/" target="_blank"
-            rel="noopener noreferrer" style="color: inherit; text-decoration: none;">Fablead Developers Technolab</a>
-    </footer>
+
 </div>
 
 <div class="modal fade" id="renewalPoliciesModal" tabindex="-1" aria-labelledby="renewalPoliciesModalLabel" aria-hidden="true">
