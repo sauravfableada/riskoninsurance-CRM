@@ -26,6 +26,22 @@
             return;
         }
 
+        // Pre-render zero states for charts so canvases are immediately ready with 0 / ₹0.00
+        const portfolioCanvas = document.getElementById("policyPortfolioChart");
+        const expiryCanvas = document.getElementById("policyExpiryChart");
+        const commissionCanvas = document.getElementById("commissionDistributionChart");
+        if (typeof window.Chart !== "undefined") {
+            if (portfolioCanvas && !policyPortfolioChart) {
+                renderPortfolioMix(portfolioCanvas, [], { total_policies: 0, total_premium: 0, top_category: "--", top_category_share: 0 });
+            }
+            if (expiryCanvas && !policyExpiryChart) {
+                renderExpiryExposure(expiryCanvas, []);
+            }
+            if (commissionCanvas && !commissionDistributionChart) {
+                renderCommissionDistribution(commissionCanvas, [], { total_policies: 0, total_gross_premium: 0, total_admin_commission: 0, total_staff_commission: 0, total_admin_profit: 0, distribution: [] });
+            }
+        }
+
         loadStats();
         loadRenewalPolicies();
         loadInsuranceInsights();
@@ -211,7 +227,10 @@
                 renderRenewalModal(modalBody, policies);
 
                 if (!Array.isArray(policies) || policies.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No policies due for renewal in the next 30 days (0).</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5">'
+                        + '<div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>'
+                        + '<div class="text-muted small">No policies due for renewal in the next 30 days</div>'
+                        + '</td></tr>';
                     return;
                 }
 
@@ -307,7 +326,10 @@
                 });
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No policies due for renewal in the next 30 days (0).</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5">'
+                    + '<div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>'
+                    + '<div class="text-muted small">No policies due for renewal in the next 30 days</div>'
+                    + '</td></tr>';
                 if (modalBody) {
                     modalBody.innerHTML = '<div class="text-center text-muted py-4">There are no policies expiring in the next 30 days.</div>';
                 }
@@ -562,7 +584,7 @@
                     + '<div class="portfolio-category-name" title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</div>'
                     + '<div class="portfolio-category-value"><strong>' + formatNumber(row.policies) + '</strong><small>' + share + '%</small></div>'
                     + '</div>';
-            }).join("") : '<div class="portfolio-empty py-4 text-center text-muted"><div class="fw-semibold mb-1">0 Policies</div><small>No policy data available.</small></div>';
+            }).join("") : '<div class="portfolio-empty py-4 text-center text-muted"><div class="fw-bold mb-1" style="font-size: 2.2rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div><small>No policy data available</small></div>';
         }
 
         const centerTextPlugin = {
@@ -577,8 +599,9 @@
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = isDark ? "#F8FAFC" : "#0F172A";
-                ctx.font = "700 24px Arial";
-                ctx.fillText(formatNumber(totalPolicies), x, y - 7);
+                ctx.font = "800 24px Arial";
+                const displayNum = totalPolicies > 0 ? formatNumber(totalPolicies) : "0.00";
+                ctx.fillText(displayNum, x, y - 7);
                 ctx.fillStyle = isDark ? "#94A3B8" : "#64748B";
                 ctx.font = "600 10px Arial";
                 ctx.fillText("TOTAL POLICIES", x, y + 14);
@@ -643,6 +666,12 @@
             ];
         }
 
+        const emptyStateEl = document.getElementById("policyExpiryEmptyState");
+        const totalExp = rows.reduce(function (s, r) { return s + Number(r.policies || 0) + Number(r.premium || 0); }, 0);
+        if (emptyStateEl) {
+            emptyStateEl.style.display = totalExp === 0 ? "block" : "none";
+        }
+
         policyExpiryChart = new Chart(canvas, {
             type: "bar",
             data: {
@@ -701,9 +730,10 @@
     function renderInsurerPerformance(tbody, rows) {
         if (!tbody) return;
         if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No policy data available (0).</td></tr>';
-            return;
-        }
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center py-5">'
+                + '<div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>'
+                + '<div class="text-muted small">No insurer records available</div>'
+                + '</td></tr>';
             return;
         }
 
@@ -744,7 +774,10 @@
             .catch(function (error) {
                 console.error("Failed to load commissions widget:", error);
                 if (commissionBody) {
-                    commissionBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No commission records available (0).</td></tr>';
+                    commissionBody.innerHTML = '<tr><td colspan="6" class="text-center py-5">'
+                        + '<div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>'
+                        + '<div class="text-muted small">No commission records available</div>'
+                        + '</td></tr>';
                 }
                 if (commissionCanvas) {
                     renderCommissionDistribution(
@@ -793,7 +826,7 @@
                     + '<div class="portfolio-category-name" title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</div>'
                     + '<div class="portfolio-category-value"><strong>' + formatCompactCurrency(row.amount) + '</strong><small>' + share + '%</small></div>'
                     + '</div>';
-            }).join("") : '<div class="portfolio-empty">No commission data available.</div>';
+            }).join("") : '<div class="portfolio-empty py-4 text-center text-muted"><div class="fw-bold mb-1" style="font-size: 2.2rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div><small>No commission records available</small></div>';
         }
 
         const centerTextPlugin = {
@@ -808,8 +841,9 @@
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = isDark ? "#F8FAFC" : "#0F172A";
-                ctx.font = "700 20px Arial";
-                ctx.fillText(formatCompactCurrency(totalProfit), x, y - 7);
+                ctx.font = "800 24px Arial";
+                const displayProfit = (totalProfit > 0 || totalAdminComm > 0) ? formatCompactCurrency(totalProfit) : "0.00";
+                ctx.fillText(displayProfit, x, y - 7);
                 ctx.fillStyle = isDark ? "#94A3B8" : "#64748B";
                 ctx.font = "600 10px Arial";
                 ctx.fillText("NET PROFIT", x, y + 14);
@@ -863,7 +897,10 @@
     function renderCommissionRecords(tbody, rows) {
         if (!tbody) return;
         if (!rows || !rows.length) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No commission records available.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5">'
+                + '<div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>'
+                + '<div class="text-muted small">No commission records available</div>'
+                + '</td></tr>';
             return;
         }
 
@@ -1046,9 +1083,12 @@
 
     function formatCompactCurrency(value) {
         const n = Number(value || 0);
+        if (n === 0) {
+            return "₹0.00";
+        }
         return "₹" + (Number.isFinite(n)
             ? n.toLocaleString("en-IN", { notation: "compact", maximumFractionDigits: 1 })
-            : "0");
+            : "0.00");
     }
 
     function formatDate(value) {
