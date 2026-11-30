@@ -983,7 +983,10 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Loading renewal policies...</td>
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>
+                                        <div class="text-muted small">No policies due for renewal in the next 30 days</div>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1003,18 +1006,21 @@
                             <canvas id="policyPortfolioChart"></canvas>
                         </div>
                         <div class="portfolio-category-list" id="policyPortfolioLegend">
-                            <div class="text-muted small">Loading portfolio details...</div>
+                            <div class="portfolio-empty py-4 text-center text-muted">
+                                <div class="fw-bold mb-1" style="font-size: 2.2rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>
+                                <small>No policy data available</small>
+                            </div>
                         </div>
                     </div>
                     <div class="portfolio-summary-strip">
                         <div class="portfolio-summary-item">
                             <span class="portfolio-summary-icon portfolio-summary-icon--premium"><i class="fa-solid fa-indian-rupee-sign"></i></span>
-                            <div><small>Total premium</small><strong id="portfolioTotalPremium">₹0</strong></div>
+                            <div><small>Total premium</small><strong id="portfolioTotalPremium">₹0.00</strong></div>
                         </div>
                         <div class="portfolio-summary-divider"></div>
                         <div class="portfolio-summary-item">
                             <span class="portfolio-summary-icon portfolio-summary-icon--segment"><i class="fa-solid fa-chart-pie"></i></span>
-                            <div><small>Largest segment</small><strong id="portfolioTopSegment">--</strong></div>
+                            <div><small>Largest segment</small><strong id="portfolioTopSegment">-- (0%)</strong></div>
                         </div>
                     </div>
                 </div>
@@ -1030,8 +1036,12 @@
                     <small class="dashboard-widget-subtitle">Actionable renewal pipeline by maturity window</small>
                 </div>
                 <div class="card-body pt-2" data-perm-section="view_policies">
-                    <div class="chart-wrap">
+                    <div class="chart-wrap position-relative">
                         <canvas id="policyExpiryChart" height="250"></canvas>
+                        <div id="policyExpiryEmptyState" class="position-absolute top-50 start-50 translate-middle text-center w-100" style="pointer-events: none;">
+                            <div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>
+                            <div class="text-muted small">No policy expiry &amp; premium exposure data</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1048,7 +1058,14 @@
                             <thead>
                                 <tr><th>Insurer</th><th class="text-center">Policies</th><th class="text-center">Active</th><th class="text-end">Premium</th></tr>
                             </thead>
-                            <tbody><tr><td colspan="4" class="text-center text-muted py-4">Loading insurer performance...</td></tr></tbody>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="text-center py-5">
+                                        <div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>
+                                        <div class="text-muted small">No insurer records available</div>
+                                    </td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -1082,7 +1099,12 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td colspan="6" class="text-center text-muted py-4">Loading commission records...</td></tr>
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <div class="fw-bold mb-1" style="font-size: 2.5rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>
+                                        <div class="text-muted small">No commission records available</div>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -1101,7 +1123,10 @@
                             <canvas id="commissionDistributionChart"></canvas>
                         </div>
                         <div class="portfolio-category-list" id="commissionDistributionLegend">
-                            <div class="text-muted small">Loading commission mix...</div>
+                            <div class="portfolio-empty py-4 text-center text-muted">
+                                <div class="fw-bold mb-1" style="font-size: 2.2rem; line-height: 1.1; color: var(--crm-text-dark, #334155); opacity: 0.8;">0.00</div>
+                                <small>No commission records available</small>
+                            </div>
                         </div>
                     </div>
                     <div class="row g-2 mt-2 pt-2 border-top">
