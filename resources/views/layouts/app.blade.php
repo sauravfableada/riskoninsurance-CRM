@@ -128,6 +128,30 @@
             .crm-main-content {
                 padding-top: 72px !important;
             }
+            #filterCollapse .row > [class*="col-"],
+            #claimFilterCollapse .row > [class*="col-"],
+            .crm-main-content .bg-light .row > [class*="col-"] {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+                width: 50% !important;
+            }
+            #filterCollapse .row,
+            #claimFilterCollapse .row,
+            .crm-main-content .bg-light .row {
+                --bs-gutter-x: 0.5rem;
+                --bs-gutter-y: 0.5rem;
+            }
+            #filterCollapse .card-body,
+            #claimFilterCollapse .card-body {
+                padding: 10px !important;
+            }
+            #filterCollapse .form-control-sm,
+            #filterCollapse .form-select-sm,
+            #claimFilterCollapse .form-control-sm,
+            #claimFilterCollapse .form-select-sm {
+                font-size: 0.78rem;
+                padding: 5px 8px;
+            }
         }
         @media (max-width: 767.98px) {
             .crm-main-content {

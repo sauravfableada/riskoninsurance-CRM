@@ -107,11 +107,43 @@
 
 <div class="card-body p-4">
                     <!-- Top Row: Report Type Tabs and Year Type Tabs with Download -->
+                    <style>
+                        @media (max-width: 991.98px) {
+                            .report-type-tabs {
+                                width: 100%;
+                                display: grid !important;
+                                grid-template-columns: repeat(2, minmax(0, 1fr));
+                                gap: 6px !important;
+                            }
+                            .report-type-tabs .tab-button {
+                                width: 100%;
+                                padding: 7px 8px !important;
+                                font-size: 0.74rem !important;
+                                white-space: nowrap;
+                                text-align: center;
+                            }
+                            .report-year-actions {
+                                width: 100%;
+                                display: grid !important;
+                                grid-template-columns: repeat(3, minmax(0, 1fr));
+                                gap: 6px !important;
+                            }
+                            .report-year-actions .year-tab-button,
+                            .report-year-actions #downloadReport {
+                                width: 100%;
+                                margin: 0 !important;
+                                padding: 7px 6px !important;
+                                font-size: 0.74rem !important;
+                                white-space: nowrap;
+                                text-align: center;
+                            }
+                        }
+                    </style>
                     <div class="row mb-3">
                         <div class="col-md-12">
                             <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
                                 <!-- Left: Report Type Tabs -->
-                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                <div class="d-flex align-items-center flex-wrap gap-2 report-type-tabs">
                                     <button class="tab-button active" data-type="business" id="businessTab">
                                         Business Review Report
                                     </button>
@@ -121,7 +153,7 @@
                                 </div>
                                 
                                 <!-- Right: Year Type Tabs and Download -->
-                                <div class="d-flex align-items-center flex-wrap">
+                                <div class="d-flex align-items-center flex-wrap report-year-actions">
                                     <button class="year-tab-button active" data-type="financial" id="financialTab">
                                         Financial Year
                                     </button>

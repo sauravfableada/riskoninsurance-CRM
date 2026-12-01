@@ -1,11 +1,30 @@
 @extends('layouts.app')
 @section('page_title', 'Claim Tracker')
 @section('content')
+<style>
+    @media (max-width: 991.98px) {
+        .claim-header-actions {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px !important;
+        }
+        .claim-header-actions .btn {
+            width: 100%;
+            padding: 7px 6px;
+            font-size: 0.74rem;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+</style>
 <div class="container-fluid p-0"><div class="card border-0 shadow-sm overflow-hidden">
     <div class="card-header border-bottom-0 py-3 px-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
             <div><h4 class="fw-bold mb-0">Claim Tracker</h4><p class="text-muted small mb-0">Manage and track insurance claims.</p></div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2 claim-header-actions">
                 <a href="{{ route('claim-tracker.export', request()->query()) }}" class="btn btn-outline-dark-blue"><i class="fa-solid fa-download me-1"></i>Export</a>
                 <button type="button" class="btn btn-dark-blue" data-bs-toggle="modal" data-bs-target="#selectPoliciesModal">
                     <i class="fa-solid fa-square-check me-1"></i>Select Policies
