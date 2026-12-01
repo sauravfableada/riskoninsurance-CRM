@@ -521,10 +521,11 @@
                     @endif
 
                     @php
-                        $policyCenterActive = request()->routeIs('policies.*')
+                        $canRiskonClaim = $authUser instanceof \App\Models\User;
+                        $policyCenterActive = request()->routeIs('policies.*', 'riskon-claim.*')
                             || request()->is('add-life-insurance', 'manage-life-insurance', 'renew-life-insurance')
                             || request()->is('add-investment', 'investment-management');
-                        $canPolicyCenter = $authUser?->isAdmin()
+                        $canPolicyCenter = $canRiskonClaim || $authUser?->isAdmin()
                             || $authUser?->hasMatrixPermission('view_insurance')
                             || $authUser?->hasMatrixPermission('view_investments')
                             || $authUser?->hasMatrixPermission('view_policies');
@@ -706,6 +707,14 @@
                     </li>
                     @endif
 
+                                @if($canRiskonClaim)
+                                <li class="nav-item mt-2">
+                                    <a class="nav-link ccc ddd ps-3 py-2 {{ request()->routeIs('riskon-claim.*') ? 'active' : '' }}" href="{{ route('riskon-claim.index') }}">
+                                        <i class="fa-solid fa-folder-open me-2 text-primary"></i>
+                                        <span>Riskon Claim</span>
+                                    </a>
+                                </li>
+                                @endif
                             </ul>
                         </div>
                     </li>

@@ -533,6 +533,11 @@ Route::middleware(['auth.api', 'subscription.not_expired'])->group(function () {
     Route::get('claim-tracker-options/family-groups/{familyGroup}/proposers/{proposer}/policies', [ClaimTrackerController::class, 'policies'])->name('claim-tracker.policies');
     Route::get('claim-tracker-options/family-groups/{familyGroup}/insured-members', [ClaimTrackerController::class, 'insuredMembers'])->name('claim-tracker.insured-members');
     Route::resource('claim-tracker', ClaimTrackerController::class);
+    Route::get('riskon-claim-options/parties/{customer}', [\App\Http\Controllers\RiskonClaimController::class, 'history'])->name('riskon-claim.history');
+    Route::post('riskon-claim/{riskon_claim}/entries', [\App\Http\Controllers\RiskonClaimController::class, 'storeEntry'])->name('riskon-claim.entries.store');
+    Route::get('riskon-claim/{riskon_claim}/entries/{entry}/attachments/{attachment}', [\App\Http\Controllers\RiskonClaimController::class, 'download'])
+        ->whereNumber('entry')->whereNumber('attachment')->name('riskon-claim.attachments.download');
+    Route::resource('riskon-claim', \App\Http\Controllers\RiskonClaimController::class)->only(['index', 'create', 'store', 'show']);
 
     // ===== FABLEAD AI POLICY UPLOAD: =====
     Route::get('/upload-policy-ai', [\App\Http\Controllers\FableadAiController::class, 'index'])->name('fablead.ai.index');
