@@ -1185,18 +1185,18 @@
                                                  style="width: 38px; height: 38px; border: 1.5px solid #cbd5e1;"
                                                  onerror="this.onerror=null; this.style.display='none'; document.getElementById('topbarCustomerInitials').style.display='flex';">
                                             <div id="topbarCustomerInitials" class="align-items-center justify-content-center rounded-circle text-white fw-bold"
-                                                 style="width: 38px; height: 38px; background: #3b82f6; font-size: 1rem; display: none;">
+                                                 style="width: 38px; height: 38px; background: #F59E0B; font-size: 1rem; display: none;">
                                                 {{ $customerInitial }}
                                             </div>
                                         @else
                                             <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold"
-                                                 style="width: 38px; height: 38px; background: #3b82f6; font-size: 1rem;">
+                                                 style="width: 38px; height: 38px; background: #F59E0B; font-size: 1rem;">
                                                 {{ $customerInitial }}
                                             </div>
                                         @endif
                                     @else
-                                        <img src="{{ $topbarAvatar ?? (Auth::user()?->avatar_url ?? 'https://ui-avatars.com/api/?name=Admin&background=3b82f6&color=ffffff&size=128') }}"
-                                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Admin&background=3b82f6&color=ffffff&size=128';"
+                                        <img src="{{ $topbarAvatar ?? (Auth::user()?->avatar_url ?? 'https://ui-avatars.com/api/?name=Admin&background=F59E0B&color=ffffff&size=128') }}"
+                                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Admin&background=F59E0B&color=ffffff&size=128';"
                                             alt="{{ Auth::user()?->name ?? 'Administrator' }}" class="crm-user-avatar">
                                     @endif
                                     <div class="crm-user-meta text-start">

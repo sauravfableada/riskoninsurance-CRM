@@ -114,7 +114,7 @@
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-dark text-white px-3" style="background-color: #0f172a; border-color: #0f172a;">Clear</button>
+                                <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-dark text-white px-3" style="background-color: #F59E0B; border-color: #F59E0B;">Clear</button>
                             </div>
                         </div>
                     </div>

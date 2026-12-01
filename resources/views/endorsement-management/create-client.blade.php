@@ -56,15 +56,15 @@
   }
 
   .ee-tab.active {
-    background: #1B2A4A;
+    background: #F59E0B;
     color: #fff;
-    box-shadow: 0 8px 18px rgba(27, 42, 74, 0.2);
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.28);
   }
 
   .ee-stepper {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    background: #eaf2ff;
+    background: #FFFBEB;
     border-radius: 14px;
     overflow: hidden;
     margin-bottom: 14px;
@@ -89,18 +89,18 @@
     align-items: center;
     justify-content: center;
     background: #fff;
-    color: #1B2A4A;
-    border: 2px solid #1B2A4A;
+    color: #D97706;
+    border: 2px solid #F59E0B;
     font-weight: 800;
   }
 
   .ee-step.active {
-    background: #cfe2ff;
+    background: #FEF3C7;
     opacity: 1;
   }
 
   .ee-step.active .badge {
-    background: #1B2A4A;
+    background: #F59E0B;
     color: #fff;
   }
 
@@ -141,11 +141,11 @@
   }
   
   .endorsement-header {
-    background: #1B2A4A;
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
     padding: 8px 24px;
     border-radius: 12px 12px 0 0;
     color: #fff;
-    box-shadow: 0 4px 20px rgba(27, 42, 74, 0.2);
+    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.25);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -456,7 +456,7 @@
 
         <div class="ee-actions mt-4">
             <button type="button" class="btn crm-action-btn" id="eePrev3">Previous</button>
-            <button type="button" class="btn btn-dark-blue" id="eeSaveBtn" style="background-color: #1B2A4A; border-color: #1B2A4A;">Save</button>
+            <button type="button" class="btn btn-dark-blue" id="eeSaveBtn" style="background-color: #F59E0B; border-color: #F59E0B;">Save</button>
         </div>
       </div>
     </div>

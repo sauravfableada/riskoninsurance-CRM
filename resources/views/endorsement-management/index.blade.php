@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: #1B2A4A;
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
     border-radius: 16px 16px 0 0;
   }
 
@@ -26,7 +26,7 @@
     display: flex;
     align-items: center;
     gap: 0;
-    background: #eef4ff;
+    background: #FFFBEB;
     border-radius: 14px;
     padding: 10px;
     overflow-x: auto;
@@ -63,9 +63,9 @@
   }
 
   .endorsement-tab.active {
-    background: #1B2A4A;
+    background: #F59E0B;
     color: #fff;
-    box-shadow: 0 8px 18px rgba(27, 42, 74, 0.2);
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.28);
   }
 
   .endorsement-card {
@@ -220,7 +220,7 @@
         $createUrl = route('endorsement.create.client');
       }
     @endphp
-    <a href="{{ $createUrl }}" class="btn mb-0 px-2 px-md-4" style="border-radius:12px; background-color: #FFFFFF; color: #1B2A4A; border: 1px solid #FFFFFF;">
+    <a href="{{ $createUrl }}" class="btn mb-0 px-2 px-md-4" style="border-radius:12px; background-color: #FFFFFF; color: #D97706; border: 1px solid #FFFFFF;">
      <i class="fas fa-plus"></i> Make New Endorsement
     </a>
   </div>
@@ -269,7 +269,7 @@
             </div>
             <div>
               <label class="form-label mb-1 d-none d-lg-block">&nbsp;</label>
-              <button type="button" class="btn w-100 mb-0" style="border-radius:12px; background-color: #1B2A4A; color: #FFFFFF;">Clear</button>
+              <button type="button" class="btn w-100 mb-0" style="border-radius:12px; background-color: #F59E0B; color: #FFFFFF;">Clear</button>
             </div>
           </div>
         </div>

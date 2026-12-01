@@ -37,7 +37,7 @@
 .dashboard-page .policy-tabs { margin-top: 20px !important; }
 #dashboardStats > div > a { display: block; height: 100%; }
 #dashboardStats .metric-card { border: 1px solid #E5E7EB; border-left: 4px solid var(--metric-accent); border-radius: 18px; background: linear-gradient(120deg, #FFFFFF 0%, var(--metric-background) 100%); box-shadow: 0 2px 8px rgba(15, 23, 42, .04); }
-#dashboardStats .metric-card-customers { --metric-accent: #2563EB; --metric-background: #EFF6FF; }
+#dashboardStats .metric-card-customers { --metric-accent: #F59E0B; --metric-background: #FFFBEB; }
 #dashboardStats .metric-card-policies { --metric-accent: #F59E0B; --metric-background: #FFFBEB; }
 #dashboardStats .metric-card-active { --metric-accent: #10B981; --metric-background: #ECFDF5; }
 #dashboardStats .metric-card-renewals { --metric-accent: #F59E0B; --metric-background: #FFFBEB; }
@@ -75,7 +75,7 @@ a.dropdown-item.rounded-3.my-1.active{
 .metric-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 24px rgba(15,23,42,.12);
-    border-color: rgba(59,91,219,.2);
+    border-color: rgba(245,158,11,.35);
 }
 
 .metric-card .card-body { padding: 20px 22px; }
@@ -111,7 +111,7 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 /* Muted accent icon backgrounds */
-.icon-customers { background: rgba(99,102,241,.12); color: #6366F1; }
+.icon-customers { background: rgba(245,158,11,.14); color: #D97706; }
 .icon-followups { background: rgba(244,63,94,.10);  color: #F43F5E; }
 .icon-leads     { background: rgba(20,184,166,.12); color: #0D9488; }
 .icon-deals     { background: rgba(251,191,36,.12); color: #D97706; }
@@ -324,16 +324,16 @@ a.dropdown-item.rounded-3.my-1.active{
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #EEF2FF;
-    color: #3B5BDB;
-    border: 1px solid #E0E7FF;
+    background: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
     font-size: .85rem;
     transition: all .18s ease;
 }
 
 .dashboard-page .status-lead-btn:hover {
-    background: #E0E7FF;
-    color: #2F4AC0;
+    background: #FEF3C7;
+    color: #B45309;
     transform: translateY(-1px);
 }
 
@@ -384,7 +384,7 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 /* Muted stage theme colors */
-.stage-theme-0 { background: #102750; }
+.stage-theme-0 { background: #D97706; }
 .stage-theme-1 { background: #475569; }
 .stage-theme-2 { background: #0D9488; }
 .stage-theme-3 { background: #B45309; }
@@ -422,7 +422,7 @@ a.dropdown-item.rounded-3.my-1.active{
 .lead-item:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(15,23,42,.12);
-    border-left-color: var(--crm-accent, #3B5BDB);
+    border-left-color: var(--crm-accent, #F59E0B);
 }
 
 .lead-item .lead-name {
@@ -457,7 +457,7 @@ a.dropdown-item.rounded-3.my-1.active{
 .lead-item .meta-line.text-danger span { color: #F43F5E; }
 
 .lead-item .meta-line.text-primary i,
-.lead-item .meta-line.text-primary span { color: #3B5BDB; }
+.lead-item .meta-line.text-primary span { color: #D97706; }
 
 .lead-item .meta-line span { color: #475569; }
 [data-theme="dark"] .lead-item .meta-line span { color: #94A3B8; }
@@ -506,7 +506,7 @@ a.dropdown-item.rounded-3.my-1.active{
 
 /* ── Widget Card Headers ───────────────────────────────────── */
 .dashboard-widget-head {
-    background: #0F172A;
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
     border-radius: 16px 16px 0 0;
     border: none;
     color: #fff;
@@ -514,11 +514,12 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 .dashboard-widget-head h5,
-.dashboard-widget-head a {
+.dashboard-widget-head a:not(.badge) {
     color: #fff !important;
 }
 
-.dashboard-widget-head a:hover { color: #93C5FD !important; }
+.dashboard-widget-head a:not(.badge):hover { color: #FEF3C7 !important; }
+.dashboard-widget-head a.badge:hover { color: #D97706 !important; background-color: #FFFBEB !important; }
 
 /* ── Tables (dashboard) ────────────────────────────────────── */
 .table thead th {
@@ -634,20 +635,20 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 /* Status — muted tones */
-.badge-status.pending     { background: #DBEAFE; color: #1E40AF; }
-.badge-status.in_progress { background: #E0E7FF; color: #3730A3; }
+.badge-status.pending     { background: #FEF3C7; color: #B45309; }
+.badge-status.in_progress { background: #FFFBEB; color: #D97706; }
 .badge-status.completed   { background: #D1FAE5; color: #065F46; }
 .badge-status.cancelled,
 .badge-status.canceled    { background: #FEE2E2; color: #991B1B; }
 
 /* Deal Status — muted tones (matching task status style) */
 .badge-status.new,
-.badge-status.open        { background: #DBEAFE; color: #1E40AF; }
-.badge-status.qualified   { background: #E0E7FF; color: #3730A3; }
+.badge-status.open        { background: #FEF3C7; color: #B45309; }
+.badge-status.qualified   { background: #FFFBEB; color: #D97706; }
 .badge-status.proposal,
 .badge-status.proposal_sent { background: #FEF3C7; color: #92400E; }
 .badge-status.negotiation,
-.badge-status.in_progress { background: #E0E7FF; color: #3730A3; }
+.badge-status.in_progress { background: #FFFBEB; color: #D97706; }
 .badge-status.won         { background: #D1FAE5; color: #065F46; }
 .badge-status.lost        { background: #FEE2E2; color: #991B1B; }
 .badge-status.paused      { background: #F1F5F9; color: #475569; }
@@ -720,9 +721,9 @@ a.dropdown-item.rounded-3.my-1.active{
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 1.5px solid #0a2540;
+    border: 1.5px solid #F59E0B;
     background: transparent;
-    color: #0a2540;
+    color: #D97706;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -732,8 +733,8 @@ a.dropdown-item.rounded-3.my-1.active{
     transition: all 0.2s ease;
 }
 
-.btn-task-expand:hover { background: rgba(10, 37, 64, 0.05); }
-.btn-task-expand.active { background: #0a2540; color: #fff; }
+.btn-task-expand:hover { background: rgba(245, 158, 11, 0.1); }
+.btn-task-expand.active { background: #F59E0B; color: #fff; }
 
 .task-expand-row { background-color: #F8FAFC !important; }
 
@@ -744,14 +745,14 @@ a.dropdown-item.rounded-3.my-1.active{
     /* margin: 8px 10px; */
     border: 1px solid #E2E8F0;
     box-shadow: 0 2px 6px rgba(15,23,42,0.06);
-    border-left: 4px solid #0a2540;
+    border-left: 4px solid #F59E0B;
 }
 
 .expand-label {
     font-weight: 700;
     font-size: 0.72rem;
     text-transform: uppercase;
-    color: #0a2540;
+    color: #B45309;
     letter-spacing: 0.04em;
     margin-bottom: 3px;
     display: flex;
@@ -763,12 +764,12 @@ a.dropdown-item.rounded-3.my-1.active{
     width: 16px;
     text-align: center;
     font-size: 0.85rem;
-    color: #0a2540;
+    color: #D97706;
 }
 
 [data-theme="dark"] .expand-label,
 [data-theme="dark"] .expand-label i {
-    color: #94A3B8;
+    color: #FBBF24;
 }
 
 .expand-value {
@@ -780,21 +781,21 @@ a.dropdown-item.rounded-3.my-1.active{
 [data-theme="dark"] .task-expand-content {
     background: #1E293B;
     border-color: rgba(255,255,255,0.08);
-    border-left-color: #3B82F6;
+    border-left-color: #F59E0B;
 }
 
-[data-theme="dark"] .expand-label { color: #94A3B8; }
+[data-theme="dark"] .expand-label { color: #FBBF24; }
 [data-theme="dark"] .expand-value { color: #E2E8F0; }
-[data-theme="dark"] .btn-task-expand { border-color: #3B82F6; color: #3B82F6; }
-[data-theme="dark"] .btn-task-expand.active { background: #3B82F6; color: #0F172A; }
+[data-theme="dark"] .btn-task-expand { border-color: #F59E0B; color: #F59E0B; }
+[data-theme="dark"] .btn-task-expand.active { background: #F59E0B; color: #FFFFFF; }
 
 .btn-deal-expand {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 1.5px solid #0a2540;
+    border: 1.5px solid #F59E0B;
     background: transparent;
-    color: #0a2540;
+    color: #D97706;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -804,13 +805,13 @@ a.dropdown-item.rounded-3.my-1.active{
     transition: all 0.2s ease;
 }
 
-.btn-deal-expand:hover { background: rgba(10, 37, 64, 0.05); }
-.btn-deal-expand.active { background: #0a2540; color: #fff; }
+.btn-deal-expand:hover { background: rgba(245, 158, 11, 0.1); }
+.btn-deal-expand.active { background: #F59E0B; color: #fff; }
 
 .deal-expand-row { background-color: #F8FAFC !important; }
 
-[data-theme="dark"] .btn-deal-expand { border-color: #3B82F6; color: #3B82F6; }
-[data-theme="dark"] .btn-deal-expand.active { background: #3B82F6; color: #0F172A; }
+[data-theme="dark"] .btn-deal-expand { border-color: #F59E0B; color: #F59E0B; }
+[data-theme="dark"] .btn-deal-expand.active { background: #F59E0B; color: #FFFFFF; }
 
 /* ── Lead Board Slider Arrows ─────────────────────────────── */
 .lead-board-wrapper {
@@ -895,7 +896,7 @@ a.dropdown-item.rounded-3.my-1.active{
 .dashboard-widget-subtitle {
     display: block;
     margin-top: 3px;
-    color: rgba(255, 255, 255, .68);
+    color: rgba(255, 255, 255, .92);
     font-size: .72rem;
     font-weight: 500;
 }
@@ -1041,8 +1042,8 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 .portfolio-summary-icon--segment {
-    background: #E0EAFF;
-    color: #2563EB;
+    background: #FEF3C7;
+    color: #D97706;
 }
 
 .portfolio-summary-divider {
@@ -1135,8 +1136,8 @@ a.dropdown-item.rounded-3.my-1.active{
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: #E0EAFF;
-    color: #2563EB;
+    background: #FEF3C7;
+    color: #D97706;
     font-size: .7rem;
     font-weight: 800;
 }
@@ -1160,8 +1161,8 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 [data-theme="dark"] .insurer-rank > span {
-    background: rgba(59, 130, 246, .16);
-    color: #60A5FA;
+    background: rgba(245, 158, 11, .18);
+    color: #FBBF24;
 }
 
 [data-theme="dark"] .insurer-active-rate {

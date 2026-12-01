@@ -31,7 +31,7 @@
                 justify-content: center;
                 font-size: 1.15rem;
             }
-            .stat-badge.primary .icon-box { background: rgba(37,99,235,0.1); color: #2563eb; }
+            .stat-badge.primary .icon-box { background: rgba(245,158,11,0.12); color: #D97706; }
             .stat-badge.teal .icon-box { background: rgba(13,148,136,0.1); color: #0d9488; }
             .stat-badge.success .icon-box { background: rgba(22,163,74,0.1); color: #16a34a; }
             .stat-badge.warning .icon-box { background: rgba(217,119,6,0.1); color: #d97706; }
@@ -44,8 +44,8 @@
                 padding: 0.75rem 1.25rem;
             }
             .nav-tabs .nav-link.active {
-                color: #0f172a;
-                border-color: #0f172a;
+                color: #D97706;
+                border-color: #F59E0B;
                 background: transparent;
             }
             
@@ -231,8 +231,8 @@
             }
             #commissionEntriesFilterToolbar .select2-container--open .select2-selection--single,
             #commissionEntriesFilterToolbar .select2-container .select2-selection--single:hover {
-                border-color: #3b82f6 !important;
-                box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12) !important;
+                border-color: #F59E0B !important;
+                box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16) !important;
             }
             #commissionEntriesFilterToolbar .select2-container .select2-selection--single .select2-selection__rendered {
                 line-height: 28px !important;
@@ -291,8 +291,8 @@
                 box-shadow: 0 1px 2px rgba(0,0,0,0.02);
             }
             #commissionEntriesTable_wrapper .dataTables_filter input:focus {
-                border-color: #3b82f6;
-                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+                border-color: #F59E0B;
+                box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
             }
             #commissionEntriesTable_wrapper .dataTables_length select {
                 height: 38px;
@@ -531,8 +531,8 @@
                         <span class="badge bg-warning bg-opacity-25 text-dark border border-warning border-opacity-50 px-2 py-1" id="badge_pending_commission">
                             Pending: ₹{{ number_format($pendingCommission ?? 0, 2) }}
                         </span>
-                        <button type="button" class="btn btn-sm btn-dark px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#createCommissionEntryModal" style="background-color: #0f172a;">
-                            <i class="fa-solid fa-plus me-1 text-warning"></i> Add Transaction Entry
+                        <button type="button" class="btn btn-sm btn-dark px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#createCommissionEntryModal" style="background-color: #F59E0B; border-color: #F59E0B;">
+                            <i class="fa-solid fa-plus me-1"></i> Add Transaction Entry
                         </button>
                     </div>
                 </div>
@@ -904,7 +904,7 @@
 
                     <div class="modal-footer border-top py-3 px-4 bg-white">
                         <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-dark px-4" id="saveMemberCommissionBtn" style="background-color: #0f172a; border-color: #0f172a;">
+                        <button type="submit" class="btn btn-dark px-4" id="saveMemberCommissionBtn" style="background-color: #F59E0B; border-color: #F59E0B;">
                             <i class="fa-solid fa-floppy-disk me-1"></i> Save Commission Rate
                         </button>
                     </div>
@@ -1120,7 +1120,7 @@
 
                     <div class="modal-footer border-top py-3 px-4 bg-white">
                         <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-dark px-4" id="saveCommissionEntryBtn" style="background-color: #0f172a; border-color: #0f172a;">
+                        <button type="submit" class="btn btn-dark px-4" id="saveCommissionEntryBtn" style="background-color: #F59E0B; border-color: #F59E0B;">
                             <i class="fa-solid fa-check me-1"></i> Record Transaction
                         </button>
                     </div>
@@ -1437,7 +1437,7 @@
 
                     <div class="modal-footer border-top py-3 px-4 bg-white">
                         <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-dark px-4" id="updateCommissionEntryBtn" style="background-color: #0f172a; border-color: #0f172a;">
+                        <button type="submit" class="btn btn-dark px-4" id="updateCommissionEntryBtn" style="background-color: #F59E0B; border-color: #F59E0B;">
                             <i class="fa-solid fa-floppy-disk me-1"></i> Update Transaction
                         </button>
                     </div>

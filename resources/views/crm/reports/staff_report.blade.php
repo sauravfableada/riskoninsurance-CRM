@@ -26,16 +26,17 @@
         align-items: center;
         justify-content: center;
         color: #fff !important;
-        background: #0b2341 !important;
-        border-color: #0b2341 !important;
+        background: #F59E0B !important;
+        border: 1.5px solid #F59E0B !important;
         font-size: 0.8rem;
+        font-weight: 700;
         line-height: 1.1;
     }
     .staff-export-btn:hover,
     .staff-export-btn:focus {
-        color: #fff !important;
-        background: #071a31 !important;
-        border-color: #071a31 !important;
+        color: #F59E0B !important;
+        background: #FFFFFF !important;
+        border-color: #F59E0B !important;
     }
     @media (max-width: 768px) {
         .report-filters { flex-direction: column; align-items: stretch; }
@@ -120,19 +121,19 @@
         margin: 0 !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-        background-color: #f8fafc !important;
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border-color: #0f172a !important;
+        background-color: #FFFBEB !important;
+        background: #FFFBEB !important;
+        color: #D97706 !important;
+        border-color: #F59E0B !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+        box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.18) !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button.current,
     .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-        border-color: #0f172a !important;
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+        border-color: #F59E0B !important;
         color: #fff !important;
-        box-shadow: 0 6px 12px rgba(15, 23, 42, 0.2) !important;
+        box-shadow: 0 6px 12px rgba(245, 158, 11, 0.25) !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
     .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,

@@ -194,3 +194,78 @@ button[style*="#0f172a"]:hover span {
     color: #F59E0B !important;
     box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
 }
+
+/* ── Global Bootstrap Primary & Modal Header Overrides to Riskon #F59E0B ── */
+.text-primary {
+    color: #D97706 !important;
+}
+
+.bg-primary {
+    background-color: #F59E0B !important;
+}
+
+.border-primary {
+    border-color: #F59E0B !important;
+}
+
+.bg-primary-subtle {
+    background-color: #FEF3C7 !important;
+    color: #B45309 !important;
+}
+
+.text-primary-emphasis {
+    color: #B45309 !important;
+}
+
+.modal-header[style*="#0f172a"],
+.modal-header[style*="#0F172A"],
+.modal-header[style*="#1b2850"] {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+    background-color: #F59E0B !important;
+    border-color: #D97706 !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #F59E0B !important;
+    box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.22) !important;
+}
+
+.form-check-input:checked {
+    background-color: #F59E0B !important;
+    border-color: #F59E0B !important;
+}
+
+.invoice-tab-btn.active,
+.endorsement-tab.active,
+.ee-tab.active {
+    background-color: #F59E0B !important;
+    background: #F59E0B !important;
+    border-color: #F59E0B !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35) !important;
+}
+
+.report-export-btn,
+.staff-export-btn {
+    background-color: #F59E0B !important;
+    background: #F59E0B !important;
+    border: 1.5px solid #F59E0B !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}
+
+.report-export-btn:hover,
+.report-export-btn:focus,
+.staff-export-btn:hover,
+.staff-export-btn:focus {
+    background-color: #FFFFFF !important;
+    background: #FFFFFF !important;
+    border-color: #F59E0B !important;
+    color: #F59E0B !important;
+}
+
+div.dataTables_processing > div:last-child > div,
+div.dt-processing > div:last-child > div {
+    background: #F59E0B !important;
+}

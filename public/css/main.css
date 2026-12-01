@@ -109,7 +109,7 @@
 
     .crm-mobile-nav-item.active {
         color: #ffffff;
-        background: #0d6efd;
+        background: #F59E0B;
     }
 
     .crm-mobile-nav-item:hover,
@@ -197,7 +197,7 @@
     padding: 15px 20px;
     border-radius: 12px;
     border: 1px solid #e2e8f0;
-    border-left: 4px solid #0a2540;
+    border-left: 4px solid #F59E0B;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     margin: 8px 10px;
     animation: slideDown 0.3s ease-out;
@@ -213,7 +213,7 @@
     align-items: center;
     gap: 7px;
     margin-bottom: 3px;
-    color: #0a2540;
+    color: #B45309;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -223,7 +223,7 @@
 
 .expand-label i {
     width: 16px;
-    color: #0a2540;
+    color: #D97706;
     font-size: 0.85rem;
     text-align: center;
 }
@@ -253,21 +253,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid #0a2540;
+    border: 1.5px solid #F59E0B;
     border-radius: 50%;
     background: transparent;
-    color: #0a2540;
+    color: #D97706;
     cursor: pointer;
     font-size: 0.75rem;
     transition: all 0.2s ease;
 }
 
 .btn-user-expand:hover {
-    background: rgba(10, 37, 64, 0.05);
+    background: rgba(245, 158, 11, 0.1);
 }
 
 .btn-user-expand.active {
-    background: #0a2540;
+    background: #F59E0B;
     color: #fff;
 }
 
@@ -296,17 +296,17 @@
 }
 
 .crm-pagination .page-link:hover {
-    background-color: #f8fafc;
-    border-color: var(--crm-bg-sidebar, #0f172a);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    color: var(--crm-bg-sidebar, #0f172a);
+    background-color: #FFFBEB;
+    border-color: #F59E0B;
+    box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.18);
+    color: #D97706;
     transform: translateY(-1px);
 }
 
 .crm-pagination .page-item.active .page-link {
-    background: linear-gradient(135deg, var(--crm-bg-sidebar, #0f172a) 0%, #1e293b 100%) !important;
-    border-color: var(--crm-bg-sidebar, #0f172a) !important;
-    box-shadow: 0 6px 12px rgba(15, 23, 42, 0.2);
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+    border-color: #F59E0B !important;
+    box-shadow: 0 6px 12px rgba(245, 158, 11, 0.25);
     color: #fff !important;
 }
 
@@ -321,12 +321,12 @@
 [data-theme="dark"] .details-content {
     background: #1e293b;
     border-color: rgba(255, 255, 255, 0.08);
-    border-left-color: #3b82f6;
+    border-left-color: #F59E0B;
 }
 
 [data-theme="dark"] .expand-label,
 [data-theme="dark"] .expand-label i {
-    color: #94a3b8;
+    color: #FBBF24;
 }
 
 [data-theme="dark"] .expand-value {
@@ -334,13 +334,13 @@
 }
 
 [data-theme="dark"] .btn-user-expand {
-    border-color: #3b82f6;
-    color: #3b82f6;
+    border-color: #F59E0B;
+    color: #F59E0B;
 }
 
 [data-theme="dark"] .btn-user-expand.active {
-    background: #3b82f6;
-    color: #0f172a;
+    background: #F59E0B;
+    color: #ffffff;
 }
 
 [data-theme="dark"] .crm-pagination .page-link {
@@ -351,15 +351,15 @@
 
 [data-theme="dark"] .crm-pagination .page-link:hover {
     background-color: #243146;
-    border-color: #3b82f6;
-    color: #3b82f6;
+    border-color: #F59E0B;
+    color: #F59E0B;
 }
 
 [data-theme="dark"] .crm-pagination .page-item.active .page-link {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-    border-color: #3b82f6 !important;
-    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
-    color: #0f172a !important;
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+    border-color: #F59E0B !important;
+    box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);
+    color: #ffffff !important;
 }
 
 @media (min-width: 768px) {

@@ -7,12 +7,12 @@
 }
 
 .status-switch .form-check-input:checked {
-    background-color: #2563EB;
-    border-color: #2563EB;
+    background-color: #F59E0B;
+    border-color: #F59E0B;
 }
 
 .status-switch .form-check-input:focus {
-    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25);
+    box-shadow: 0 0 0 0.15rem rgba(245, 158, 11, 0.25);
 }
 
 #stageModal .modal-dialog {

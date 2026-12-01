@@ -4,19 +4,19 @@
     <style>
     </style>
     <div class="min-vh-100 d-flex align-items-center position-relative overflow-hidden"
-        style="background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);">
+        style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
 
         <div class="position-absolute top-0 start-0 w-100 h-100" style="z-index: 1; opacity: 0.85;">
             <svg width="100%" height="100%" viewBox="0 0 1440 320" preserveAspectRatio="none"
                 style="position: absolute; bottom: 0;">
 
-                <!-- Dark Blue Wave Layer 1 -->
-                <path fill="#1e3a8a" fill-opacity="0.75"
+                <!-- Riskon Amber Wave Layer 1 -->
+                <path fill="#F59E0B" fill-opacity="0.75"
                     d="M0,192L48,197.3C96,203,192,213,288,213.3C384,213,480,203,576,186.7C672,171,768,149,864,154.7C960,160,1056,192,1152,197.3C1248,203,1344,181,1392,170.7L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z">
                 </path>
 
-                <!-- Dark Blue Wave Layer 2 (slightly different shade) -->
-                <path fill="#1e40af" fill-opacity="0.65"
+                <!-- Riskon Amber Wave Layer 2 (deeper amber shade) -->
+                <path fill="#D97706" fill-opacity="0.65"
                     d="M0,256L48,240C96,224,192,192,288,186.7C384,181,480,203,576,213.3C672,224,768,224,864,202.7C960,181,1056,139,1152,122.7C1248,107,1344,117,1392,122.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z">
                 </path>
             </svg>
@@ -40,7 +40,7 @@
                             <div class="my-2 my-md-2">
                                 <div class="d-flex align-items-center gap-2">
                                     <hr class="flex-grow-1 border-1 border-secondary">
-                                    <span class="login-title px-1" style="color: #17234a">Login</span>
+                                    <span class="login-title px-1" style="color: #D97706">Login</span>
                                     <hr class="flex-grow-1 border-1 border-secondary">
                                 </div>
                             </div>
@@ -129,7 +129,7 @@
         }
 
         .login-card .login-title {
-            color: #17234a !important;
+            color: #D97706 !important;
         }
 
         .form-control {
@@ -203,7 +203,7 @@
                     title: 'Plan Expired!',
                     text: @json(session('subscription_expired_msg')),
                     confirmButtonText: 'Contact Administrator',
-                    confirmButtonColor: '#17234a'
+                    confirmButtonColor: '#F59E0B'
                 });
             }
         });

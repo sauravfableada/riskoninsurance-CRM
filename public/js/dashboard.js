@@ -419,9 +419,9 @@
                     data: {
                         labels: labels,
                         datasets: [
-                            buildDataset("Leads", datasets.leads, "#3B5BDB"),
+                            buildDataset("Leads", datasets.leads, "#F59E0B"),
                             buildDataset("Follow Up", datasets.followups, "#F43F5E"),
-                            buildDataset("Customer", datasets.customers, "#475569"),
+                            buildDataset("Customer", datasets.customers, "#10B981"),
                         ],
                     },
                     options: {
@@ -482,8 +482,8 @@
                         datasets: [{
                             label: "Customers",
                             data: series,
-                            borderColor: "#3B5BDB",
-                            backgroundColor: "rgba(59,91,219,.10)",
+                            borderColor: "#F59E0B",
+                            backgroundColor: "rgba(245,158,11,.14)",
                             fill: true,
                             tension: 0.35,
                             pointRadius: 3,
@@ -563,7 +563,7 @@
     function renderPortfolioMix(canvas, rows, summary) {
         if (!canvas) return;
         if (policyPortfolioChart) policyPortfolioChart.destroy();
-        const colors = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6", "#64748B"];
+        const colors = ["#F59E0B", "#10B981", "#D97706", "#06B6D4", "#F43F5E", "#8B5CF6", "#64748B"];
         const totalPolicies = Number(summary.total_policies || 0);
         const legend = document.getElementById("policyPortfolioLegend");
         const totalPremium = document.getElementById("portfolioTotalPremium");
@@ -680,7 +680,7 @@
                     {
                         label: "Policies",
                         data: rows.map(function (row) { return row.policies; }),
-                        backgroundColor: ["#EF4444", "#F97316", "#F59E0B", "#06B6D4", "#2563EB"],
+                        backgroundColor: ["#EF4444", "#F97316", "#F59E0B", "#FBBF24", "#10B981"],
                         borderRadius: 7,
                         yAxisID: "y",
                     },
@@ -688,8 +688,8 @@
                         label: "Premium exposure",
                         data: rows.map(function (row) { return row.premium; }),
                         type: "line",
-                        borderColor: "#0F172A",
-                        backgroundColor: "#0F172A",
+                        borderColor: "#D97706",
+                        backgroundColor: "#D97706",
                         tension: 0.35,
                         pointRadius: 4,
                         yAxisID: "premium",
@@ -799,7 +799,7 @@
     function renderCommissionDistribution(canvas, rows, summary) {
         if (!canvas) return;
         if (commissionDistributionChart) commissionDistributionChart.destroy();
-        const colors = ["#10B981", "#2563EB", "#F59E0B", "#06B6D4", "#8B5CF6", "#F43F5E", "#64748B"];
+        const colors = ["#F59E0B", "#10B981", "#D97706", "#06B6D4", "#8B5CF6", "#F43F5E", "#64748B"];
         const totalProfit = Number(summary.total_admin_profit || 0);
         const totalAdminComm = Number(summary.total_admin_commission || 0);
         const legend = document.getElementById("commissionDistributionLegend");

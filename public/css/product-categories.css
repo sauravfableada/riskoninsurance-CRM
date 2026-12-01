@@ -97,12 +97,12 @@
 }
 
 #productCategoriesTable .status-switch .form-check-input:checked {
-    background-color: var(--crm-accent, #3B5BDB);
-    border-color: var(--crm-accent, #3B5BDB);
+    background-color: var(--crm-accent, #F59E0B);
+    border-color: var(--crm-accent, #F59E0B);
 }
 
 #productCategoriesTable .status-switch .form-check-input:focus {
-    box-shadow: 0 0 0 0.15rem rgba(59, 91, 219, 0.18);
+    box-shadow: 0 0 0 0.15rem rgba(245, 158, 11, 0.25);
 }
 
 [data-theme="dark"] #productCategoriesTable .status-switch .form-check-input {
@@ -111,8 +111,8 @@
 }
 
 [data-theme="dark"] #productCategoriesTable .status-switch .form-check-input:checked {
-    background-color: var(--crm-accent, #3B5BDB);
-    border-color: var(--crm-accent, #3B5BDB);
+    background-color: var(--crm-accent, #F59E0B);
+    border-color: var(--crm-accent, #F59E0B);
 }
 
 @media (max-width: 767.98px) {

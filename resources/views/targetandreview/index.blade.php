@@ -109,15 +109,15 @@
     }
 
     #TargetReviewTable_wrapper .dataTables_paginate .paginate_button:hover {
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border-color: #0f172a !important;
+        background: #FFFBEB !important;
+        color: #D97706 !important;
+        border-color: #F59E0B !important;
     }
 
     #TargetReviewTable_wrapper .dataTables_paginate .paginate_button.current {
-        background: #0f172a !important;
+        background: #F59E0B !important;
         color: #fff !important;
-        border-color: #0f172a !important;
+        border-color: #F59E0B !important;
     }
 </style>
 
@@ -187,7 +187,7 @@
                 <input type="date" id="to_month" class="form-control" placeholder="mm-yyyy">
             </div>
             <div class="col-md-3 d-flex align-items-end">
-                <button type="button" class="btn btn-dark text-white w-100" id="clearFilters" style="background-color:#0f172a; border-color:#0f172a;">Clear Filters</button>
+                <button type="button" class="btn btn-dark text-white w-100" id="clearFilters" style="background-color:#F59E0B; border-color:#F59E0B;">Clear Filters</button>
             </div>
         </div>
     </div>

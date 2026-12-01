@@ -29,9 +29,10 @@
             transition: all 0.2s ease;
         }
         .invoice-tab-btn.active {
-            background: #0f172a;
+            background: #F59E0B;
             color: #fff;
-            border-color: #0f172a;
+            border-color: #F59E0B;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
         }
     </style>
 @endpush

@@ -141,9 +141,9 @@
         }
 
         .policy-tabs .tab-content {
-            background: #0f172a;
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
             border-radius: 16px;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.22);
             padding: 1rem 1rem 0rem 1rem;
             margin-top: 5px;
         }
@@ -196,18 +196,18 @@
             display: inline-flex;
             align-items: center;
             padding: 0.32rem 0.65rem;
-            border: 1px solid #d9dee5;
+            border: 1px solid #FDE68A;
             border-radius: 0.55rem;
-            background: #f1f3f5;
-            color: #1468dc;
+            background: #FFFBEB;
+            color: #B45309;
             font-weight: 600;
             line-height: 1.2;
             text-decoration: none;
         }
 
         .policy-number-badge:hover {
-            background: #e7eaee;
-            color: #0d55b8;
+            background: #FEF3C7;
+            color: #92400E;
         }
 
         .policy-tabs .table-striped>tbody>tr:nth-of-type(odd) {
@@ -230,18 +230,18 @@
             width: 34px;
             height: 34px;
             border-radius: 6px;
-            border: 1px solid #d7e0ff;
-            background: #f3f6ff;
-            color: #1b59f8;
+            border: 1px solid #FDE68A;
+            background: #FFFBEB;
+            color: #D97706;
             text-decoration: none;
             transition: all 0.15s ease-in-out;
             box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
         }
 
         .policy-tabs .policy-action-btn:hover {
-            background: #eaf0ff;
-            border-color: #c8d4ff;
-            color: #1448cf;
+            background: #FEF3C7;
+            border-color: #F59E0B;
+            color: #B45309;
             text-decoration: none;
         }
 
@@ -284,7 +284,7 @@
             min-height: 28px;
             padding: 2px 8px;
             color: #fff;
-            background-color: #0f172a;
+            background-color: rgba(255, 255, 255, 0.16);
             border: 1px solid rgba(255, 255, 255, 0.75);
             border-radius: 6px;
             font-size: 0.75rem;
@@ -297,16 +297,25 @@
             padding-right: 20px;
         }
 
+        .policy-tabs .dataTables_wrapper .dataTables_length select option {
+            color: #0f172a;
+            background: #ffffff;
+        }
+
         .policy-tabs .dataTables_wrapper .dataTables_filter input {
             width: 170px;
             margin-left: 6px;
         }
 
+        .policy-tabs .dataTables_wrapper .dataTables_filter input::placeholder {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
         .policy-tabs .dataTables_wrapper .dataTables_length select:focus,
         .policy-tabs .dataTables_wrapper .dataTables_filter input:focus {
-            border-color: #60a5fa;
+            border-color: #FEF3C7;
             outline: 0;
-            box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.16);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
         }
 
         .policy-tabs .dataTables_wrapper .dataTables_scrollBody {
@@ -331,9 +340,10 @@
 
         .policy-tabs .dataTables_wrapper .dataTables_paginate .paginate_button.current,
         .policy-tabs .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-            color: #fff !important;
-            background: #0f172a !important;
+            color: #D97706 !important;
+            background: #FFFFFF !important;
             border: none !important;
+            font-weight: 700 !important;
         }
 
         .policy-tabs .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
@@ -344,9 +354,9 @@
         }
 
         .policy-tabs .dataTables_wrapper .dataTables_paginate .page-item .page-link {
-            color: #0f172a !important;
+            color: #B45309 !important;
             background: #fff !important;
-            border-color: #e5e7eb !important;
+            border-color: #FDE68A !important;
             box-shadow: none !important;
         }
 
@@ -442,8 +452,8 @@
             .dashboard-mobile-pagination .dashboard-page-btn {
                 min-width: 70px;
                 color: #fff;
-                background: #0f172a;
-                border-color: #0f172a;
+                background: #F59E0B;
+                border-color: #F59E0B;
             }
 
             .dashboard-mobile-pagination .dashboard-page-btn:disabled {
