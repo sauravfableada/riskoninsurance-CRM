@@ -105,6 +105,31 @@
             color: #F59E0B !important;
         }
 
+        html, body, .crm-shell, .crm-main-wrapper {
+            overflow-x: clip !important;
+        }
+
+        .crm-topbar {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            left: var(--crm-sidebar-width, 250px) !important;
+            z-index: 1030 !important;
+        }
+
+        .crm-main-content {
+            padding-top: 76px !important;
+        }
+
+        @media (max-width: 991.98px) {
+            .crm-topbar {
+                left: 0 !important;
+            }
+            .crm-main-content {
+                padding-top: 72px !important;
+            }
+        }
+
         @media (max-width: 576px) {
             .crm-main-content.crm-view-page {
                 padding-top: 0 !important;

@@ -53,6 +53,26 @@
 [data-theme="dark"] #dashboardStats .metric-label,
 [data-theme="dark"] #dashboardStats .metric-description { color: #b5c3d6; }
 @media (max-width: 991.98px) {
+    .dashboard-overview-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px !important;
+    }
+    .dashboard-renewal-button {
+        width: 100%;
+        justify-content: center;
+        padding: 7px 10px;
+        font-size: .78rem;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .dashboard-renewal-button-icon {
+        width: 22px;
+        height: 22px;
+        font-size: .75rem;
+        flex-shrink: 0;
+    }
     #dashboardStats .metric-card { border-radius: 14px; }
     #dashboardStats .card-body { padding: 11px 14px; min-height: 92px; }
     #dashboardStats .metric-label { font-size: .82rem; margin-bottom: 3px !important; }
@@ -61,11 +81,16 @@
     #dashboardStats .metric-description { font-size: .72rem; margin-top: 3px; }
 }
 @media (max-width: 575.98px) {
-    #dashboardStats .card-body { padding: 10px 12px; min-height: 82px; }
-    #dashboardStats .metric-label { font-size: .78rem; margin-bottom: 2px !important; }
-    #dashboardStats .metric-value { font-size: 1.4rem; }
-    #dashboardStats .metric-icon { width: 32px; height: 32px; font-size: .95rem; }
-    #dashboardStats .metric-description { font-size: .7rem; margin-top: 2px; }
+    #dashboardStats {
+        --bs-gutter-x: 0.5rem;
+        --bs-gutter-y: 0.5rem;
+    }
+    #dashboardStats .metric-card { border-radius: 12px; }
+    #dashboardStats .card-body { padding: 9px 10px; min-height: 72px; }
+    #dashboardStats .metric-label { font-size: .72rem; margin-bottom: 1px !important; }
+    #dashboardStats .metric-value { font-size: 1.25rem; line-height: 1.15; }
+    #dashboardStats .metric-icon { width: 28px; height: 28px; font-size: .85rem; border-radius: 8px; }
+    #dashboardStats .metric-description { font-size: .65rem; margin-top: 2px; }
 }
 
 .metric-card {
@@ -1296,8 +1321,12 @@ a.dropdown-item.rounded-3.my-1.active{
 }
 
 @media (max-width: 575.98px) {
+    .crm-main-content {
+        padding-inline: 6px !important;
+    }
+
     .dashboard-page {
-        padding-inline: 0.25rem;
+        padding-inline: 0;
     }
 
     #dashboardStats {

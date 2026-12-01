@@ -11,7 +11,7 @@
             <h2 class="dashboard-overview-title mb-1">Overview</h2>
             <p class="dashboard-overview-subtitle mb-0">Your customers, policies and upcoming renewals at a glance.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2 dashboard-overview-actions">
         <button type="button" class="btn dashboard-renewal-button" id="openRenewalReminders" data-bs-toggle="modal" data-bs-target="#renewalPoliciesModal">
             <span class="dashboard-renewal-button-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>Renewal Reminders
         </button>
@@ -429,15 +429,34 @@
                 float: none;
                 text-align: center;
                 display: block;
-                margin-bottom: 0.5rem;
-                margin-top: 0.5rem;
+                margin-bottom: 0.35rem;
+                margin-top: 0.35rem;
+                font-size: 0.78rem;
+            }
+
+            .policy-tabs .dataTables_wrapper .dataTables_filter input {
+                width: 140px;
+                max-width: 100%;
+                padding: 3px 8px;
+                font-size: 0.78rem;
+            }
+
+            .policy-tabs .dataTables_wrapper .dataTables_length select {
+                padding: 2px 6px;
+                font-size: 0.78rem;
             }
             
             .policy-tabs .dataTables_wrapper .dataTables_paginate {
                 display: flex;
                 justify-content: center;
                 flex-wrap: wrap;
-                gap: 5px;
+                gap: 4px;
+            }
+
+            .policy-tabs .dataTables_wrapper .dataTables_paginate .paginate_button,
+            .policy-tabs .dataTables_wrapper .dataTables_paginate .page-item .page-link {
+                padding: 3px 8px;
+                font-size: 0.75rem;
             }
 
             .dashboard-mobile-pagination {
