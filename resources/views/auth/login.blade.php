@@ -30,9 +30,9 @@
 
                             <!-- Header -->
                             <div class="text-center">
-                                <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/logo/riskon_logo.png' }}"
-                                    alt="Riskon Insurance" class="mb-2 mb-md-3 logo-img" style="height: 84px; width: 84px; object-fit: contain;"
-                                    onerror="this.src='{{ asset('logo/riskon_logo.png') }}';">
+                                <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/logo/fableadLogo.png' }}"
+                                    alt="Fablead Logo" class="mb-2 mb-md-3 logo-img" style="height: 68px; width: auto; max-width: 240px; object-fit: contain;"
+                                    onerror="this.src='{{ asset('logo/fableadLogo.png') }}';">
                                 <p class="text-muted mb-0 small-desc">Welcome to Riskon Insurance CRM. Manage clients,
                                     policies, and renewals with ease.</p>
                             </div>
