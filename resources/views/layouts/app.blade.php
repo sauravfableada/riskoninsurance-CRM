@@ -135,7 +135,7 @@
             }
             #filterCollapse .row > [class*="col-"],
             #claimFilterCollapse .row > [class*="col-"],
-            .crm-main-content .bg-light .row > [class*="col-"],
+            .crm-main-content .bg-light.report-mobile-filter-box .row > [class*="col-"],
             [id$="-table-filters"] .row > [class*="col-"],
             [class*="-filter-panel"] .row > [class*="col-"] {
                 flex: 0 0 50% !important;
@@ -144,7 +144,7 @@
             }
             #filterCollapse .row,
             #claimFilterCollapse .row,
-            .crm-main-content .bg-light .row,
+            .crm-main-content .bg-light.report-mobile-filter-box .row,
             [id$="-table-filters"] .row,
             [class*="-filter-panel"] .row {
                 --bs-gutter-x: 0.5rem;
