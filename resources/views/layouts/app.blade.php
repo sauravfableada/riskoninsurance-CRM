@@ -2285,6 +2285,19 @@
                                     });
                                 }
                                 var messaging = firebase.messaging();
+                                messaging.onMessage(function (payload) {
+                                    var title = (payload.notification && payload.notification.title) || 'Riskon Insurance';
+                                    var body = (payload.notification && payload.notification.body) || '';
+                                    if (Notification.permission === 'granted') {
+                                        var n = new Notification(title, { body: body, data: payload.data || {} });
+                                        n.onclick = function () {
+                                            if (payload.data && payload.data.url) {
+                                                window.open(payload.data.url, '_self');
+                                            }
+                                            n.close();
+                                        };
+                                    }
+                                });
                                 messaging.getToken({
                                     vapidKey: 'BK5WjSxcpORCW0D6SU3PLIEKRcp6JuEn00QTEHQgVbODj0tUThB_Sgjnhq115_JivzADnPz6Gle70VZl8GAimn0',
                                     serviceWorkerRegistration: registration
@@ -2293,8 +2306,12 @@
                                         localStorage.setItem('web_fcm_token', webToken);
                                         sendFcmTokenToBackend(webToken, 'web');
                                     }
-                                }).catch(function () {});
-                            }).catch(function () {});
+                                }).catch(function (err) {
+                                    console.error('FCM getToken failed:', err);
+                                });
+                            }).catch(function (err) {
+                                console.error('FCM SW registration failed:', err);
+                            });
                         });
                     }
 
