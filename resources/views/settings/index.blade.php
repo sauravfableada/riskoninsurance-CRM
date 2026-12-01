@@ -1464,7 +1464,7 @@
             @php
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
-                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+                $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1608,7 +1608,7 @@
             @php
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
-                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+                $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1684,7 +1684,7 @@
             @php
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
-                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+                $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1866,7 +1866,7 @@
             @php
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
-                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+                $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">

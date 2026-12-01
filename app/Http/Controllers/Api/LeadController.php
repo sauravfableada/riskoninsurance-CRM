@@ -601,7 +601,7 @@ class LeadController extends ApiBaseController
     private function sendLeadPushNotification(Lead $lead, string $title, string $body): void
     {
         try {
-            if (\App\Models\Setting::getValue('lead_push_notification_enabled', '1') !== '1') {
+            if ((\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') !== '1') {
                 return;
             }
 
