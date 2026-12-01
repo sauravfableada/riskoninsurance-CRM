@@ -566,6 +566,14 @@ class PolicyController extends Controller
 
             DB::commit();
 
+            app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+                'policy_push_notification_enabled',
+                !empty($policy->agent_id) ? (int) $policy->agent_id : (!empty($policy->user_id) ? (int) $policy->user_id : null),
+                'New Policy Created',
+                (auth()->user()?->name ?? 'User') . ' created policy: ' . ($policy->policy_number ?: ('#' . $policy->id)),
+                ['url' => route('policies.legacy.index')]
+            );
+
             return response()->json([
                 'status'  => true,
                 'message' => 'Policy saved successfully!',
@@ -732,6 +740,14 @@ class PolicyController extends Controller
                     ]);
                 }
             }
+
+            app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+                'policy_push_notification_enabled',
+                !empty($data->agent_id) ? (int) $data->agent_id : (!empty($data->user_id) ? (int) $data->user_id : null),
+                'Policy Updated',
+                (auth()->user()?->name ?? 'User') . ' updated policy: ' . ($data->policy_number ?: ('#' . $data->id)),
+                ['url' => route('policies.legacy.index')]
+            );
 
             return response()->json([
                 'status'  => true,

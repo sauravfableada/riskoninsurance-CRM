@@ -590,6 +590,7 @@ class SettingController extends Controller
             'meeting_push_notification_enabled' => ['nullable', 'in:0,1'],
             'followup_push_notification_enabled' => ['nullable', 'in:0,1'],
             'task_push_notification_enabled' => ['nullable', 'in:0,1'],
+            'policy_push_notification_enabled' => ['nullable', 'in:0,1'],
         ]);
 
         if ($request->hasFile('firebase_credentials_json')) {
@@ -605,6 +606,7 @@ class SettingController extends Controller
             'meeting_push_notification_enabled',
             'followup_push_notification_enabled',
             'task_push_notification_enabled',
+            'policy_push_notification_enabled',
         ] as $toggleKey) {
             $enabled = $request->input($toggleKey, '0') === '1' ? '1' : '0';
             Setting::updateOrCreate(

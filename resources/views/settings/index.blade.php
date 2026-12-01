@@ -1468,6 +1468,7 @@
                 $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
                 $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
                 $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
+                $policyPushEnabled = (\App\Models\Setting::where('key', 'policy_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1507,6 +1508,7 @@
                                 ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
                                 ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
                                 ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                                ['key' => 'policy_push_notification_enabled', 'id' => 'policyPushToggle', 'label' => 'Policy Push Notification (Admin & Staff)', 'icon' => 'ti-shield-check', 'enabled' => $policyPushEnabled],
                             ] as $pushItem)
                             <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
@@ -1633,6 +1635,7 @@
                 $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
                 $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
                 $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
+                $policyPushEnabled = (\App\Models\Setting::where('key', 'policy_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1672,6 +1675,7 @@
                                 ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
                                 ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
                                 ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                                ['key' => 'policy_push_notification_enabled', 'id' => 'policyPushToggle', 'label' => 'Policy Push Notification (Admin & Staff)', 'icon' => 'ti-shield-check', 'enabled' => $policyPushEnabled],
                             ] as $pushItem)
                             <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
@@ -1730,6 +1734,7 @@
                 $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
                 $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
                 $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
+                $policyPushEnabled = (\App\Models\Setting::where('key', 'policy_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1769,6 +1774,7 @@
                                 ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
                                 ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
                                 ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                                ['key' => 'policy_push_notification_enabled', 'id' => 'policyPushToggle', 'label' => 'Policy Push Notification (Admin & Staff)', 'icon' => 'ti-shield-check', 'enabled' => $policyPushEnabled],
                             ] as $pushItem)
                             <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
@@ -1933,6 +1939,7 @@
                 $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
                 $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
                 $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
+                $policyPushEnabled = (\App\Models\Setting::where('key', 'policy_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1972,6 +1979,7 @@
                                 ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
                                 ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
                                 ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                                ['key' => 'policy_push_notification_enabled', 'id' => 'policyPushToggle', 'label' => 'Policy Push Notification (Admin & Staff)', 'icon' => 'ti-shield-check', 'enabled' => $policyPushEnabled],
                             ] as $pushItem)
                             <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
