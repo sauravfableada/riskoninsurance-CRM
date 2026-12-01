@@ -170,6 +170,14 @@ class TaskController extends ApiBaseController
             ]);
         }
 
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'task_push_notification_enabled',
+            $task->assigned_to ? (int) $task->assigned_to : null,
+            'New Task Created',
+            (auth()->user()?->name ?? 'User') . ' created task: ' . ($task->title ?: ('#' . $task->id)),
+            ['url' => route('tasks.show', $task->id)]
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Task created successfully.',
@@ -292,6 +300,14 @@ class TaskController extends ApiBaseController
             ]);
         }
 
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'task_push_notification_enabled',
+            $task->assigned_to ? (int) $task->assigned_to : null,
+            'Task Updated',
+            (auth()->user()?->name ?? 'User') . ' updated task: ' . ($task->title ?: ('#' . $task->id)),
+            ['url' => route('tasks.show', $task->id)]
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Task updated successfully.',
@@ -341,6 +357,16 @@ class TaskController extends ApiBaseController
         }
         
         app(\App\Services\UserLogService::class)->updated($task);
+
+        if ($data['status'] !== $originalStatus) {
+            app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+                'task_push_notification_enabled',
+                $task->assigned_to ? (int) $task->assigned_to : null,
+                'Task Status Updated',
+                (auth()->user()?->name ?? 'User') . ' changed task status to ' . ucwords(str_replace('_', ' ', $data['status'])),
+                ['url' => route('tasks.show', $task->id)]
+            );
+        }
 
         return response()->json([
             'success' => true,

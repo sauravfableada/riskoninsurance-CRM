@@ -272,6 +272,14 @@ class MeetingController extends ApiBaseController
             ]);
         }
 
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'meeting_push_notification_enabled',
+            $meeting->assigned_to ? (int) $meeting->assigned_to : null,
+            'New Meeting Scheduled',
+            (auth()->user()?->name ?? 'User') . ' scheduled meeting: ' . ($meeting->title ?: ('#' . $meeting->id)),
+            ['url' => route('meetings.show', $meeting->id)]
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Meeting scheduled successfully.',
@@ -477,6 +485,14 @@ class MeetingController extends ApiBaseController
                 }
             }
         }
+
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'meeting_push_notification_enabled',
+            $meeting->assigned_to ? (int) $meeting->assigned_to : null,
+            'Meeting Updated',
+            (auth()->user()?->name ?? 'User') . ' updated meeting: ' . ($meeting->title ?: ('#' . $meeting->id)),
+            ['url' => route('meetings.show', $meeting->id)]
+        );
 
         return response()->json([
             'success' => true,
@@ -943,6 +959,14 @@ class MeetingController extends ApiBaseController
         app(\App\Services\UserLogService::class)->updated(
             $meeting,
             'Updated status from ' . ucfirst($oldStatus) . ' to ' . ucfirst($newStatus)
+        );
+
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'meeting_push_notification_enabled',
+            $meeting->assigned_to ? (int) $meeting->assigned_to : null,
+            'Meeting Status Updated',
+            (auth()->user()?->name ?? 'User') . ' changed meeting status to ' . ucwords(str_replace('_', ' ', $newStatus)),
+            ['url' => route('meetings.show', $meeting->id)]
         );
 
         return response()->json([

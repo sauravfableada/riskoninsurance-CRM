@@ -1465,6 +1465,9 @@
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
                 $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
+                $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
+                $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
+                $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1488,7 +1491,7 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="ti ti-user-plus text-info fs-5"></i>
                                     <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
@@ -1499,6 +1502,24 @@
                                     <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
                                 </div>
                             </div>
+
+                            @foreach([
+                                ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
+                                ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
+                                ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                            ] as $pushItem)
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti {{ $pushItem['icon'] }} text-info fs-5"></i>
+                                    <span class="fw-semibold">{{ $pushItem['label'] }}</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="{{ $pushItem['key'] }}" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="{{ $pushItem['id'] }}" name="{{ $pushItem['key'] }}" value="1" {{ $pushItem['enabled'] ? 'checked' : '' }} onchange="document.getElementById('{{ $pushItem['id'] }}Label').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('{{ $pushItem['id'] }}Label').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $pushItem['enabled'] ? 'text-success' : 'text-muted' }}" for="{{ $pushItem['id'] }}" id="{{ $pushItem['id'] }}Label">{{ $pushItem['enabled'] ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+                            @endforeach
 
                             <div class="d-flex justify-content-end">
                                 <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
@@ -1609,6 +1630,9 @@
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
                 $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
+                $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
+                $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
+                $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1632,7 +1656,7 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="ti ti-user-plus text-info fs-5"></i>
                                     <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
@@ -1643,6 +1667,24 @@
                                     <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
                                 </div>
                             </div>
+
+                            @foreach([
+                                ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
+                                ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
+                                ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                            ] as $pushItem)
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti {{ $pushItem['icon'] }} text-info fs-5"></i>
+                                    <span class="fw-semibold">{{ $pushItem['label'] }}</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="{{ $pushItem['key'] }}" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="{{ $pushItem['id'] }}" name="{{ $pushItem['key'] }}" value="1" {{ $pushItem['enabled'] ? 'checked' : '' }} onchange="document.getElementById('{{ $pushItem['id'] }}Label').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('{{ $pushItem['id'] }}Label').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $pushItem['enabled'] ? 'text-success' : 'text-muted' }}" for="{{ $pushItem['id'] }}" id="{{ $pushItem['id'] }}Label">{{ $pushItem['enabled'] ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+                            @endforeach
 
                             <div class="d-flex justify-content-end">
                                 <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
@@ -1685,6 +1727,9 @@
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
                 $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
+                $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
+                $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
+                $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1708,7 +1753,7 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="ti ti-user-plus text-info fs-5"></i>
                                     <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
@@ -1719,6 +1764,24 @@
                                     <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
                                 </div>
                             </div>
+
+                            @foreach([
+                                ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
+                                ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
+                                ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                            ] as $pushItem)
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti {{ $pushItem['icon'] }} text-info fs-5"></i>
+                                    <span class="fw-semibold">{{ $pushItem['label'] }}</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="{{ $pushItem['key'] }}" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="{{ $pushItem['id'] }}" name="{{ $pushItem['key'] }}" value="1" {{ $pushItem['enabled'] ? 'checked' : '' }} onchange="document.getElementById('{{ $pushItem['id'] }}Label').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('{{ $pushItem['id'] }}Label').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $pushItem['enabled'] ? 'text-success' : 'text-muted' }}" for="{{ $pushItem['id'] }}" id="{{ $pushItem['id'] }}Label">{{ $pushItem['enabled'] ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+                            @endforeach
 
                             <div class="d-flex justify-content-end">
                                 <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
@@ -1867,6 +1930,9 @@
                 $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
                 $firebaseJsonUploaded = file_exists($firebaseJsonPath);
                 $leadPushEnabled = (\App\Models\Setting::where('key', 'lead_push_notification_enabled')->value('value') ?? '1') === '1';
+                $meetingPushEnabled = (\App\Models\Setting::where('key', 'meeting_push_notification_enabled')->value('value') ?? '1') === '1';
+                $followupPushEnabled = (\App\Models\Setting::where('key', 'followup_push_notification_enabled')->value('value') ?? '1') === '1';
+                $taskPushEnabled = (\App\Models\Setting::where('key', 'task_push_notification_enabled')->value('value') ?? '1') === '1';
             @endphp
             <div class="tab-pane fade" id="push-notifications" role="tabpanel">
                 <div class="settings-panel mb-4">
@@ -1890,7 +1956,7 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="ti ti-user-plus text-info fs-5"></i>
                                     <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
@@ -1901,6 +1967,24 @@
                                     <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
                                 </div>
                             </div>
+
+                            @foreach([
+                                ['key' => 'meeting_push_notification_enabled', 'id' => 'meetingPushToggle', 'label' => 'Meeting Push Notification (Admin & Staff)', 'icon' => 'ti-calendar-event', 'enabled' => $meetingPushEnabled],
+                                ['key' => 'followup_push_notification_enabled', 'id' => 'followupPushToggle', 'label' => 'Follow-Up Push Notification (Admin & Staff)', 'icon' => 'ti-phone-call', 'enabled' => $followupPushEnabled],
+                                ['key' => 'task_push_notification_enabled', 'id' => 'taskPushToggle', 'label' => 'Task Push Notification (Admin & Staff)', 'icon' => 'ti-checklist', 'enabled' => $taskPushEnabled],
+                            ] as $pushItem)
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti {{ $pushItem['icon'] }} text-info fs-5"></i>
+                                    <span class="fw-semibold">{{ $pushItem['label'] }}</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="{{ $pushItem['key'] }}" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="{{ $pushItem['id'] }}" name="{{ $pushItem['key'] }}" value="1" {{ $pushItem['enabled'] ? 'checked' : '' }} onchange="document.getElementById('{{ $pushItem['id'] }}Label').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('{{ $pushItem['id'] }}Label').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $pushItem['enabled'] ? 'text-success' : 'text-muted' }}" for="{{ $pushItem['id'] }}" id="{{ $pushItem['id'] }}Label">{{ $pushItem['enabled'] ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+                            @endforeach
 
                             <div class="d-flex justify-content-end">
                                 <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>

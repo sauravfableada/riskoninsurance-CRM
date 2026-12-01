@@ -119,6 +119,14 @@ class FollowUpController extends ApiBaseController
         $historyEntry = $this->recordStatusHistory($followUp, $data['status'] ?? null, $data['status_comment'] ?? null);
         app(\App\Services\UserLogService::class)->created($followUp, 'Created a Follow Up ' . ($followUp->purpose ?: ('ID ' . $followUp->id)));
 
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'followup_push_notification_enabled',
+            $followUp->assigned_to ? (int) $followUp->assigned_to : null,
+            'New Follow-Up Created',
+            (auth()->user()?->name ?? 'User') . ' created follow-up: ' . ($followUp->purpose ?: ('#' . $followUp->id)),
+            ['url' => route('followups.show', $followUp->id)]
+        );
+
         return response()->json([
             'success' => true,
             'data' => $followUp,
@@ -197,6 +205,14 @@ class FollowUpController extends ApiBaseController
             $historyEntry = $this->recordStatusHistory($followUp, $data['status'] ?? $followUp->status, $data['status_comment'] ?? null);
         }
         app(\App\Services\UserLogService::class)->updated($followUp, 'Updated a Follow Up ' . ($followUp->purpose ?: ('ID ' . $followUp->id)));
+
+        app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+            'followup_push_notification_enabled',
+            $followUp->assigned_to ? (int) $followUp->assigned_to : null,
+            'Follow-Up Updated',
+            (auth()->user()?->name ?? 'User') . ' updated follow-up: ' . ($followUp->purpose ?: ('#' . $followUp->id)),
+            ['url' => route('followups.show', $followUp->id)]
+        );
 
         return response()->json([
             'success' => true,
@@ -282,6 +298,14 @@ class FollowUpController extends ApiBaseController
             if (class_exists(\App\Services\UserLogService::class)) {
                 app(\App\Services\UserLogService::class)->updated($followup, 'Updated Follow Up Status');
             }
+
+            app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
+                'followup_push_notification_enabled',
+                $followup->assigned_to ? (int) $followup->assigned_to : null,
+                'Follow-Up Status Updated',
+                (auth()->user()?->name ?? 'User') . ' changed follow-up status to ' . ucwords(str_replace('_', ' ', $status)),
+                ['url' => route('followups.show', $followup->id)]
+            );
         }
 
         return response()->json([

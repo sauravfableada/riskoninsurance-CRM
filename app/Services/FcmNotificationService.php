@@ -9,6 +9,54 @@ use Illuminate\Support\Facades\Log;
 class FcmNotificationService
 {
     /**
+     * Send a push notification for a CRM module if its setting is enabled.
+     * Admin actions notify the assigned staff; staff actions notify admins.
+     */
+    public function sendModuleNotification(
+        string $settingKey,
+        ?int $assignedUserId,
+        string $title,
+        string $body,
+        array $data = []
+    ): void {
+        try {
+            if ((\App\Models\Setting::where('key', $settingKey)->value('value') ?? '1') !== '1') {
+                return;
+            }
+
+            $actor = auth()->user();
+            if (!$actor) {
+                return;
+            }
+
+            $isAdmin = method_exists($actor, 'isAdmin')
+                ? $actor->isAdmin()
+                : in_array($actor->type ?? '', ['admin', 'super_admin'], true);
+
+            $recipientIds = [];
+            if ($isAdmin) {
+                if (!empty($assignedUserId) && (int) $assignedUserId !== (int) $actor->id) {
+                    $recipientIds[] = (int) $assignedUserId;
+                }
+            } else {
+                $recipientIds = \App\Models\User::whereIn('type', ['admin', 'super_admin'])
+                    ->orWhere('id', 1)
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->filter(fn ($id) => $id !== (int) $actor->id)
+                    ->unique()
+                    ->values()
+                    ->all();
+            }
+
+            foreach ($recipientIds as $recipientId) {
+                $this->sendToUser($recipientId, $title, $body, $data);
+            }
+        } catch (\Throwable) {
+        }
+    }
+
+    /**
      * Send a push notification to all registered devices (web, android, ios) for a user.
      */
     public function sendToUser(int $userId, string $title, string $body, array $data = []): array

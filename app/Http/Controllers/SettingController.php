@@ -587,6 +587,9 @@ class SettingController extends Controller
         $request->validate([
             'firebase_credentials_json' => ['nullable', 'file', 'mimes:json,txt', 'max:2048'],
             'lead_push_notification_enabled' => ['nullable', 'in:0,1'],
+            'meeting_push_notification_enabled' => ['nullable', 'in:0,1'],
+            'followup_push_notification_enabled' => ['nullable', 'in:0,1'],
+            'task_push_notification_enabled' => ['nullable', 'in:0,1'],
         ]);
 
         if ($request->hasFile('firebase_credentials_json')) {
@@ -597,11 +600,18 @@ class SettingController extends Controller
             $request->file('firebase_credentials_json')->move($dir, 'riskon-app-cd68f.json');
         }
 
-        $enabled = $request->input('lead_push_notification_enabled', '0') === '1' ? '1' : '0';
-        Setting::updateOrCreate(
-            ['key' => 'lead_push_notification_enabled'],
-            ['value' => $enabled, 'group' => 'notifications', 'type' => 'boolean']
-        );
+        foreach ([
+            'lead_push_notification_enabled',
+            'meeting_push_notification_enabled',
+            'followup_push_notification_enabled',
+            'task_push_notification_enabled',
+        ] as $toggleKey) {
+            $enabled = $request->input($toggleKey, '0') === '1' ? '1' : '0';
+            Setting::updateOrCreate(
+                ['key' => $toggleKey],
+                ['value' => $enabled, 'group' => 'notifications', 'type' => 'boolean']
+            );
+        }
 
         return redirect()->to(route('settings.index') . '#push-notifications')
             ->with('success', 'Push notification settings saved successfully.');
