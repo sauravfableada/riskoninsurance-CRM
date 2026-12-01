@@ -2249,7 +2249,7 @@
                 var logoutForm = document.getElementById('logout-form');
                 if (logoutForm) {
                     logoutForm.addEventListener('submit', function () {
-                        var token = localStorage.getItem('app_fcm_token');
+                        var token = localStorage.getItem('app_fcm_token') || localStorage.getItem('web_fcm_token');
                         if (!token) return;
                         fetch('/api/remove-fcm-token', {
                             method: 'POST',
@@ -2263,6 +2263,54 @@
                             body: JSON.stringify({ token: token })
                         }).catch(function () {});
                     });
+                }
+
+                // Chrome / Web Push registration (skip when inside Flutter WebView)
+                if (window.isUserLoggedIn && !appToken && 'Notification' in window && 'serviceWorker' in navigator) {
+                    function initWebPush() {
+                        if (Notification.permission === 'denied') return;
+                        Notification.requestPermission().then(function (permission) {
+                            if (permission !== 'granted') return;
+                            navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function (registration) {
+                                if (!window.firebase || !firebase.messaging) return;
+                                if (!firebase.apps.length) {
+                                    firebase.initializeApp({
+                                        apiKey: "AIzaSyDYFV2RtoyVjyGv5wS38A3GsCP1f_Y1hsI",
+                                        authDomain: "riskon-app-cd68f.firebaseapp.com",
+                                        projectId: "riskon-app-cd68f",
+                                        storageBucket: "riskon-app-cd68f.firebasestorage.app",
+                                        messagingSenderId: "255663019522",
+                                        appId: "1:255663019522:web:0b81e7d71c10de9334f91b",
+                                        measurementId: "G-0M4BD0HTF6"
+                                    });
+                                }
+                                var messaging = firebase.messaging();
+                                messaging.getToken({
+                                    vapidKey: 'BK5WjSxcpORCW0D6SU3PLIEKRcp6JuEn00QTEHQgVbODj0tUThB_Sgjnhq115_JivzADnPz6Gle70VZl8GAimn0',
+                                    serviceWorkerRegistration: registration
+                                }).then(function (webToken) {
+                                    if (webToken) {
+                                        localStorage.setItem('web_fcm_token', webToken);
+                                        sendFcmTokenToBackend(webToken, 'web');
+                                    }
+                                }).catch(function () {});
+                            }).catch(function () {});
+                        });
+                    }
+
+                    if (!window.firebase) {
+                        var s1 = document.createElement('script');
+                        s1.src = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js';
+                        s1.onload = function () {
+                            var s2 = document.createElement('script');
+                            s2.src = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js';
+                            s2.onload = initWebPush;
+                            document.head.appendChild(s2);
+                        };
+                        document.head.appendChild(s1);
+                    } else {
+                        initWebPush();
+                    }
                 }
             });
         })();
