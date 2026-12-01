@@ -89,6 +89,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/firebase-messaging-sw.js', [\App\Http\Controllers\PushDeviceController::class, 'worker'])->name('push.worker');
 Route::post('/push/devices', [\App\Http\Controllers\PushDeviceController::class, 'store'])
     ->middleware(['auth.api', 'throttle:30,1'])->name('push.devices.store');
+Route::post('/api/save-fcm-token', [\App\Http\Controllers\FcmTokenController::class, 'store'])
+    ->middleware(['auth.api', 'throttle:60,1'])->name('fcm.token.save');
+Route::post('/api/remove-fcm-token', [\App\Http\Controllers\FcmTokenController::class, 'destroy'])
+    ->middleware(['throttle:60,1'])->name('fcm.token.remove');
 Route::get('/whatsapp-configration/webhook', [WhatsappWebhookController::class, 'verify']);
 Route::post('/whatsapp-configration/webhook', [WhatsappWebhookController::class, 'handle']);
 
@@ -568,6 +572,7 @@ Route::middleware(['auth.api', 'subscription.not_expired'])->group(function () {
     Route::get('/settings/agent-commission/{userId}', [SettingController::class, 'getAgentCommission'])->name('settings.agent-commission.get');
     Route::post('/settings/agent-commission', [SettingController::class, 'saveAgentCommission'])->name('settings.agent-commission.save');
     Route::post('/settings/default-commission', [SettingController::class, 'saveDefaultCommission'])->name('settings.default-commission.save');
+    Route::post('/settings/push-notifications', [SettingController::class, 'savePushNotifications'])->name('settings.push_notifications.save');
 
     Route::post('/tutorial-videos', [\App\Http\Controllers\TutorialVideoController::class, 'store'])->name('tutorial-videos.store');
     Route::put('/tutorial-videos/{id}', [\App\Http\Controllers\TutorialVideoController::class, 'update'])->name('tutorial-videos.update');

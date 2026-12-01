@@ -2205,6 +2205,68 @@
         @include('crm.partials.access-request-modal')
         <script src="{{ ($publicPath ?: '') . '/js/access-requests.js' }}?v={{ filemtime(public_path('js/access-requests.js')) }}"></script>
     @endif
+    <script>
+        (function () {
+            window.isUserLoggedIn = {{ auth()->check() ? 'true' : 'false' }};
+            var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            function sendFcmTokenToBackend(fcmToken, deviceType) {
+                if (!fcmToken) return;
+                fetch('/api/save-fcm-token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        token: fcmToken,
+                        device_type: deviceType || 'android'
+                    })
+                }).catch(function (err) {
+                    console.error('FCM token save failed:', err);
+                });
+            }
+
+            window.saveDeviceFcmToken = function (fcmToken, deviceType) {
+                if (!fcmToken) return;
+                localStorage.setItem('app_fcm_token', fcmToken);
+                localStorage.setItem('app_device_type', deviceType || 'android');
+
+                if (window.isUserLoggedIn) {
+                    sendFcmTokenToBackend(fcmToken, deviceType);
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var appToken = localStorage.getItem('app_fcm_token');
+                var appDevice = localStorage.getItem('app_device_type');
+                if (appToken && window.isUserLoggedIn) {
+                    sendFcmTokenToBackend(appToken, appDevice);
+                }
+
+                var logoutForm = document.getElementById('logout-form');
+                if (logoutForm) {
+                    logoutForm.addEventListener('submit', function () {
+                        var token = localStorage.getItem('app_fcm_token');
+                        if (!token) return;
+                        fetch('/api/remove-fcm-token', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken
+                            },
+                            credentials: 'same-origin',
+                            keepalive: true,
+                            body: JSON.stringify({ token: token })
+                        }).catch(function () {});
+                    });
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

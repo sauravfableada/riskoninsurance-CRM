@@ -186,6 +186,13 @@ class LeadController extends ApiBaseController
         } catch (\Throwable) {
         }
 
+        $actorName = auth()->user()?->name ?? 'User';
+        $this->sendLeadPushNotification(
+            $lead,
+            'New Lead Created',
+            "{$actorName} created lead: {$lead->name}"
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Lead created successfully.',
@@ -423,6 +430,13 @@ class LeadController extends ApiBaseController
                 $lead->saveCustomFields($request->get('custom_fields'));
             }
 
+            $actorName = auth()->user()?->name ?? 'User';
+            $this->sendLeadPushNotification(
+                $lead,
+                'Lead Updated',
+                "{$actorName} updated lead: {$lead->name}"
+            );
+
             return response()->json([
                 'success' => true,
                 'message' => 'Lead updated successfully.',
@@ -567,6 +581,14 @@ class LeadController extends ApiBaseController
             if (class_exists(\App\Services\UserLogService::class)) {
                 app(\App\Services\UserLogService::class)->updated($lead);
             }
+
+            $actorName = auth()->user()?->name ?? 'User';
+            $statusLabel = ucwords(str_replace('_', ' ', $status));
+            $this->sendLeadPushNotification(
+                $lead,
+                'Lead Status Updated',
+                "{$actorName} changed {$lead->name} status to {$statusLabel}"
+            );
         }
 
         return response()->json([
@@ -574,6 +596,52 @@ class LeadController extends ApiBaseController
             'message' => 'Status updated successfully.',
             'status' => $status
         ], 200);
+    }
+
+    private function sendLeadPushNotification(Lead $lead, string $title, string $body): void
+    {
+        try {
+            if (\App\Models\Setting::getValue('lead_push_notification_enabled', '1') !== '1') {
+                return;
+            }
+
+            $actor = auth()->user();
+            if (!$actor) {
+                return;
+            }
+
+            $recipientIds = [];
+            $isAdmin = method_exists($actor, 'isAdmin')
+                ? $actor->isAdmin()
+                : in_array($actor->type ?? '', ['admin', 'super_admin'], true);
+
+            if ($isAdmin) {
+                if (!empty($lead->assigned_to) && (int) $lead->assigned_to !== (int) $actor->id) {
+                    $recipientIds[] = (int) $lead->assigned_to;
+                }
+            } else {
+                $recipientIds = \App\Models\User::whereIn('type', ['admin', 'super_admin'])
+                    ->orWhere('id', 1)
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->filter(fn ($id) => $id !== (int) $actor->id)
+                    ->unique()
+                    ->values()
+                    ->all();
+            }
+
+            if (empty($recipientIds)) {
+                return;
+            }
+
+            $fcm = app(\App\Services\FcmNotificationService::class);
+            $data = ['url' => route('leads.show', $lead->id)];
+
+            foreach ($recipientIds as $recipientId) {
+                $fcm->sendToUser($recipientId, $title, $body, $data);
+            }
+        } catch (\Throwable) {
+        }
     }
 
     private function messages(): array

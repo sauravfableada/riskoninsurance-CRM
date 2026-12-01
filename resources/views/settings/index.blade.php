@@ -102,6 +102,8 @@
                 @endunless
                 <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
                         data-bs-target="#google-connect" type="button" role="tab">Google Connect</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
+                        data-bs-target="#push-notifications" type="button" role="tab">Push Notifications</button></li>
                 @if(false /* Feature disabled: auth()->id() === 1 || auth()->user()->email === 'harsing.fablead@gmail.com' */)
                 <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
                         data-bs-target="#tutorials" type="button" role="tab">Tutorials</button></li>
@@ -1457,6 +1459,54 @@
                     </div>
                 </div>
             </div>
+
+            <!-- PUSH NOTIFICATIONS TAB -->
+            @php
+                $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
+                $firebaseJsonUploaded = file_exists($firebaseJsonPath);
+                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+            @endphp
+            <div class="tab-pane fade" id="push-notifications" role="tabpanel">
+                <div class="settings-panel mb-4">
+                    <div class="settings-panel-head d-flex align-items-center justify-content-between">
+                        <span>Push Notifications (Firebase FCM)</span>
+                        @if($firebaseJsonUploaded)
+                            <span class="badge bg-success-subtle text-success">Service Account JSON Uploaded</span>
+                        @else
+                            <span class="badge bg-warning-subtle text-warning">Service Account JSON Missing</span>
+                        @endif
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.push_notifications.save') }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Firebase Service Account JSON <span class="text-muted small">(Recommended: riskon-app-cd68f-*.json)</span></label>
+                                <input type="file" name="firebase_credentials_json" class="form-control" accept=".json,application/json">
+                                <div class="form-text">
+                                    Upload the Firebase Admin SDK service account JSON file. Current status:
+                                    <strong>{{ $firebaseJsonUploaded ? 'Uploaded (storage/app/firebase/riskon-app-cd68f.json)' : 'Not uploaded yet' }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-user-plus text-info fs-5"></i>
+                                    <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="lead_push_notification_enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="leadPushToggle" name="lead_push_notification_enabled" value="1" {{ $leadPushEnabled ? 'checked' : '' }} onchange="document.getElementById('leadPushToggleLabel').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('leadPushToggleLabel').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
             @endif
             @unless($isBasicPlan)
             <div class="tab-pane fade" id="integrations" role="tabpanel">
@@ -1553,6 +1603,54 @@
                     </div>
                 </div>
             </div>
+
+            <!-- PUSH NOTIFICATIONS TAB -->
+            @php
+                $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
+                $firebaseJsonUploaded = file_exists($firebaseJsonPath);
+                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+            @endphp
+            <div class="tab-pane fade" id="push-notifications" role="tabpanel">
+                <div class="settings-panel mb-4">
+                    <div class="settings-panel-head d-flex align-items-center justify-content-between">
+                        <span>Push Notifications (Firebase FCM)</span>
+                        @if($firebaseJsonUploaded)
+                            <span class="badge bg-success-subtle text-success">Service Account JSON Uploaded</span>
+                        @else
+                            <span class="badge bg-warning-subtle text-warning">Service Account JSON Missing</span>
+                        @endif
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.push_notifications.save') }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Firebase Service Account JSON <span class="text-muted small">(Recommended: riskon-app-cd68f-*.json)</span></label>
+                                <input type="file" name="firebase_credentials_json" class="form-control" accept=".json,application/json">
+                                <div class="form-text">
+                                    Upload the Firebase Admin SDK service account JSON file. Current status:
+                                    <strong>{{ $firebaseJsonUploaded ? 'Uploaded (storage/app/firebase/riskon-app-cd68f.json)' : 'Not uploaded yet' }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-user-plus text-info fs-5"></i>
+                                    <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="lead_push_notification_enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="leadPushToggle" name="lead_push_notification_enabled" value="1" {{ $leadPushEnabled ? 'checked' : '' }} onchange="document.getElementById('leadPushToggleLabel').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('leadPushToggleLabel').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
             @endunless
             <div class="tab-pane fade" id="google-connect" role="tabpanel">
                 <div class="settings-panel">
@@ -1578,6 +1676,54 @@
                                 <p class="text-muted mb-0">Allow users to connect their Google account for Google Calendar features.</p>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PUSH NOTIFICATIONS TAB -->
+            @php
+                $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
+                $firebaseJsonUploaded = file_exists($firebaseJsonPath);
+                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+            @endphp
+            <div class="tab-pane fade" id="push-notifications" role="tabpanel">
+                <div class="settings-panel mb-4">
+                    <div class="settings-panel-head d-flex align-items-center justify-content-between">
+                        <span>Push Notifications (Firebase FCM)</span>
+                        @if($firebaseJsonUploaded)
+                            <span class="badge bg-success-subtle text-success">Service Account JSON Uploaded</span>
+                        @else
+                            <span class="badge bg-warning-subtle text-warning">Service Account JSON Missing</span>
+                        @endif
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.push_notifications.save') }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Firebase Service Account JSON <span class="text-muted small">(Recommended: riskon-app-cd68f-*.json)</span></label>
+                                <input type="file" name="firebase_credentials_json" class="form-control" accept=".json,application/json">
+                                <div class="form-text">
+                                    Upload the Firebase Admin SDK service account JSON file. Current status:
+                                    <strong>{{ $firebaseJsonUploaded ? 'Uploaded (storage/app/firebase/riskon-app-cd68f.json)' : 'Not uploaded yet' }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-user-plus text-info fs-5"></i>
+                                    <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="lead_push_notification_enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="leadPushToggle" name="lead_push_notification_enabled" value="1" {{ $leadPushEnabled ? 'checked' : '' }} onchange="document.getElementById('leadPushToggleLabel').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('leadPushToggleLabel').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -1712,6 +1858,54 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PUSH NOTIFICATIONS TAB -->
+            @php
+                $firebaseJsonPath = storage_path('app/firebase/riskon-app-cd68f.json');
+                $firebaseJsonUploaded = file_exists($firebaseJsonPath);
+                $leadPushEnabled = \App\Models\Setting::getValue('lead_push_notification_enabled', '1') === '1';
+            @endphp
+            <div class="tab-pane fade" id="push-notifications" role="tabpanel">
+                <div class="settings-panel mb-4">
+                    <div class="settings-panel-head d-flex align-items-center justify-content-between">
+                        <span>Push Notifications (Firebase FCM)</span>
+                        @if($firebaseJsonUploaded)
+                            <span class="badge bg-success-subtle text-success">Service Account JSON Uploaded</span>
+                        @else
+                            <span class="badge bg-warning-subtle text-warning">Service Account JSON Missing</span>
+                        @endif
+                    </div>
+                    <div class="settings-panel-body">
+                        <form action="{{ route('settings.push_notifications.save') }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Firebase Service Account JSON <span class="text-muted small">(Recommended: riskon-app-cd68f-*.json)</span></label>
+                                <input type="file" name="firebase_credentials_json" class="form-control" accept=".json,application/json">
+                                <div class="form-text">
+                                    Upload the Firebase Admin SDK service account JSON file. Current status:
+                                    <strong>{{ $firebaseJsonUploaded ? 'Uploaded (storage/app/firebase/riskon-app-cd68f.json)' : 'Not uploaded yet' }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light mb-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-user-plus text-info fs-5"></i>
+                                    <span class="fw-semibold">Lead Push Notification (Admin &amp; Staff)</span>
+                                </div>
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input type="hidden" name="lead_push_notification_enabled" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="leadPushToggle" name="lead_push_notification_enabled" value="1" {{ $leadPushEnabled ? 'checked' : '' }} onchange="document.getElementById('leadPushToggleLabel').textContent = this.checked ? 'Enabled' : 'Disabled'; document.getElementById('leadPushToggleLabel').className = this.checked ? 'fw-semibold text-success' : 'fw-semibold text-muted';">
+                                    <label class="form-check-label fw-semibold {{ $leadPushEnabled ? 'text-success' : 'text-muted' }}" for="leadPushToggle" id="leadPushToggleLabel">{{ $leadPushEnabled ? 'Enabled' : 'Disabled' }}</label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn text-white fw-bold px-4" style="background-color: #123c73;">Save Push Settings</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
