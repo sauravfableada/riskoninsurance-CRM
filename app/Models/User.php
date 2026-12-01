@@ -139,7 +139,7 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): string
     {
-        $default = 'https://ui-avatars.com/api/?name=' . urlencode((string) $this->name) . '&background=3b82f6&color=ffffff&size=128';
+        $default = 'https://ui-avatars.com/api/?name=' . urlencode((string) $this->name) . '&background=F59E0B&color=ffffff&size=128';
 
         if (empty($this->avatar_path)) {
             return $default;

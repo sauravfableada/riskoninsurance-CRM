@@ -27,7 +27,7 @@
                 <div class="col-md-2"><label class="form-label small text-muted mb-1">Policy Number</label><select name="policy_number" class="form-select form-select-sm claim-filter-select2" data-placeholder="Select policy"><option value=""></option>@foreach($filterPolicies as $policy)<option value="{{ $policy->policy_number_no }}" @selected(request('policy_number') === $policy->policy_number_no)>{{ $policy->policy_number_no }}</option>@endforeach</select></div>
                 <div class="col-md-2"><label class="form-label small text-muted mb-1">Proposer Name</label><select name="proposer_name" class="form-select form-select-sm claim-filter-select2" data-placeholder="Select proposer"><option value=""></option>@foreach($filterCustomers as $customer)<option value="{{ $customer->name }}" @selected(request('proposer_name') === $customer->name)>{{ $customer->name }}</option>@endforeach</select></div>
                 <div class="col-md-2"><label class="form-label small text-muted mb-1">Status</label><select name="status" class="form-select form-select-sm"><option value="">All Statuses</option>@foreach(['Processed','Query','Closed','Rejected'] as $filterStatus)<option value="{{ $filterStatus }}" @selected(request('status') === $filterStatus)>{{ $filterStatus }}</option>@endforeach</select></div>
-                <div class="col-md-2"><a href="{{ route('claim-tracker.index') }}" class="btn btn-sm btn-dark text-white px-3" style="background:#0f172a; border-color:#0f172a">Clear</a></div>
+                <div class="col-md-2"><a href="{{ route('claim-tracker.index') }}" class="btn btn-sm btn-dark text-white px-3" style="background:#F59E0B; border-color:#F59E0B">Clear</a></div>
             </div></form></div>
         </div>
     </div>

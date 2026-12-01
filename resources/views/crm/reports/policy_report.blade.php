@@ -78,7 +78,7 @@
         transition: background-color 0.2s ease !important;
     }
     #policy-report-table tbody tr:hover {
-        background-color: rgba(59, 130, 246, 0.04) !important;
+        background-color: rgba(245, 158, 11, 0.06) !important;
     }
     table.dataTable.no-footer {
         border-bottom: 1px solid #e2e8f0 !important;
@@ -130,19 +130,19 @@
         margin: 0 !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-        background-color: #f8fafc !important;
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border-color: #0f172a !important;
+        background-color: #FFFBEB !important;
+        background: #FFFBEB !important;
+        color: #D97706 !important;
+        border-color: #F59E0B !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+        box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.18) !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button.current,
     .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-        border-color: #0f172a !important;
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+        border-color: #F59E0B !important;
         color: #fff !important;
-        box-shadow: 0 6px 12px rgba(15, 23, 42, 0.2) !important;
+        box-shadow: 0 6px 12px rgba(245, 158, 11, 0.25) !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
     .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,

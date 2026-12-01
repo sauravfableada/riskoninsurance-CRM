@@ -43,7 +43,7 @@ $endorsementType = $endorsement['endorsement_type'] ?? 'general';
     }
 
     .ev-header {
-        background: #1B2A4A;
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
         color: #fff;
         padding: 14px 20px;
         display: flex;
@@ -72,7 +72,7 @@ $endorsementType = $endorsement['endorsement_type'] ?? 'general';
     .ev-section-title {
         font-size: 0.95rem;
         font-weight: 700;
-        color: #1B2A4A;
+        color: #D97706;
         border-bottom: 1px solid rgba(0, 0, 0, 0.06);
         padding-bottom: 6px;
         margin-bottom: 10px;

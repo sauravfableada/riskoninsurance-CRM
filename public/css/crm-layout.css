@@ -13,14 +13,20 @@
 
 /* ── CSS Variables ─────────────────────────────────────────── */
 :root {
-    /* Brand — Official Riskon Insurance Theme (Dark Black & White) */
+    /* Brand — Official Riskon Insurance Theme (#F59E0B Amber & Crisp White/Charcoal) */
+    --bs-primary: #F59E0B;
+    --bs-primary-rgb: 245, 158, 11;
+    --bs-link-color: #D97706;
+    --bs-link-hover-color: #B45309;
+    --bs-focus-ring-color: rgba(245, 158, 11, 0.25);
+
     --crm-accent: #F59E0B;
     --crm-accent-hover: #D97706;
     --crm-accent-glow: rgba(245, 158, 11, .28);
     --crm-primary: #F59E0B;
     --crm-primary-dark: #D97706;
     --crm-secondary: #FFFFFF;
-    --crm-royal-blue: #3B82F6;
+    --crm-royal-blue: #F59E0B;
 
     /* Semantic */
     --crm-success: #10B981;
@@ -92,7 +98,7 @@
 /* ── Light Mode Toggle Support ─────────────────────────────── */
 [data-theme="light"] {
     --crm-bg-page: #F8FAFC;
-    --crm-bg-sidebar: #0B132B;
+    --crm-bg-sidebar: #111827;
     --crm-bg-topbar: rgba(255, 255, 255, .96);
     --crm-bg-card: #FFFFFF;
     --crm-bg-soft: #FFFBEB;
@@ -823,7 +829,7 @@ a {
 }
 
 .table-hover tbody tr:hover {
-    background: rgba(59, 91, 219, .04);
+    background: rgba(245, 158, 11, .06);
 }
 
 .table-striped>tbody>tr:nth-of-type(odd)>* {
@@ -1056,7 +1062,7 @@ hr,
 
 [data-theme="dark"] .form-check-input:focus {
     border-color: var(--crm-accent);
-    box-shadow: 0 0 0 0.2rem rgba(59, 91, 219, .2);
+    box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, .25);
 }
 
 .timeline-icon {
@@ -1122,10 +1128,10 @@ hr,
 }
 
 .status-comment-modal .modal-header {
-    background: var(--crm-bg-sidebar);
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
     color: #fff;
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    border-bottom: 1px solid rgba(255, 255, 255, .15);
 }
 
 .status-comment-modal .modal-title {
@@ -1280,7 +1286,7 @@ hr,
 }
 
 [data-theme="dark"] .text-primary {
-    color: #60A5FA !important;
+    color: #FBBF24 !important;
 }
 
 [data-theme="dark"] .text-secondary {
@@ -1322,18 +1328,18 @@ hr,
 [data-theme="dark"] .form-select:focus {
     background-color: var(--crm-bg-input);
     color: #F1F5F9;
-    border-color: #3B5BDB;
-    box-shadow: 0 0 0 3px rgba(59, 91, 219, .22);
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, .22);
 }
 
 [data-theme="dark"] .bg-primary.bg-opacity-10 {
-    background-color: rgba(59, 91, 219, .18) !important;
+    background-color: rgba(245, 158, 11, .18) !important;
 }
 
 [data-theme="dark"] .bg-light.text-primary,
 [data-theme="dark"] .timeline-icon.bg-light {
     background-color: rgba(255, 255, 255, .06) !important;
-    color: #93C5FD !important;
+    color: #FBBF24 !important;
 }
 
 [data-theme="dark"] .bg-light.p-2,
@@ -1358,8 +1364,8 @@ hr,
 }
 
 [data-theme="dark"] .pagination .page-item.active .page-link {
-    background-color: #3B5BDB;
-    border-color: #3B5BDB;
+    background-color: #F59E0B;
+    border-color: #F59E0B;
     color: #FFFFFF;
 }
 
@@ -1486,8 +1492,8 @@ div.dt-container .dt-search input::placeholder {
 
 [data-theme="dark"] div.dt-container .dt-paging .dt-paging-button.current,
 [data-theme="dark"] div.dt-container .dt-paging .dt-paging-button:hover {
-    background: #3B5BDB !important;
-    border-color: #3B5BDB !important;
+    background: #F59E0B !important;
+    border-color: #F59E0B !important;
     color: #FFFFFF !important;
 }
 
@@ -1519,12 +1525,12 @@ div.dt-container .dt-search input::placeholder {
 
 .crm-template-card.selected {
     border: 1px solid var(--crm-accent) !important;
-    background-color: rgba(59, 91, 219, 0.12) !important;
+    background-color: rgba(245, 158, 11, 0.12) !important;
 }
 
 [data-theme="dark"] .crm-template-card.selected {
-    background-color: rgba(59, 91, 219, 0.18) !important;
-    border-color: rgba(96, 165, 250, 0.45) !important;
+    background-color: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(245, 158, 11, 0.55) !important;
 }
 
 /* Shared detail/profile view */
@@ -1668,7 +1674,7 @@ div.dt-container .dt-search input::placeholder {
 .select2-container--bootstrap-5.select2-container--focus .select2-selection,
 .select2-container--bootstrap-5.select2-container--open .select2-selection {
     border-color: var(--crm-accent) !important;
-    box-shadow: 0 0 0 3px rgba(59, 91, 219, .22) !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, .22) !important;
 }
 
 .select2-container--bootstrap-5.is-invalid .select2-selection,
