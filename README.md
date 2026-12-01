@@ -223,6 +223,14 @@ php artisan storage:link
 - Auth uses session login for the web app and token-based access for API/frontend compatibility.
 - Keep generated uploads, local logs, and environment files out of version control.
 
+## Lead assignment push notifications
+
+Set `FIREBASE_CREDENTIALS` in the server environment to the Firebase service account JSON path, relative to the project root or absolute. Keep the file protected from web access and readable by PHP. Enable the Firebase Cloud Messaging API (V1) for `riskon-app-cd68f`. Apply the database migration with `php artisan migrate --force` and refresh cached configuration with `php artisan config:cache`.
+
+On the HTTPS CRM site, sign in as staff, open the notification bell, and select **Enable lead push notifications**. Allow the browser permission prompt. Create a lead assigned to that staff account or reassign an existing lead to it from a different account to test delivery. Opening a notification takes the staff member to the lead through the usual CRM access checks. The CSV bulk import writes directly to the database and assigns imported rows to the importing user, so it bypasses the individual assignment notification.
+
+The Android WebView wrapper needs native Firebase Messaging for Play Store app notifications. Register the Android package in the same Firebase project, add its Android `google-services.json` to the wrapper, and request notification permission on Android 13 and up. The signed-in CRM page calls `window.RiskonAndroidPush.requestToken()` when the wrapper exposes that method. The wrapper should obtain an FCM token with the native SDK and pass it to `window.riskonRegisterAndroidPushToken(token)` on the trusted CRM origin. Call the same function with a refreshed token when the staff page is ready, and keep the token pending if registration fails. The CRM logout clears that installation's registration. The wrapper should display foreground notifications and use the `lead_id` data field to open the CRM lead when the user taps a native notification.
+
 ## License 
 
 This project is proprietary software developed by **Fablead Developers Technolab**. All rights reserved.

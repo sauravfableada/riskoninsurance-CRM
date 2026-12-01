@@ -81,6 +81,12 @@ class User extends Authenticatable
         return $this->hasAdminRole();
     }
 
+    public function canReceiveLeadAssignmentPush(): bool
+    {
+        return ($this->type === 'staff' || ($this->type === null && $this->hasRole('staff')))
+            && !$this->isAdmin();
+    }
+
     public function hasMatrixPermission(string $permission): bool
     {
         if ($this->isAdmin()) {

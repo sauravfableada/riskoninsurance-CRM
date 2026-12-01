@@ -197,6 +197,14 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        if ($device = $request->cookie(PushDeviceController::DEVICE_COOKIE)) {
+            try {
+                \Illuminate\Support\Facades\DB::table('push_devices')->where('token_hash', $device)->delete();
+            } catch (\Throwable $error) {
+                Log::warning('Could not remove CRM push registration on logout.', ['error_type' => $error::class]);
+            }
+        }
+
         $token = $request->cookie('crm_auth_token');
 
         if ($token) {
@@ -223,6 +231,7 @@ class AuthController extends Controller
         // Clear the auth token cookie
         $response = redirect()->route('login');
         $response->cookie(cookie()->forget('crm_auth_token'));
+        $response->cookie(cookie()->forget(PushDeviceController::DEVICE_COOKIE));
         
         return $response;
     }

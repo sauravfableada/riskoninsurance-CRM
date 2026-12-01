@@ -1162,6 +1162,12 @@
                                         </div>
                                     @endforelse
                                     <a class="view-all-notifications" href="{{ route('notifications.list') }}">View all notifications</a>
+                                    @if(config('firebase.credentials') && $authUser instanceof \App\Models\User && $authUser->canReceiveLeadAssignmentPush())
+                                        <button type="button" id="enable-lead-push" class="dropdown-item d-none">
+                                            Enable lead push notifications
+                                        </button>
+                                        @include('push.client')
+                                    @endif
                                 </div>
                             </div>
 
