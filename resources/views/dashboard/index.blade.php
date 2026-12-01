@@ -1232,7 +1232,7 @@
         .dashboard-link-disabled { pointer-events: none; }
         [data-perm][style*="display: none"], [data-perm-btn][style*="display: none"] { display: none !important; }
         .renewal-reminder-modal { border-radius: 18px; overflow: hidden; }
-        .renewal-reminder-header { background: #0f2747; }
+        .renewal-reminder-header { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
         .renewal-reminder-header .modal-title { color: #fff !important; }
         .renewal-reminder-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
         .renewal-reminder-item { border: 1px solid #d9dee6; border-radius: 12px; padding: 14px 16px; color: #334155; transition: background-color .15s ease, border-color .15s ease; }
