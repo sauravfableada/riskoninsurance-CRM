@@ -4073,4 +4073,88 @@
         });
     </script>
     @endpush
+<style>
+@media (max-width: 991.98px) {
+    .custom-filter-card {
+        margin-inline: 0 !important;
+        padding: 10px !important;
+    }
+    .custom-filter-card:not(.mobile-filter-open) {
+        display: none !important;
+    }
+    .custom-filter-card .row {
+        --bs-gutter-x: 0.5rem;
+        --bs-gutter-y: 0.5rem;
+    }
+    .custom-filter-card .row > [class*="col-"] {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+        width: 50% !important;
+        margin-bottom: 0.5rem !important;
+    }
+    .custom-filter-card .form-control,
+    .custom-filter-card .form-select {
+        font-size: 0.78rem;
+        padding: 5px 8px;
+    }
+    .policy-mobile-filter-btn {
+        border-radius: 20px;
+        padding: 7px 10px;
+        font-size: 0.78rem;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
+    }
+    .tab-pane .nav-pills {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px !important;
+        margin-inline: 0 !important;
+    }
+    .tab-pane .nav-pills .nav-item {
+        width: 100%;
+        margin: 0 !important;
+    }
+    .tab-pane .nav-pills .nav-link {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        padding: 7px 10px !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap;
+    }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.custom-filter-card').forEach(function (card) {
+        var prev = card.previousElementSibling;
+        if (prev && prev.classList && prev.classList.contains('policy-mobile-filter-wrap')) {
+            return;
+        }
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-outline-secondary d-lg-none policy-mobile-filter-btn';
+        btn.innerHTML = '<i class="bi bi-funnel"></i> Filters';
+        btn.addEventListener('click', function () {
+            card.classList.toggle('mobile-filter-open');
+        });
+        if (prev && prev.tagName === 'UL' && prev.classList.contains('nav')) {
+            if (prev.querySelector('.policy-mobile-filter-btn')) return;
+            var li = document.createElement('li');
+            li.className = 'nav-item d-lg-none d-flex align-items-center';
+            li.appendChild(btn);
+            prev.appendChild(li);
+        } else {
+            var wrap = document.createElement('div');
+            wrap.className = 'd-lg-none policy-mobile-filter-wrap mb-2';
+            wrap.appendChild(btn);
+            card.parentNode.insertBefore(wrap, card);
+        }
+    });
+});
+</script>
 @endsection
