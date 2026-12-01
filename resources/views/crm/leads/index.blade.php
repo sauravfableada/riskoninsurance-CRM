@@ -64,10 +64,10 @@
                 </div>
 
                 <div class="collapse show mt-3" id="filterCollapse">
-                    <div class="card card-body bg-light border-0 rounded-3">
-                        <div class="row g-3 align-items-end">
+                    <div class="card card-body bg-light border-0 rounded-3 p-2 p-md-3">
+                        <div class="row g-2 g-md-3 align-items-end">
 
-                            <div class="col-md-3">
+                            <div class="col-6 col-md-3">
                                 <label class="form-label small text-muted mb-1">Lead Source</label>
                                 <select id="filterSourceId" class="form-select form-select-sm">
                                     <option value="">All Sources</option>
@@ -76,7 +76,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-6 col-md-3">
                                 <label class="form-label small text-muted mb-1">Created By</label>
                                 <select id="filterCreatedBy" class="form-select form-select-sm">
                                     <option value="">All Users</option>
@@ -85,7 +85,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-6 col-md-3">
                                 <label class="form-label small text-muted mb-1">Status</label>
                                 <select id="filterStatus" class="form-select form-select-sm">
                                     <option value="">All Statuses</option>
@@ -95,15 +95,15 @@
                                     <option value="cancelled">Cancelled</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-6 col-md-3">
                                 <label class="form-label small text-muted mb-1">Start Date</label>
-                                <input type="date" id="filterFromDate" class="form-control form-control-sm" name="from_date">
+                                <input type="date" id="filterFromDate" class="form-control form-control-sm" name="from_date" placeholder="dd-mm-yyyy">
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-6 col-md-3">
                                 <label class="form-label small text-muted mb-1">End Date</label>
-                                <input type="date" id="filterToDate" class="form-control form-control-sm" name="to_date">
+                                <input type="date" id="filterToDate" class="form-control form-control-sm" name="to_date" placeholder="dd-mm-yyyy">
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-6 col-md-3">
                                 <label class="form-label small text-muted mb-1">Date Range</label>
                                 <select id="filterDateRange" class="form-select form-select-sm">
                                     <option value="">Custom</option>
@@ -113,8 +113,8 @@
                                     <option value="this_year">This Year</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
-                                <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-dark text-white px-3" style="background-color: #0f172a; border-color: #0f172a;">Clear</button>
+                            <div class="col-6 col-md-3">
+                                <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-dark text-white px-3 w-100" style="background-color: #0f172a; border-color: #0f172a;">Clear</button>
                             </div>
                         </div>
                     </div>

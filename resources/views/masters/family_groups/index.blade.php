@@ -34,6 +34,51 @@
         #filterCollapse .select2-container .select2-selection--single .select2-selection__arrow {
             height: 29px;
         }
+        @media (max-width: 991.98px) {
+            .family-groups-header-actions {
+                width: 100%;
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                gap: 8px !important;
+                align-items: center;
+            }
+            .family-groups-header-actions > *:not(a):not(button) {
+                display: contents !important;
+            }
+            .family-groups-header-actions .btn,
+            .family-groups-header-actions a,
+            .family-groups-header-actions button {
+                white-space: nowrap;
+                display: inline-flex !important;
+                align-items: center;
+                justify-content: center;
+                padding: 7px 12px !important;
+                font-size: 0.82rem;
+            }
+            .family-groups-header-actions > a.master-header-btn {
+                flex: 0 0 auto !important;
+                width: auto !important;
+            }
+            .family-groups-header-actions > *:not(a.master-header-btn),
+            .family-groups-header-actions .btn:not(.master-header-btn) {
+                flex: 1 1 0% !important;
+                width: auto !important;
+                min-width: 0 !important;
+            }
+        }
+        @media (max-width: 767.98px) {
+            .crm-main-content {
+                padding-inline: 6px !important;
+            }
+            .card-header {
+                padding-inline: 10px !important;
+            }
+            #filterCollapse .form-control-sm,
+            #filterCollapse .form-select-sm {
+                font-size: 0.78rem;
+                padding: 5px 8px;
+            }
+        }
     </style>
 @endpush
 
@@ -46,7 +91,7 @@
                         <h4 class="fw-bold mb-0">Manage Family Group Master</h4>
                         <p class="text-muted small mb-0">Track and manage your family group master.</p>
                     </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
+                    <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto family-groups-header-actions">
                         @include('crm.partials.module-access-bar', [
                             'module' => 'family_groups',
                             'actions' => ['create', 'edit', 'delete'],
@@ -79,16 +124,16 @@
                 </div>
 
                 <div class="collapse show mt-3" id="filterCollapse">
-                    <div class="card card-body bg-light border-0 rounded-3">
-                        <div class="row g-3 align-items-end">
+                    <div class="card card-body bg-light border-0 rounded-3 p-2 p-md-3">
+                        <div class="row g-2 g-md-3 align-items-end">
 
-                            <div class="col-md-2">
+                            <div class="col-6 col-md-2">
                                 <label class="form-label small text-muted mb-1" for="filterHolderId">Policy Holder</label>
                                 <select id="filterHolderId" class="form-select form-select-sm">
                                     <option value="">All Policy Holders</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-6 col-md-2">
                                 <label class="form-label small text-muted mb-1">Created By</label>
                                 <select id="filterCreatedBy" class="form-select form-select-sm">
                                     <option value="">All Users</option>
@@ -98,15 +143,15 @@
                                 </select>
                             </div>
 
-                            <div class="col-md-2">
+                            <div class="col-6 col-md-2">
                                 <label class="form-label small text-muted mb-1">Start Date</label>
-                                <input type="date" id="filterFromDate" class="form-control form-control-sm" name="from_date" value="{{ request('from_date') }}">
+                                <input type="date" id="filterFromDate" class="form-control form-control-sm" name="from_date" value="{{ request('from_date') }}" placeholder="dd-mm-yyyy">
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-6 col-md-2">
                                 <label class="form-label small text-muted mb-1">End Date</label>
-                                <input type="date" id="filterToDate" class="form-control form-control-sm" name="to_date" value="{{ request('to_date') }}">
+                                <input type="date" id="filterToDate" class="form-control form-control-sm" name="to_date" value="{{ request('to_date') }}" placeholder="dd-mm-yyyy">
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-6 col-md-2">
                                 <label class="form-label small text-muted mb-1">Date Range</label>
                                 <select id="filterDateRange" class="form-select form-select-sm">
                                     <option value="">Custom</option>
@@ -169,4 +214,32 @@
     ])
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/family_groups.js' : '/assets/js/family_groups.js') }}?v={{ filemtime(public_path('assets/js/family_groups.js')) }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.innerWidth < 992) {
+                var fc = document.getElementById('filterCollapse');
+                var fb = document.querySelector('[data-bs-target="#filterCollapse"]');
+                if (fc) fc.classList.remove('show');
+                if (fb) fb.setAttribute('aria-expanded', 'false');
+            }
+
+            if (typeof window.flatpickr === 'function') {
+                flatpickr('#filterFromDate, #filterToDate', {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd-m-Y',
+                    altInputClass: 'form-control form-control-sm',
+                    allowInput: true,
+                    disableMobile: true
+                });
+            }
+
+            if (window.jQuery && jQuery.fn && typeof jQuery.fn.select2 === 'function') {
+                jQuery('#filterCreatedBy, #filterDateRange').select2({
+                    width: '100%',
+                    minimumResultsForSearch: Infinity
+                });
+            }
+        });
+    </script>
 @endpush
