@@ -9,6 +9,42 @@
             href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
         <link rel="stylesheet"
             href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+        <style>
+            @media (max-width: 767.98px) {
+                .crm-main-content {
+                    padding-inline: 6px !important;
+                }
+                .card-header {
+                    padding-inline: 10px !important;
+                }
+                .clients-header-actions {
+                    width: 100%;
+                    display: grid !important;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 6px !important;
+                }
+                .clients-header-actions > span,
+                .clients-header-actions > span > span,
+                .clients-header-actions .crm-perm-allowed > div {
+                    display: contents !important;
+                }
+                .clients-header-actions .btn {
+                    width: 100%;
+                    padding: 7px 8px;
+                    font-size: 0.76rem;
+                    white-space: nowrap;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                #filterCollapse .form-control-sm,
+                #filterCollapse .form-select-sm {
+                    font-size: 0.78rem;
+                    padding: 5px 8px;
+                }
+            }
+        </style>
     @endpush
 
 
@@ -18,7 +54,7 @@
                 <h4 class="fw-bold mb-0">Manage Clients</h4>
                 <p class="text-muted small mb-0">View and manage your client database and communication history.</p>
             </div>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="d-flex flex-wrap gap-2 align-items-center clients-header-actions">
                 @include('crm.partials.module-access-bar', [
                     'module' => 'customers',
                     'actions' => ['create', 'edit', 'delete', 'export'],
@@ -69,19 +105,19 @@
         </div>
 
         <div class="collapse show mt-3" id="filterCollapse">
-            <div class="card card-body bg-light border-0 rounded-3">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-3">
+            <div class="card card-body bg-light border-0 rounded-3 p-2 p-md-3">
+                <div class="row g-2 g-md-3 align-items-end">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">Start Date</label>
-                        <input type="date" id="filterFromDate" class="form-control form-control-sm" name="from_date">
+                        <input type="date" id="filterFromDate" class="form-control form-control-sm" name="from_date" placeholder="dd-mm-yyyy">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">End Date</label>
-                        <input type="date" id="filterToDate" class="form-control form-control-sm" name="to_date">
+                        <input type="date" id="filterToDate" class="form-control form-control-sm" name="to_date" placeholder="dd-mm-yyyy">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">Date Range</label>
-                        <select id="filterDateRange" class="form-select form-select-sm">
+                        <select id="filterDateRange" class="form-select form-select-sm select2">
                             <option value="">Any time</option>
                             <option value="today">Today</option>
                             <option value="this_week">This Week</option>
@@ -89,9 +125,9 @@
                             <option value="this_year">This Year</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">Customer Type</label>
-                        <select id="filterType" class="form-select form-select-sm">
+                        <select id="filterType" class="form-select form-select-sm select2">
                             <option value="">All types</option>
                             <option value="Individual">Individual</option>
                             <option value="Corporate">Corporate</option>
@@ -99,7 +135,7 @@
                             <option value="NGO">NGO</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">Country</label>
                         <select id="filterCountry" class="form-select form-select-sm select2">
                             <option value="">All Countries</option>
@@ -108,22 +144,22 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">City</label>
                         <select id="filterCity" class="form-select form-select-sm select2">
                             <option value="">All Cities</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-6 col-md-3">
                         <label class="form-label small text-muted mb-1">Status</label>
-                        <select id="filterStatus" class="form-select form-select-sm">
+                        <select id="filterStatus" class="form-select form-select-sm select2">
                             <option value="">All statuses</option>
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>
                         </select>
                     </div>
-                    <div class="col-md-3 d-flex align-items-end">
-                        <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-dark text-white px-4 w-100" style="background-color: #0f172a; border-color: #0f172a;">
+                    <div class="col-6 col-md-3 d-flex align-items-end">
+                        <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-dark text-white px-2 px-md-4 w-100" style="background-color: #0f172a; border-color: #0f172a;">
                             <i class="fa-solid fa-rotate-left me-1"></i> Clear Filters
                         </button>
                     </div>
@@ -199,4 +235,36 @@
     </script>
     <script
         src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/customer.js' : '/js/customer.js') }}?v={{ filemtime(public_path('js/customer.js')) }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.innerWidth < 992) {
+                var fc = document.getElementById('filterCollapse');
+                var fb = document.querySelector('[data-bs-target="#filterCollapse"]');
+                if (fc) fc.classList.remove('show');
+                if (fb) fb.setAttribute('aria-expanded', 'false');
+            }
+
+            if (typeof window.flatpickr === 'function') {
+                flatpickr('#filterFromDate, #filterToDate', {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd-m-Y',
+                    altInputClass: 'form-control form-control-sm',
+                    allowInput: true,
+                    disableMobile: true
+                });
+            }
+
+            if (window.jQuery && jQuery.fn && typeof jQuery.fn.select2 === 'function') {
+                jQuery('#filterDateRange, #filterType, #filterStatus').select2({
+                    width: '100%',
+                    minimumResultsForSearch: Infinity
+                });
+                jQuery('#filterCountry, #filterCity').select2({
+                    width: '100%'
+                });
+            }
+        });
+    </script>
 @endpush
