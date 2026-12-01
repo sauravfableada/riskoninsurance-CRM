@@ -54,7 +54,7 @@
     }
     
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #0d6efd;
+        background-color: #F59E0B;
     }
 
     #TargetReviewTable thead th {

@@ -14,7 +14,7 @@
             ? \Illuminate\Support\Str::headline(auth()->user()->roles->first()->name)
             : (auth()->user()->job_title ?: 'Staff'));
 
-    $defaultAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random&color=fff';
+    $defaultAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=F59E0B&color=fff';
     $defaultLogo = asset('logo/riskon_logo.png');
     $defaultIcon = asset('logo/riskon_icon.png');
     
