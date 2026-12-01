@@ -30,9 +30,9 @@
 
                             <!-- Header -->
                             <div class="text-center">
-                                <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/logo/fableadLogo.png' }}"
-                                    alt="Fablead Logo" class="mb-2 mb-md-3 logo-img" style="height: 68px; width: auto; max-width: 240px; object-fit: contain;"
-                                    onerror="this.src='{{ asset('logo/fableadLogo.png') }}';">
+                                <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/logo/riskon_logo.png' }}"
+                                    alt="Riskon Insurance" class="mb-2 mb-md-3 logo-img" style="height: 105px; width: 105px; object-fit: contain;"
+                                    onerror="this.src='{{ asset('logo/riskon_logo.png') }}';">
                                 <p class="text-muted mb-0 small-desc">Welcome to Riskon Insurance CRM. Manage clients,
                                     policies, and renewals with ease.</p>
                             </div>
@@ -150,8 +150,8 @@
         }
 
         .logo-img {
-            max-height: 85px;
-            height: 80px;
+            max-height: 115px;
+            height: 105px;
             width: auto;
             border-radius: 12px;
             box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
@@ -173,8 +173,8 @@
 
         @media (min-width: 768px) {
             .logo-img {
-                height: 86px;
-                max-height: 90px;
+                height: 110px;
+                max-height: 120px;
             }
 
             .small-desc {
