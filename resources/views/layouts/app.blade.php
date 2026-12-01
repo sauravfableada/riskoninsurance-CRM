@@ -1096,7 +1096,7 @@
                             $topbarAvatar = Auth::user()?->avatar_path
                                 ? route('users.image', Auth::user()) . '?v=' . optional(Auth::user()->updated_at)->timestamp
                                 : (Auth::user()?->avatar_url ??
-                                    'https://ui-avatars.com/api/?name=' . urlencode($authUser?->name ?? 'Admin') . '&background=3b82f6&color=ffffff&size=128');
+                                    'https://ui-avatars.com/api/?name=' . urlencode($authUser?->name ?? 'Admin') . '&background=F59E0B&color=ffffff&size=128');
                         @endphp
                         <div class="crm-top-actions">
                             @if(!$isCustomerUser)

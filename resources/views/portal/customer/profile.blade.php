@@ -56,7 +56,7 @@
                 <p class="text-muted small mb-0">Complete information about this client.</p>
             </div>
             <div>
-                <a href="{{ route('customer.portal.dashboard') }}" class="btn btn-dark-blue d-inline-flex align-items-center gap-1 px-3 py-2 fw-semibold" style="background: #0a2540; border-radius: 8px;">
+                <a href="{{ route('customer.portal.dashboard') }}" class="btn btn-dark-blue d-inline-flex align-items-center gap-1 px-3 py-2 fw-semibold" style="background: #F59E0B; border-radius: 8px;">
                     <i class="fa-solid fa-angle-left pe-1"></i>
                     <span>Back</span>
                 </a>

@@ -40,7 +40,7 @@
 
     /* Backgrounds — Premium Dark Black & White */
     --crm-bg-page: #000000;
-    --crm-bg-sidebar: #0B0F19;
+    --crm-bg-sidebar: #F59E0B;
     --crm-bg-topbar: rgba(11, 15, 25, 0.96);
     --crm-bg-card: #0F172A;
     --crm-bg-soft: #1E293B;
@@ -79,7 +79,7 @@
 /* ── Dark Mode ─────────────────────────────────────────────── */
 [data-theme="dark"] {
     --crm-bg-page: #000000;
-    --crm-bg-sidebar: #0B0F19;
+    --crm-bg-sidebar: #F59E0B;
     --crm-bg-topbar: rgba(11, 15, 25, .96);
     --crm-bg-card: #0F172A;
     --crm-bg-soft: #1E293B;
@@ -98,7 +98,7 @@
 /* ── Light Mode Toggle Support ─────────────────────────────── */
 [data-theme="light"] {
     --crm-bg-page: #F8FAFC;
-    --crm-bg-sidebar: #111827;
+    --crm-bg-sidebar: #F59E0B;
     --crm-bg-topbar: rgba(255, 255, 255, .96);
     --crm-bg-card: #FFFFFF;
     --crm-bg-soft: #FFFBEB;
@@ -106,7 +106,7 @@
     --crm-text-dark: #111827;
     --crm-text-body: #374151;
     --crm-text-muted: #6B7280;
-    --crm-sidebar-text: #94A3B8;
+    --crm-sidebar-text: #FFFFFF;
     --crm-border: #E5E7EB;
     --crm-border-subtle: rgba(245, 158, 11, .15);
 }
@@ -144,16 +144,17 @@ a {
 /* ── Sidebar ───────────────────────────────────────────────── */
 .crm-sidebar {
     width: 260px;
-    background: var(--crm-bg-sidebar);
+    background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
+    background-color: #FBBF24;
     height: 100vh;
     position: sticky;
     top: 0;
     transition: var(--crm-ease);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, .08) transparent;
+    scrollbar-color: rgba(255, 255, 255, .3) transparent;
     flex-shrink: 0;
-    border-right: 1px solid rgba(255, 255, 255, .04);
+    border-right: 1px solid rgba(245, 158, 11, .35);
 }
 
 .crm-sidebar::-webkit-scrollbar {
@@ -276,14 +277,14 @@ a {
 .crm-sidebar .nav-link,
 .crm-sidebar .nav-link.ccc,
 .crm-sidebar .nav-link.ddd {
-    color: var(--crm-sidebar-text);
+    color: #FFFFFF;
     padding: 10px 14px;
     border-radius: var(--crm-radius-sm);
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
     transition: var(--crm-ease);
     position: relative;
     border-left: 3px solid transparent;
@@ -304,9 +305,9 @@ a {
 .crm-sidebar .nav-link i,
 .crm-sidebar .nav-link.ccc i {
     font-size: 1rem;
-    opacity: .7;
+    opacity: .95;
     /* override inline text-* color classes */
-    color: currentColor !important;
+    color: #FFFFFF !important;
     transition: var(--crm-ease);
     width: 18px;
     text-align: center;
@@ -319,23 +320,24 @@ a {
 
 .crm-sidebar .nav-link:hover,
 .crm-sidebar .nav-link.ccc:hover {
-    background: rgba(255, 255, 255, .06);
+    background: rgba(255, 255, 255, .22);
     color: #FFFFFF;
-    border-left-color: rgba(245, 158, 11, .5);
+    border-left-color: #FFFFFF;
 }
 
 .crm-sidebar .nav-link:hover i,
 .crm-sidebar .nav-link.ccc:hover i {
-    color: #F59E0B !important;
+    color: #FFFFFF !important;
     opacity: 1;
 }
 
 .crm-sidebar .nav-link.active,
 .crm-sidebar .nav-link.ccc.active {
-    background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.05) 100%);
-    color: #FBBF24;
-    border-left-color: #F59E0B;
-    font-weight: 600;
+    background: #FFFFFF;
+    color: #D97706;
+    border-left-color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .crm-sidebar .nav-link.active i,
@@ -346,8 +348,8 @@ a {
 
 /* Sidebar dropdown */
 .crm-sidebar .dropdown-menu {
-    background: rgba(30, 41, 59, .98);
-    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid rgba(245, 158, 11, .25);
     border-radius: var(--crm-radius);
     padding: 6px;
     box-shadow: var(--crm-shadow-lg);
@@ -360,17 +362,22 @@ a {
 }
 
 .crm-sidebar .dropdown-item {
-    color: var(--crm-sidebar-text);
+    color: #334155;
     border-radius: var(--crm-radius-sm);
     padding: 8px 12px;
     font-size: .85rem;
-    font-weight: 500;
+    font-weight: 600;
     transition: var(--crm-ease);
 }
 
 .crm-sidebar .dropdown-item:hover {
-    background: rgba(255, 255, 255, .07);
-    color: #F1F5F9;
+    background: #FFFBEB;
+    color: #D97706;
+}
+
+.crm-sidebar .dropdown-item.active {
+    background: #F59E0B !important;
+    color: #FFFFFF !important;
 }
 
 /* ── Topbar ────────────────────────────────────────────────── */
