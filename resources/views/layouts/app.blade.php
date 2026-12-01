@@ -1365,7 +1365,7 @@
         <div class="modal-dialog modal-dialog-centered" style="max-width: 580px;">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; background: #fff;">
                 <!-- Header -->
-                <div class="modal-header border-0 text-white px-4 py-3 d-flex align-items-center justify-content-between" style="background: #11223b;">
+                <div class="modal-header border-0 text-white px-4 py-3 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-crown fs-5 text-white"></i>
                         <h5 class="modal-title fw-bold mb-0 text-white" id="subscriptionPlanModalLabel" style="font-size: 1.15rem;">Your Subscription Plan</h5>

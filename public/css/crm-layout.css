@@ -144,8 +144,8 @@ a {
 /* ── Sidebar ───────────────────────────────────────────────── */
 .crm-sidebar {
     width: 260px;
-    background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
-    background-color: #FBBF24;
+    background: linear-gradient(180deg, #B45309 0%, #D97706 100%);
+    background-color: #B45309;
     height: 100vh;
     position: sticky;
     top: 0;

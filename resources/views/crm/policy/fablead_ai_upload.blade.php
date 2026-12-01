@@ -28,8 +28,8 @@
     min-height: 628px;
    }
 :root {
-    --ai-navy:      #0f172a;
-    --ai-navy-mid:  #1e293b;
+    --ai-navy:      #F59E0B;
+    --ai-navy-mid:  #D97706;
     --ai-slate:     #334155;
     --ai-border:    #e2e8f0;
     --ai-bg:        #f8fafc;
@@ -50,13 +50,13 @@
 .ai-page-header      { background: #fff; border-bottom: 1px solid var(--ai-border); padding: 22px 32px; }
 .ai-header-top      { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
 .ai-header-actions  { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.btn-ai-renew       { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 18px; border: 1px solid #245388; border-radius: 10px; background: linear-gradient(135deg, #15385e, #245388); color: #fff; font-size: .88rem; font-weight: 600; box-shadow: 0 3px 9px rgba(21, 56, 94, .16); transition: background .15s ease, box-shadow .15s ease; }
-.btn-ai-renew:hover { background: #15385e; border-color: #15385e; color: #fff; box-shadow: 0 4px 12px rgba(21, 56, 94, .24); }
-.btn-ai-renew:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
-html[data-theme="dark"] .btn-ai-renew { background: linear-gradient(135deg, #1e4776, #2c6197); border-color: #4776a6; color: #fff; }
+.btn-ai-renew       { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 18px; border: 1.5px solid #F59E0B; border-radius: 10px; background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; font-size: .88rem; font-weight: 700; box-shadow: 0 3px 10px rgba(245, 158, 11, .3); transition: all .2s ease; }
+.btn-ai-renew:hover { background: #FFFFFF; border-color: #F59E0B; color: #F59E0B; box-shadow: 0 4px 14px rgba(245, 158, 11, .35); }
+.btn-ai-renew:focus-visible { outline: 3px solid #FDE68A; outline-offset: 3px; }
+html[data-theme="dark"] .btn-ai-renew { background: linear-gradient(135deg, #F59E0B, #D97706); border-color: #F59E0B; color: #fff; }
 @media (max-width: 575.98px) { .ai-header-actions { width: 100%; } .ai-header-actions > a { flex: 1 1 auto; justify-content: center; } }
 .ai-badge-label      { display: inline-flex; align-items: center; gap: 6px; background: var(--ai-brown-lt); color: var(--ai-brown); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 20px; padding: 3px 12px; border: 1px solid #f0d5c4; }
-.ai-page-title       { font-size: 1.55rem; font-weight: 700; color: var(--ai-navy); line-height: 1.2; }
+.ai-page-title       { font-size: 1.55rem; font-weight: 700; color: #111827; line-height: 1.2; }
 .ai-page-sub         { color: #64748b; font-size: .9rem; }
 
 /* Step tracker */
@@ -64,7 +64,7 @@ html[data-theme="dark"] .btn-ai-renew { background: linear-gradient(135deg, #1e4
 .ai-step             { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; color: #94a3b8; }
 .ai-step-dot         { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; border: 2px solid #cbd5e1; background: #fff; color: #94a3b8; }
 .ai-step.active .ai-step-dot   { background: var(--ai-navy); border-color: var(--ai-navy); color: #fff; }
-.ai-step.active      { color: var(--ai-navy); }
+.ai-step.active      { color: #111827; }
 .ai-step.done .ai-step-dot     { background: var(--ai-green); border-color: var(--ai-green); color: #fff; }
 .ai-step.done        { color: var(--ai-green); }
 .ai-step-line        { flex: 1; height: 2px; background: #e2e8f0; margin: 0 8px; min-width: 32px; }
@@ -261,7 +261,7 @@ html[data-theme="dark"] .ai-stats-bar { border-color: #334155; }
             <div class="ai-upload-card">
                 <div class="ai-upload-heading text-center">
                     <span class="ai-upload-kicker"><i class="bi bi-stars me-1" aria-hidden="true"></i>SMART POLICY IMPORT</span>
-                    <h5 class="fw-bold" style="color:var(--ai-navy)">Upload a policy document</h5>
+                    <h5 class="fw-bold" style="color:#111827">Upload a policy document</h5>
                     <p class="ai-review-notice mb-2" role="note">
                         <i class="fas fa-exclamation-triangle me-1"></i>
                         Please review all PDF-parsed details before saving the policy.
@@ -1909,7 +1909,7 @@ $(document).on('input change', '#premium_own_damage, #addons_premium, #premium_l
 #ai_steps.ai-steps { padding: 17px 26px; background: #f8fafd; }
 #ai_steps .ai-step { font-size: .77rem; gap: 9px; }
 #ai_steps .ai-step-dot { width: 30px; height: 30px; border: 1px solid #dce4ef; border-radius: 10px; background: #eef2f7; color: #94a4b8; }
-#ai_steps .ai-step.active .ai-step-dot { background: #214669; border-color: #214669; color: #fff; box-shadow: 0 3px 8px #21466920; }
+#ai_steps .ai-step.active .ai-step-dot { background: #F59E0B; border-color: #F59E0B; color: #fff; box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25); }
 #ai_steps .ai-step.done .ai-step-dot { background: #e7f3ed; border-color: #cce4d6; color: #44866b; }
 #ai_steps .ai-step-line { height: 1px; margin: 0 16px; background: #dfe7f1; }
 #view_upload { padding: 28px 18px; background: linear-gradient(145deg,#f3f6fa,#eaf0f6); }
@@ -1924,8 +1924,8 @@ $(document).on('input change', '#premium_own_damage, #addons_premium, #premium_l
 #view_upload .ai-drop-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0 auto 17px; border: 1px solid #d4e2f4; border-radius: 19px; background: #e5effc; color: #547fae; font-size: 1.9rem; }
 #view_upload .ai-drop-title { font-size: 1rem; color: #294a6b; margin-bottom: 5px; }
 #view_upload .ai-drop-sub { font-size: .75rem; color: #8499b1; }
-#view_upload label.btn-ai-outline { padding: 10px 18px; border: 1px solid #234c76; border-radius: 9px; color: #fff; background: #234c76; box-shadow: 0 3px 8px #234c7615; font-size: .8rem; }
-#view_upload label.btn-ai-outline:hover { background: #315f8e; }
+#view_upload label.btn-ai-outline { padding: 10px 18px; border: 1.5px solid #F59E0B; border-radius: 9px; color: #fff; background: #F59E0B; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28); font-size: .8rem; font-weight: 700; }
+#view_upload label.btn-ai-outline:hover { background: #FFFFFF; color: #F59E0B; border-color: #F59E0B; }
 [data-theme="dark"] #view_upload { background: #182638; }
 [data-theme="dark"] #view_upload .ai-upload-card { background: #213146; border-color: #3c4e67; }
 [data-theme="dark"] #view_upload .ai-drop-zone { background: #263b54; border-color: #506d90; }
