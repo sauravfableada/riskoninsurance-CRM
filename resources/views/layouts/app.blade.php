@@ -128,16 +128,25 @@
             .crm-main-content {
                 padding-top: 72px !important;
             }
+            .crm-main-content .bg-light.report-mobile-filter-box:not(.mobile-filter-open),
+            [id$="-table-filters"].report-mobile-filter-box:not(.mobile-filter-open),
+            [class*="-filter-panel"].report-mobile-filter-box:not(.mobile-filter-open) {
+                display: none !important;
+            }
             #filterCollapse .row > [class*="col-"],
             #claimFilterCollapse .row > [class*="col-"],
-            .crm-main-content .bg-light .row > [class*="col-"] {
+            .crm-main-content .bg-light .row > [class*="col-"],
+            [id$="-table-filters"] .row > [class*="col-"],
+            [class*="-filter-panel"] .row > [class*="col-"] {
                 flex: 0 0 50% !important;
                 max-width: 50% !important;
                 width: 50% !important;
             }
             #filterCollapse .row,
             #claimFilterCollapse .row,
-            .crm-main-content .bg-light .row {
+            .crm-main-content .bg-light .row,
+            [id$="-table-filters"] .row,
+            [class*="-filter-panel"] .row {
                 --bs-gutter-x: 0.5rem;
                 --bs-gutter-y: 0.5rem;
             }
@@ -2402,8 +2411,29 @@ document.addEventListener('DOMContentLoaded', function () {
         if (fb) fb.setAttribute('aria-expanded', 'false');
     }
 
+    document.querySelectorAll('.crm-main-content .bg-light, [id$="-table-filters"], [class*="-filter-panel"]').forEach(function (box) {
+        if (box.closest('#filterCollapse, #claimFilterCollapse, .custom-filter-card')) return;
+        if (!box.querySelector('.row') || !box.querySelector('select, input[type="date"], #filterFromDate, #filterToDate')) return;
+        if (box.previousElementSibling && box.previousElementSibling.classList && box.previousElementSibling.classList.contains('report-mobile-filter-wrap')) return;
+        box.classList.add('report-mobile-filter-box');
+        var wrap = document.createElement('div');
+        wrap.className = 'd-lg-none report-mobile-filter-wrap mb-2';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-outline-secondary bg-white d-inline-flex align-items-center gap-1';
+        btn.innerHTML = '<i class="bi bi-funnel"></i> Filters';
+        btn.addEventListener('click', function () {
+            box.classList.toggle('mobile-filter-open');
+        });
+        wrap.appendChild(btn);
+        box.parentNode.insertBefore(wrap, box);
+    });
+
     if (typeof window.flatpickr === 'function') {
         document.querySelectorAll('#filterFromDate, #filterToDate').forEach(function (el) {
+            if (!el.getAttribute('placeholder')) {
+                el.setAttribute('placeholder', 'dd-mm-yyyy');
+            }
             if (!el._flatpickr) {
                 flatpickr(el, {
                     dateFormat: 'Y-m-d',
