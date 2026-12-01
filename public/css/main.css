@@ -96,7 +96,7 @@
         min-width: 0;
         min-height: 48px;
         padding: 5px 3px;
-        color: #cbd5e1;
+        color: #ffffff;
         border-radius: 11px;
         font-size: .66rem;
         line-height: 1;
@@ -108,8 +108,10 @@
     }
 
     .crm-mobile-nav-item.active {
-        color: #ffffff;
-        background: #F59E0B;
+        color: #F59E0B;
+        background: #ffffff;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
     }
 
     .crm-mobile-nav-item:hover,

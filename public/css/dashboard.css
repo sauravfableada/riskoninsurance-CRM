@@ -52,11 +52,20 @@
 [data-theme="dark"] #dashboardStats .metric-value { color: #f1f5f9; }
 [data-theme="dark"] #dashboardStats .metric-label,
 [data-theme="dark"] #dashboardStats .metric-description { color: #b5c3d6; }
+@media (max-width: 991.98px) {
+    #dashboardStats .metric-card { border-radius: 14px; }
+    #dashboardStats .card-body { padding: 11px 14px; min-height: 92px; }
+    #dashboardStats .metric-label { font-size: .82rem; margin-bottom: 3px !important; }
+    #dashboardStats .metric-value { font-size: 1.55rem; }
+    #dashboardStats .metric-icon { width: 34px; height: 34px; font-size: 1rem; border-radius: 9px; }
+    #dashboardStats .metric-description { font-size: .72rem; margin-top: 3px; }
+}
 @media (max-width: 575.98px) {
-    #dashboardStats .card-body { padding: 13px; min-height: 126px; }
-    #dashboardStats .metric-value { font-size: 1.85rem; }
-    #dashboardStats .metric-icon { width: 36px; height: 36px; }
-    #dashboardStats .metric-description { font-size: .74rem; }
+    #dashboardStats .card-body { padding: 10px 12px; min-height: 82px; }
+    #dashboardStats .metric-label { font-size: .78rem; margin-bottom: 2px !important; }
+    #dashboardStats .metric-value { font-size: 1.4rem; }
+    #dashboardStats .metric-icon { width: 32px; height: 32px; font-size: .95rem; }
+    #dashboardStats .metric-description { font-size: .7rem; margin-top: 2px; }
 }
 
 .metric-card {
