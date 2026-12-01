@@ -86,6 +86,9 @@ Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/', [AuthController::class, 'login'])->name('login.root');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/firebase-messaging-sw.js', [\App\Http\Controllers\PushDeviceController::class, 'worker'])->name('push.worker');
+Route::post('/push/devices', [\App\Http\Controllers\PushDeviceController::class, 'store'])
+    ->middleware(['auth.api', 'throttle:30,1'])->name('push.devices.store');
 Route::get('/whatsapp-configration/webhook', [WhatsappWebhookController::class, 'verify']);
 Route::post('/whatsapp-configration/webhook', [WhatsappWebhookController::class, 'handle']);
 

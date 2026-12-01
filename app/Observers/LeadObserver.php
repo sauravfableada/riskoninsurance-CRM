@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\Lead;
 use App\Models\Notification;
 use App\Models\User;
+use App\Services\LeadAssignmentPush;
 
 class LeadObserver
 {
@@ -13,6 +14,8 @@ class LeadObserver
      */
     public function created(Lead $lead): void
     {
+        app(LeadAssignmentPush::class)->schedule($lead);
+
         $creator = $lead->creator ?? auth()->user();
         if (!$creator) return;
 
@@ -42,6 +45,11 @@ class LeadObserver
      */
     public function updated(Lead $lead): void
     {
+        if ($lead->wasChanged('assigned_user_id') &&
+            (int) $lead->getOriginal('assigned_user_id') !== (int) $lead->assigned_user_id) {
+            app(LeadAssignmentPush::class)->schedule($lead);
+        }
+
         $updater = auth()->user();
         if (!$updater) return;
 
