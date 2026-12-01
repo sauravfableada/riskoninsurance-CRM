@@ -439,7 +439,7 @@
             addBtn.className = 'btn btn-dark-blue' + (permissions.create ? '' : ' d-none');
             addBtn.innerHTML = '<i class="bi bi-plus-lg me-1"></i>Add Family Group';
             addBtn.onclick = () => openModalFamilyGroup();
-            cardHeader.querySelector('div').appendChild(addBtn);
+            (cardHeader.querySelector('.family-groups-header-actions') || cardHeader.querySelector('div')).appendChild(addBtn);
         }
 
         window.addEventListener('crm:permissions-updated', function () {

@@ -129,6 +129,18 @@
                 padding-top: 72px !important;
             }
         }
+        @media (max-width: 767.98px) {
+            .crm-main-content {
+                padding-inline: 6px !important;
+            }
+            .crm-main-content .container-fluid {
+                padding-inline: 0 !important;
+            }
+            .crm-main-content .card-header,
+            .crm-main-content .card-body {
+                padding-inline: 10px !important;
+            }
+        }
 
         @media (max-width: 576px) {
             .crm-main-content.crm-view-page {
@@ -2357,6 +2369,43 @@
             });
         })();
     </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.innerWidth < 992) {
+        var fc = document.getElementById('filterCollapse');
+        var fb = document.querySelector('[data-bs-target="#filterCollapse"]');
+        if (fc) fc.classList.remove('show');
+        if (fb) fb.setAttribute('aria-expanded', 'false');
+    }
+
+    if (typeof window.flatpickr === 'function') {
+        document.querySelectorAll('#filterFromDate, #filterToDate').forEach(function (el) {
+            if (!el._flatpickr) {
+                flatpickr(el, {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd-m-Y',
+                    altInputClass: 'form-control form-control-sm',
+                    allowInput: true,
+                    disableMobile: true
+                });
+            }
+        });
+    }
+
+    if (window.jQuery && jQuery.fn && typeof jQuery.fn.select2 === 'function') {
+        jQuery('#filterCollapse select').each(function () {
+            var $sel = jQuery(this);
+            if (!$sel.hasClass('select2-hidden-accessible')) {
+                $sel.select2({
+                    width: '100%',
+                    minimumResultsForSearch: Infinity
+                });
+            }
+        });
+    }
+});
+</script>
 </body>
 
 </html>
