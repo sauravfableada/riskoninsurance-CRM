@@ -741,11 +741,12 @@ class PolicyController extends Controller
                 }
             }
 
+            $policyNumber = $policy->policy_number_no ?: ($policy->policy_number ?: '#' . $policy->id);
             app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
                 'policy_push_notification_enabled',
-                !empty($data->agent_id) ? (int) $data->agent_id : (!empty($data->user_id) ? (int) $data->user_id : null),
+                $policy->user_id ? (int) $policy->user_id : null,
                 'Policy Updated',
-                (auth()->user()?->name ?? 'User') . ' updated policy: ' . ($data->policy_number ?: ('#' . $data->id)),
+                (auth()->user()?->name ?? 'User') . ' updated policy: ' . $policyNumber,
                 ['url' => route('policies.legacy.index')]
             );
 
