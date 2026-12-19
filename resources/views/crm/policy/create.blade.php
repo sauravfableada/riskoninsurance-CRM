@@ -502,7 +502,7 @@
                                 <!-- Sum Assured (only for NON-Vehicle insurance) -->
                                 @if($isVisible('sum_assured', true))
                                 <div class="mb-3 col-lg-3 non-vehicle-field">
-                                    <label class="form-label" for="sum_assured">{{ $fieldLabel('sum_assured', 'Sum Assured') }} @if($isRequired('sum_assured', false))<span class="text-danger">*</span>@endif</label>
+                                    <label class="form-label" for="sum_assured">{{ $fieldLabel('sum_assured', 'Sum Assured') }} <span class="text-danger">*</span></label>
                                     <input type="number" step="0.01" class="form-control" name="sum_assured" id="sum_assured">
                                     <span id="sum_assured_err" class="text-danger"></span>
                                 </div>
@@ -3126,7 +3126,7 @@ $(document).ready(function () {
         }
         
         // Subtract 1 day for policy duration
-        endDate.setDate(endDate.getDate());
+        endDate.setDate(endDate.getDate() - 1);
         
         var yyyy = endDate.getFullYear();
         var mm = String(endDate.getMonth() + 1).padStart(2, '0');
