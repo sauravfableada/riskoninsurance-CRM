@@ -1560,40 +1560,16 @@ class PolicyController extends Controller
 
     public function getFamilyHolder($familyGroupId): JsonResponse
     {
-        $group = FamilyGroup::query()
-            ->select('id', 'holder_id')
-            ->find($familyGroupId);
-
-        if (!$group || empty($group->holder_id)) {
-            return response()->json([]);
-        }
-
-        $holderId = (int) $group->holder_id;
-
-        $customer = Customer::query()
-            ->where('id', $holderId)
-            ->first(['id', 'name', 'email']);
-
-        if ($customer) {
-            return response()->json([[
-                'id' => $customer->id,
-                'name' => $customer->name,
-                'email' => $customer->email,
-            ]]);
-        }
-
-        $legacyUser = User::query()
-            ->where('id', $holderId)
-            ->first(['id', 'name', 'email']);
-
-        return response()->json($legacyUser ? [$legacyUser] : []);
+        $group = FamilyGroup::find($familyGroupId);
+        return response()->json($group?->policyHolders()->get(['id', 'name', 'email', 'phone']) ?? []);
     }
 
     public function storeFamilyGroup(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'group_name' => 'required|string|max:255',
-            'holder_id' => 'required|integer|exists:customers,id',
+            'holder_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('customers', 'id')
+                    ->whereNull('deleted_at')->whereNotNull('phone')->where('phone', '!=', '')],
             'remarks' => 'nullable|string',
             'member_name' => 'nullable|array',
             'member_relation' => 'nullable|array',

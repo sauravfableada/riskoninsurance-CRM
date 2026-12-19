@@ -128,9 +128,9 @@
                         <div class="row g-2 g-md-3 align-items-end">
 
                             <div class="col-6 col-md-2">
-                                <label class="form-label small text-muted mb-1" for="filterHolderId">Policy Holder</label>
+                                <label class="form-label small text-muted mb-1" for="filterHolderId">Main contact</label>
                                 <select id="filterHolderId" class="form-select form-select-sm">
-                                    <option value="">All Policy Holders</option>
+                                    <option value="">All Main contacts</option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-2">
@@ -175,7 +175,7 @@
                             <tr>
                                 <th class="ps-4" style="width: 80px;">Sr.No</th>
                                 <th>Groups Name</th>
-                                <th class="d-none d-md-table-cell">Policy Holder Name</th>
+                                <th class="d-none d-md-table-cell">Main contact</th>
                                 <th class="d-none d-md-table-cell">Remarks</th>
                                 <th class="d-none d-md-table-cell">Created By</th>
                                 <th class="d-none d-md-table-cell">Modified By</th>
