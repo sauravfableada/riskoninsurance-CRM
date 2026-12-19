@@ -63,7 +63,8 @@ class FamilyGroupController extends ApiBaseController
         $this->ensurePermission('create');
         $validated = $request->validate([
             'group_name' => 'required|string|max:255',
-            'holder_id' => 'nullable|exists:customers,id',
+            'holder_id' => ['required', \Illuminate\Validation\Rule::exists('customers', 'id')
+                ->whereNull('deleted_at')->whereNotNull('phone')->where('phone', '!=', '')],
             'remarks' => 'nullable|string',
             'members' => 'nullable|array',
             'members.*.member_name' => 'required_with:members|string|max:255',
@@ -73,7 +74,7 @@ class FamilyGroupController extends ApiBaseController
             'members.*.anniversary' => 'nullable|date',
         ], [
             'group_name.required' => 'Group name is required',
-            'holder_id.exists' => 'Selected policy holder does not exist',
+            'holder_id.exists' => 'Choose a main contact with a phone number.',
         ]);
 
         DB::beginTransaction();
@@ -117,6 +118,18 @@ class FamilyGroupController extends ApiBaseController
     {
         $this->ensurePermission('view');
         $group = FamilyGroup::with(['holder', 'creator', 'modifier', 'members'])->findOrFail($id);
+        $user = auth()->user();
+        $holders = $group->policyHolders()->get(['id', 'name', 'phone', 'dob', 'anniversary_date']);
+        if ($user->isAdmin() || $user->hasMatrixPermission('view_policies')) {
+            $holders->load([
+                'policies' => fn ($q) => $q->whereNull('deleted_at')
+                    ->when(!$user->isAdmin(), fn ($q) => $q->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('created_by', $user->id)))
+                    ->select('id', 'holder_id', 'policy_number', 'policy_number_no', 'product_name', 'end_date'),
+                'lifeInsurances' => fn ($q) => $q->when(!$user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))
+                    ->select('id', 'policy_holder_id', 'policy_number', 'insurance_plan_name', 'maturity_date'),
+            ]);
+        }
+        $group->setRelation('policyHolders', $holders);
         return $this->success($group, 'Family group retrieved successfully');
     }
 
@@ -127,10 +140,12 @@ class FamilyGroupController extends ApiBaseController
 
         $validated = $request->validate([
             'group_name' => 'required|string|max:255',
-            'holder_id' => 'nullable|exists:customers,id',
+            'holder_id' => ['required', \Illuminate\Validation\Rule::exists('customers', 'id')
+                ->whereNull('deleted_at')->whereNotNull('phone')->where('phone', '!=', '')],
             'remarks' => 'nullable|string',
             'members' => 'nullable|array',
-            'members.*.id' => 'nullable|integer',
+            'members.*.id' => ['nullable', 'integer', 'distinct', \Illuminate\Validation\Rule::exists('family_group_members', 'id')
+                ->where('family_group_id', $group->id)->whereNull('deleted_at')],
             'members.*.member_name' => 'required_with:members|string|max:255',
             'members.*.relation' => 'nullable|string|max:100',
             'members.*.contact' => 'nullable|string|max:20',
@@ -138,7 +153,7 @@ class FamilyGroupController extends ApiBaseController
             'members.*.anniversary' => 'nullable|date',
         ], [
             'group_name.required' => 'Group name is required',
-            'holder_id.exists' => 'Selected policy holder does not exist',
+            'holder_id.exists' => 'Choose a main contact with a phone number.',
         ]);
 
         DB::beginTransaction();
@@ -150,7 +165,18 @@ class FamilyGroupController extends ApiBaseController
                 'modified_by' => auth()->id(),
             ];
 
+            // A self row may point at the original head. Never overwrite that customer's phone.
+            $oldHead = $group->holder_id;
             $group->update($groupData);
+            if ($group->wasChanged('holder_id')) {
+                if ($oldHead) {
+                    foreach ($group->members()->where('customer_id', $oldHead)->get() as $self) {
+                        $self->customer_id = null;
+                        $self->save();
+                    }
+                }
+                $group->syncContact();
+            }
 
             // Handle members
             if (isset($validated['members'])) {
@@ -232,8 +258,9 @@ class FamilyGroupController extends ApiBaseController
 
     public function getCustomers()
     {
+        $this->ensurePermission('view');
         $customers = \App\Models\Customer::orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'phone']);
         
         return $this->success($customers, 'Customers retrieved successfully');
     }

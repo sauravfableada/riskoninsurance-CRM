@@ -23,6 +23,41 @@ class FamilyGroupMember extends Model
         'deleted_by',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $member) {
+            $group = $member->group()->with('holder')->firstOrFail();
+            $head = $group->holder;
+            if (!$member->customer_id && $head &&
+                mb_strtolower(trim($member->member_name)) === mb_strtolower(trim($head->name)) &&
+                in_array(strtolower(trim((string) $member->relation)), ['self', 'proposer', 'policy holder', 'policyholder'], true)) {
+                $member->customer_id = $head->id;
+            }
+            if ($head && $member->customer_id == $head->id) {
+                return;
+            }
+
+            $customer = $member->customer()->first() ?? new Customer([
+                'created_by' => $group->created_by,
+                'user_id' => $group->created_by,
+                'type' => 'Individual',
+            ]);
+            $customer->fill([
+                'name' => $member->member_name,
+                'dob' => $member->dob,
+                'anniversary_date' => $member->anniversary,
+                'phone' => $head?->phone ?: $member->contact,
+                'country_code' => $head?->country_code ?? '+91',
+            ])->save();
+            $member->customer_id = $customer->id;
+        });
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
     // Member belongs to a group
     public function group()
     {

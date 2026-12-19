@@ -652,7 +652,8 @@ class LifeInsuranceController extends Controller
 
             $validated = $request->validate([
                 'group_name' => 'required|string|max:255',
-                'policy_holder_id' => 'required|integer',
+                'policy_holder_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('customers', 'id')
+                    ->whereNull('deleted_at')->whereNotNull('phone')->where('phone', '!=', '')],
                 'remarks' => 'nullable|string',
                 'members' => 'nullable|array',
             ]);
@@ -799,27 +800,10 @@ class LifeInsuranceController extends Controller
 
     public function getFamilyGroupHolders(int $familyGroupId)
     {
-        $group = \App\Models\FamilyGroup::with('holder:id,name,email,phone,address,dob,city_id')
-            ->find($familyGroupId);
-
-        if (! $group || ! $group->holder) {
-            return response()->json([
-                'status' => true,
-                'data' => [],
-            ]);
-        }
-
+        $group = \App\Models\FamilyGroup::find($familyGroupId);
         return response()->json([
             'status' => true,
-            'data' => [[
-                'id' => $group->holder->id,
-                'name' => $group->holder->name,
-                'email' => $group->holder->email,
-                'phone' => $group->holder->phone,
-                'address' => $group->holder->address,
-                'dob' => $group->holder->dob,
-                'city_id' => $group->holder->city_id,
-            ]],
+            'data' => $group?->policyHolders()->get(['id', 'name', 'email', 'phone', 'address', 'dob', 'city_id']) ?? [],
         ]);
     }
 

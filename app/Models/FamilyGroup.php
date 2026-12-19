@@ -20,6 +20,24 @@ class FamilyGroup extends Model
         'deleted_by',
     ];
 
+    public function policyHolders()
+    {
+        return Customer::whereIn('id', $this->members()->select('customer_id'))
+            ->orWhere('id', $this->holder_id)
+            ->orderByRaw('id = ? DESC', [$this->holder_id])
+            ->orderBy('name');
+    }
+
+    public function syncContact(): void
+    {
+        $head = $this->holder()->first();
+        if ($head) {
+            Customer::whereIn('id', $this->members()->select('customer_id'))
+                ->where('id', '!=', $head->id)
+                ->update(['phone' => $head->phone, 'country_code' => $head->country_code]);
+        }
+    }
+
     // One group has many members
     public function members()
     {

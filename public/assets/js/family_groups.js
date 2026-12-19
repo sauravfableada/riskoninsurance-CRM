@@ -45,9 +45,9 @@
             const result = await response.json();
 
             if (response.ok && result.success) {
-                select.innerHTML = '<option value="">All Policy Holders</option>' +
+                select.innerHTML = '<option value="">All main contacts</option>' +
                     result.data.map(customer =>
-                        `<option value="${customer.id}">${escapeHtml(customer.name)}</option>`
+                        `<option value="${customer.id}">${escapeHtml(customer.name)}${customer.phone ? ' - ' + escapeHtml(customer.phone) : ''}</option>`
                     ).join('');
             }
         } catch (error) {
@@ -57,7 +57,7 @@
         if (window.jQuery && jQuery.fn.select2) {
             const $select = jQuery(select);
             $select.select2({
-                placeholder: 'All Policy Holders',
+                placeholder: 'All main contacts',
                 allowClear: true,
                 width: '100%'
             });
@@ -152,9 +152,9 @@
             const select = document.getElementById('holderId');
 
             if (response.ok && result.success && select) {
-                select.innerHTML = '<option value="">Select Policy Holder</option>' +
+                select.innerHTML = '<option value="">Select main contact</option>' +
                     result.data.map(customer => 
-                        `<option value="${customer.id}" ${selectedId == customer.id ? 'selected' : ''}>${escapeHtml(customer.name)}</option>`
+                        `<option value="${customer.id}" ${selectedId == customer.id ? 'selected' : ''}>${escapeHtml(customer.name)}${customer.phone ? ' - ' + escapeHtml(customer.phone) : ''}</option>`
                     ).join('');
                 if (selectedId !== null) select.value = selectedId;
                 if (window.jQuery && jQuery.fn.select2) jQuery(select).trigger('change.select2');
@@ -167,6 +167,45 @@
     /**
      * Render table rows
      */
+    window.showGroupHolders = async function (id) {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'border-0 rounded-3 shadow p-4';
+        dialog.style.width = 'min(900px, 95vw)';
+        dialog.innerHTML = '<form method="dialog" class="float-end"><button class="btn-close" aria-label="Close"></button></form><section>Loading...</section>';
+        document.body.appendChild(dialog);
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.showModal();
+        const section = dialog.querySelector('section');
+        try {
+            const response = await fetch(API_BASE + '/' + id, {
+                headers: { Accept: 'application/json', Authorization: 'Bearer ' + localStorage.getItem('crm_auth_token') }
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error();
+            const group = result.data;
+            const rows = group.policy_holders.map(holder => {
+                const member = group.members.find(m => m.customer_id == holder.id);
+                const role = group.holder_id == holder.id ? 'Main contact' : member?.relation || 'Member';
+                const policies = [
+                    ...(holder.policies || []).map(p => ['General', p.policy_number_no || p.policy_number, p.product_name, p.end_date]),
+                    ...(holder.life_insurances || []).map(p => ['Life', p.policy_number, p.insurance_plan_name, p.maturity_date])
+                ].map(([type, number, plan, date]) => '<div class="mb-2">' +
+                    escapeHtml([type, number, plan].filter(Boolean).join(' - ')) +
+                    (date ? '<br><small>Ends ' + escapeHtml(date.slice(0, 10)) + '</small>' : '') + '</div>').join('');
+                return `<tr><td><strong>${escapeHtml(holder.name)}</strong><br>${escapeHtml(role)}</td>
+                    <td>${escapeHtml(holder.phone || '--')}<br><small>Personal ${escapeHtml(member?.contact || '--')}</small></td>
+                    <td>${escapeHtml(holder.dob || '--')}<br>${escapeHtml(holder.anniversary_date || '--')}</td>
+                    <td>${policies || (holder.policies ? 'No visible policies' : 'Access restricted')}</td></tr>`;
+            }).join('');
+            section.innerHTML = `<h5>${escapeHtml(group.group_name)}</h5>
+                <p>Main contact &middot; ${escapeHtml(group.holder?.name || 'Unassigned')} ${escapeHtml(group.holder?.phone)}</p>
+                <div class="table-responsive"><table class="table small"><thead><tr><th>Holder</th><th>Policy phone</th>
+                <th>DOB / Anniversary</th><th>Policies</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        } catch {
+            section.textContent = 'Could not load group details. Please try again.';
+        }
+    };
+
     function renderTable(data) {
         lastData = data;
         permissions = window.crmUserPermissions?.family_groups || permissions;
@@ -185,7 +224,7 @@
         tbody.innerHTML = data.map((item, index) => {
             const createdBy = item.creator ? item.creator.name : 'System';
             const modifiedBy = item.modifier ? item.modifier.name : '--';
-            const holderName = item.holder ? item.holder.name : '--';
+            const holderName = item.holder ? [item.holder.name, item.holder.phone].filter(Boolean).join(' - ') : 'Select main contact';
 
             const editBtn = permissions.edit
                 ? `<button class="btn btn-sm crm-action-btn me-1" onclick="editFamilyGroup(${item.id})" title="Edit">
@@ -206,6 +245,7 @@
                     </td>
                     <td>
                         <div class="fw-bold small">${escapeHtml(item.group_name)}</div>
+                        <button type="button" class="btn btn-link btn-sm p-0" onclick="showGroupHolders(${item.id})">Holders &amp; policies</button>
                     </td>
                     <td class="d-none d-md-table-cell">
                         <div class="small">${escapeHtml(holderName)}</div>
@@ -235,7 +275,7 @@
                         <div class="details-content">
                             <div class="row g-3">
                                 <div class="col-12 d-flex justify-content-between align-items-center">
-                                    <div class="expand-label"><i class="fa-solid fa-id-card"></i> Policy Holder :</div>
+                                    <div class="expand-label"><i class="fa-solid fa-id-card"></i> Main contact</div>
                                     <div class="expand-value">${escapeHtml(holderName)}</div>
                                 </div>
                                 <div class="col-12 d-flex justify-content-between align-items-center">
@@ -490,11 +530,11 @@
                                     <div class="invalid-feedback staff-validation" id="group_name_error"></div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Policy Holder</label>
+                                    <label class="form-label" for="holderId">Main contact (person or institution) *</label>
                                     <div class="d-flex align-items-center policy-holder-control">
                                         <div class="policy-holder-select-wrap flex-grow-1">
                                             <select name="holder_id" id="holderId" class="form-select">
-                                                <option value="">Select Policy Holder</option>
+                                                <option value="">Select main contact</option>
                                             </select>
                                         </div>
                                         <button type="button" class="btn btn-dark-blue px-3" id="addPolicyHolderBtn" onclick="openPolicyHolderModal()"><i class="bi bi-plus-lg"></i></button>
@@ -507,15 +547,16 @@
                             </div>
                             <hr>
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="mb-0">Family Members</h6>
+                                <h6 class="mb-0">Members</h6>
                                 <button type="button" class="btn btn-outline-dark-blue" id="btnAddMember">
                                     <i class="bi bi-plus-lg"></i> Add Member
                                 </button>
                             </div>
+                            <p class="small text-muted">Each member becomes a policy holder. Policy calls go to the main contact. Personal numbers are optional.</p>
                             <div class="row mb-2 px-2">
                                 <div class="col-md-3"><label class="form-label small fw-bold text-muted">Member Name</label></div>
                                 <div class="col-md-2"><label class="form-label small fw-bold text-muted">Relation</label></div>
-                                <div class="col-md-2"><label class="form-label small fw-bold text-muted">Contact No.</label></div>
+                                <div class="col-md-2"><label class="form-label small fw-bold text-muted">Personal phone</label></div>
                                 <div class="col-md-2"><label class="form-label small fw-bold text-muted">Date of Birth</label></div>
                                 <div class="col-md-2"><label class="form-label small fw-bold text-muted">Anniversary</label></div>
                                 <div class="col-md-1"></div>
@@ -547,7 +588,7 @@
         if ($holder.hasClass('select2-hidden-accessible')) $holder.select2('destroy');
         $holder.select2({
             width: '100%',
-            placeholder: 'Select Policy Holder',
+            placeholder: 'Select main contact',
             allowClear: true,
             dropdownParent: jQuery('#familyGroupModal')
         });
@@ -564,6 +605,7 @@
         const row = document.createElement('div');
         row.className = 'row member-row mb-2';
         row.dataset.index = index;
+        if (member?.id) row.dataset.memberId = member.id;
         row.innerHTML = `
             <div class="col-md-3">
                 <input type="text" name="members[${index}][member_name]" class="form-control form-control-sm" placeholder="Member Name" value="${escapeHtml(member ? member.member_name : '')}" required>
@@ -657,8 +699,13 @@
                         });
                     }
                 }
+                else {
+                    window.crmAlert('Could not load the family group.');
+                    return;
+                }
             } catch (error) {
-                console.error('Load item error:', error);
+                window.crmAlert('Could not load the family group.');
+                return;
             }
         } else {
             title.textContent = 'Add Family Group';
@@ -725,6 +772,7 @@
             if (nameInput && nameInput.value.trim()) {
                 const index = row.dataset.index;
                 members.push({
+                    id: row.dataset.memberId || null,
                     member_name: nameInput.value.trim(),
                     relation: row.querySelector(`input[name="members[${index}][relation]"]`)?.value || null,
                     contact: row.querySelector(`input[name="members[${index}][contact]"]`)?.value || null,
@@ -751,6 +799,11 @@
 
         // Reset all validation states
         document.querySelectorAll('#familyGroupForm .is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+        if (!holderId) {
+            window.crmAlert('Choose a main contact with a phone number.');
+            return;
+        }
 
         if (!groupName) {
             groupNameInput.classList.add('is-invalid');
@@ -973,7 +1026,7 @@
         div.textContent = text;
         let html = div.innerHTML;
         html = html.replace(/'/g, "&#39;");
-        return html;
+        return html.replace(/"/g, '&quot;');
     }
 
     /**
@@ -987,7 +1040,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content rounded-4 border-0 shadow">
                     <div class="modal-header border-bottom-0 pb-0">
-                        <h5 class="modal-title fw-bold" id="policyHolderModalLabel">Add Policy Holder</h5>
+                        <h5 class="modal-title fw-bold" id="policyHolderModalLabel">Add main contact</h5>
                         <button type="button" class="btn-close" onclick="closePolicyHolderModal()" aria-label="Close"></button>
                     </div>
                     <div class="modal-body py-4">
@@ -1139,7 +1192,7 @@
                 const customer = result.data || result;
                 const select = document.getElementById('holderId');
                 if (select) {
-                    const newOption = new Option(customer.name || name, customer.id, false, true);
+                    const newOption = new Option((customer.name || name) + ' - ' + contact, customer.id, false, true);
                     select.appendChild(newOption);
                     select.value = customer.id;
                     if (window.jQuery && jQuery.fn.select2) jQuery(select).trigger('change.select2');

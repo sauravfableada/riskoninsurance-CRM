@@ -25,6 +25,7 @@ class PolicyFamilySync
             if ($policy->family_group_id) {
                 $group = $query->whereKey($policy->family_group_id)->lockForUpdate()->first();
                 if (!$group || ((int) $group->holder_id !== (int) $holder->id
+                    && !$group->members()->where('customer_id', $holder->id)->exists()
                     && !Policy::where('family_group_id', $group->id)->where('holder_id', $holder->id)->where('id', '!=', $policy->id)->whereNull('deleted_at')->exists())) {
                     throw ValidationException::withMessages(['family_group_id' => 'Choose a family group linked to the selected customer.']);
                 }

@@ -129,6 +129,27 @@ class Customer extends Authenticatable
         return $this->hasMany(ClaimTracker::class, 'proposer_id')->latest();
     }
 
+    protected static function booted(): void
+    {
+        static::updating(function (self $customer) {
+            if (!$customer->isDirty(['phone', 'country_code'])) {
+                return;
+            }
+            $membership = FamilyGroupMember::with('group.holder')->where('customer_id', $customer->id)
+                ->whereHas('group', fn ($q) => $q->where('holder_id', '!=', $customer->id))->first();
+            if ($head = $membership?->group?->holder) {
+                $customer->phone = $head->phone;
+                $customer->country_code = $head->country_code;
+            }
+        });
+
+        static::updated(function (self $customer) {
+            if ($customer->wasChanged(['phone', 'country_code'])) {
+                $customer->familyGroups()->each(fn ($group) => $group->syncContact());
+            }
+        });
+    }
+
     public function familyGroups()
     {
         return $this->hasMany(FamilyGroup::class, 'holder_id');

@@ -413,7 +413,7 @@ class PolicyController extends ApiBaseController
 
     /**
      * Get customers (holders) by family group
-     * Returns only the policy holder of the family group
+     * Includes the main contact and linked members
      */
     public function getCustomersByFamilyGroup($familyGroupId)
     {
@@ -427,17 +427,7 @@ class PolicyController extends ApiBaseController
             return $this->success([], 'Family group not found');
         }
 
-        $customers = [];
-
-        // Add only the main holder if exists
-        if ($familyGroup->holder) {
-            $customers[] = [
-                'id' => $familyGroup->holder->id,
-                'name' => $familyGroup->holder->name,
-            ];
-        }
-
-        return $this->success($customers, 'Customers retrieved successfully');
+        return $this->success($familyGroup->policyHolders()->get(['id', 'name']), 'Customers retrieved successfully');
     }
 
     private function legacyRoleFor(?User $user): int
