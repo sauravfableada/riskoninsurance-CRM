@@ -58,6 +58,7 @@ class AuthController extends ApiBaseController
                 ?: SanctumLogin::defaultDeviceName($request, 'web-app');
             
             $token = SanctumLogin::issueToken($user, $deviceName);
+            app(\App\Services\WhatsappLoginAutomationRunner::class)->scheduleDailyRunAfterResponse();
 
             return $this->success([
                 'token' => $token,

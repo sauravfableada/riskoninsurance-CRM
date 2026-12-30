@@ -12,13 +12,13 @@ use Illuminate\Console\Command;
 class SendWhatsappEventAutomations extends Command
 {
     protected $signature = 'whatsapp:send-event-automations';
-    protected $description = 'Send enabled WhatsApp policy expiry and celebration automations.';
+    protected $description = 'Send enabled WhatsApp policy expiry and celebration automations when triggered by a successful CRM login.';
 
     public function handle(): int
     {
         $sender = app(WhatsappEventDispatcher::class);
         if (WhatsappEventAutomation::where('event_key', 'policy_expiring')->where('is_enabled', true)->exists()) {
-            $today = Carbon::today();
+            $today = Carbon::today('Asia/Kolkata');
             Policy::currentTerms()
                 ->whereDate('end_date', '>=', $today->copy()->addDay())
                 ->whereDate('end_date', '<=', $today->copy()->addDays(10))
@@ -40,9 +40,10 @@ class SendWhatsappEventAutomations extends Command
         }
         foreach (['birthday' => 'dob', 'anniversary' => 'anniversary_date'] as $event => $column) {
             if (!WhatsappEventAutomation::where('event_key', $event)->where('is_enabled', true)->exists() || !\Illuminate\Support\Facades\Schema::hasColumn('customers', $column)) continue;
-            Customer::whereMonth($column, now()->month)->whereDay($column, now()->day)->chunkById(100, function ($customers) use ($sender, $event, $column) {
+            $today = Carbon::today('Asia/Kolkata');
+            Customer::whereMonth($column, $today->month)->whereDay($column, $today->day)->chunkById(100, function ($customers) use ($sender, $event, $column, $today) {
                 foreach ($customers as $customer) {
-                    $occasionDate = $customer->{$column} ? Carbon::parse($customer->{$column})->format('d M') : Carbon::today()->format('d M');
+                    $occasionDate = $customer->{$column} ? Carbon::parse($customer->{$column})->format('d M') : $today->format('d M');
                     $sender->send($event, $customer->whatsapp ?: $customer->phone, [
                         'client_name' => $customer->name,
                         'occasion_date' => $occasionDate,

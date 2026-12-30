@@ -73,8 +73,10 @@ else
 fi
 
 echo ""
-echo "Add these cron jobs (use the PHP binary/path required by your hosting):"
+echo "WhatsApp event automations run after the first successful staff/admin login; no Laravel scheduler cron is needed for those messages."
+echo "Optional cron for other Laravel scheduled tasks (use your hosting PHP path):"
 echo "* * * * * cd $PROJECT_ROOT && php artisan schedule:run >> storage/logs/scheduler.log 2>&1"
+echo "Optional shared-host bridge keep-alive cron (a systemd/service manager can replace this):"
 echo "*/2 * * * * /bin/bash $SERVER_DIR/keep-alive.sh"
 echo ""
 echo "Health check: curl -fsS http://127.0.0.1:3004/health"
