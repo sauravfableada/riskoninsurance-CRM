@@ -771,6 +771,10 @@
     color: #94a3b8 !important;
 }
 
+[data-theme="dark"] .settings-shell > .tab-content {
+    background-color: transparent !important;
+}
+
 [data-theme="dark"] .settings-main-tabs .nav-link,
 [data-theme="dark"] .settings-panel,
 [data-theme="dark"] .settings-panel-head,
