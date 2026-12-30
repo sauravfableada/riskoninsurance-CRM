@@ -68,6 +68,27 @@
     #todaysOverviewModal .overview-item-badge { border-radius: 20px; background: #e8eef7; color: #355d91; padding: 5px 10px; font-size: .8rem; }
     #todaysOverviewModal .overview-item-overdue .overview-item-badge { color: #a43d30; background: #fff0ed; }
     #todaysOverviewModal .overview-empty { border: 1px dashed #bdcce0; border-radius: 14px; padding: 20px 16px; color: #65758c; font-size: .8rem; }
+    [data-theme="dark"] #todaysOverviewModal .overview-modal { background: #0f172a !important; color: #e2e8f0 !important; border: 1px solid rgba(255, 255, 255, .1) !important; }
+    [data-theme="dark"] #todaysOverviewModal .overview-modal-header { background: #1e293b; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    [data-theme="dark"] #todaysOverviewModal .overview-eyebrow { color: #fbbf24; }
+    [data-theme="dark"] #todaysOverviewModal .overview-modal-header .modal-title { color: #f8fafc; }
+    [data-theme="dark"] #todaysOverviewModal .overview-description { color: #94a3b8 !important; }
+    [data-theme="dark"] #todaysOverviewModal .overview-close { filter: invert(1) grayscale(100%) brightness(200%); opacity: .85; }
+    [data-theme="dark"] #todaysOverviewModal .overview-column { background: #1e293b; border-color: rgba(255, 255, 255, .09); }
+    [data-theme="dark"] #todaysOverviewModal .overview-column-heading h6 { color: #f8fafc; }
+    [data-theme="dark"] #todaysOverviewModal .overview-column-heading h6 i { color: #fbbf24; }
+    [data-theme="dark"] #todaysOverviewModal .overview-count { background: #d97706; color: #ffffff; }
+    [data-theme="dark"] #todaysOverviewModal .overview-items { scrollbar-color: #475569 transparent; }
+    [data-theme="dark"] #todaysOverviewModal .overview-item { background: #0f172a; border-color: rgba(255, 255, 255, .1); border-left-color: #f59e0b; color: #e2e8f0; }
+    [data-theme="dark"] #todaysOverviewModal .overview-item:hover { background: #17253b; border-color: rgba(245, 158, 11, .45); }
+    [data-theme="dark"] #todaysOverviewModal .overview-item strong { color: #f8fafc; }
+    [data-theme="dark"] #todaysOverviewModal .overview-item .text-muted { color: #94a3b8 !important; }
+    [data-theme="dark"] #todaysOverviewModal .celebration-whatsapp-wish { background: rgba(34, 197, 94, .16); border-color: rgba(34, 197, 94, .4); color: #4ade80; }
+    [data-theme="dark"] #todaysOverviewModal .celebration-whatsapp-wish:hover { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+    [data-theme="dark"] #todaysOverviewModal .overview-item-badge { background: rgba(59, 130, 246, .16); border: 1px solid rgba(59, 130, 246, .28); color: #93c5fd; }
+    [data-theme="dark"] #todaysOverviewModal .overview-item-overdue .overview-item-badge { background: rgba(239, 68, 68, .18); border: 1px solid rgba(239, 68, 68, .32); color: #fca5a5; }
+    [data-theme="dark"] #todaysOverviewModal .overview-empty { background: rgba(15, 23, 42, .55); border-color: rgba(255, 255, 255, .14); color: #94a3b8; }
+    [data-theme="dark"] #todaysOverviewModal .modal-footer { background: #0f172a; border-top: 1px solid rgba(255, 255, 255, .08); }
     @media (max-width: 1199px) { #todaysOverviewModal .overview-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 767px) { #todaysOverviewModal .overview-columns { grid-template-columns: 1fr; } #todaysOverviewModal .overview-dialog { width: calc(100% - 20px); } #todaysOverviewModal .overview-items { height: auto; max-height: 280px; } }
 </style>

@@ -1287,6 +1287,11 @@
         .renewal-reminder-item-meta { color: #64748b; font-size: .9rem; }
         .renewal-reminder-date { font-weight: 700; white-space: nowrap; }
         .renewal-reminder-due { width: auto; min-width: 110px; margin-top: 8px; padding: 6px 14px; font-size: .8rem; white-space: nowrap; }
+        [data-theme="dark"] .renewal-reminder-item { background: #0f172a; border-color: rgba(255,255,255,.1); color: #e2e8f0; }
+        [data-theme="dark"] .renewal-reminder-item:hover { background: #17253b; border-color: rgba(245,158,11,.45); }
+        [data-theme="dark"] .renewal-reminder-item-name { color: #f8fafc; }
+        [data-theme="dark"] .renewal-reminder-item-meta { color: #94a3b8; }
+        [data-theme="dark"] .renewal-reminder-date { color: #e2e8f0; }
         @media (max-width: 575.98px) {
             .renewal-reminder-item { align-items: flex-start !important; }
             .renewal-reminder-date-wrap { text-align: left !important; margin-top: 8px; }

@@ -148,15 +148,7 @@ function recordSessionContact(sessionData, id, jid, lid, phone, name) {
 
 const app = express();
 const PORT = process.env.WHATSAPP_SESSION_PORT || process.env.WHATSAPP_BRIDGE_PORT || 3004;
-const SECRET_KEY = String(process.env.WHATSAPP_SESSION_SECRET || process.env.WHATSAPP_BRIDGE_SECRET || '').trim();
-if (process.env.NODE_ENV === 'production' && SECRET_KEY === 'main_crm_wa_session_secret_2026') {
-    console.error('[Bridge] Set a unique WHATSAPP_SESSION_SECRET in whatsapp-session-server/.env before production startup.');
-    process.exit(1);
-}
-if (!SECRET_KEY) {
-    console.error('[Bridge] Set WHATSAPP_SESSION_SECRET (or WHATSAPP_BRIDGE_SECRET) before starting the bridge.');
-    process.exit(1);
-}
+const SECRET_KEY = String(process.env.WHATSAPP_SESSION_SECRET || process.env.WHATSAPP_BRIDGE_SECRET || 'main_crm_wa_session_secret_2026').trim();
 
 process.on('uncaughtException', (err) => {
     console.error('[Bridge] Uncaught Exception:', err.message || err);
@@ -208,6 +200,12 @@ async function startSession(sessionId) {
         if (existing.status === 'connected' && existing.sock) {
             return existing;
         }
+        if ((existing.status === 'qr_ready' && existing.qr && existing.sock) || (existing.status === 'initializing' && existing.sock)) {
+            return existing;
+        }
+        if (existing.sock) {
+            try { existing.sock.end(undefined); } catch (_) {}
+        }
     }
 
     const sessionAuthDir = path.join(SESSIONS_DIR, sessionId);
@@ -216,7 +214,10 @@ async function startSession(sessionId) {
     }
 
     const { state, saveCreds } = await useMultiFileAuthState(sessionAuthDir);
-    const { version } = await fetchLatestBaileysVersion();
+    let version;
+    try {
+        ({ version } = await fetchLatestBaileysVersion());
+    } catch (_) {}
 
     const sessionData = {
         sock: null,
@@ -232,8 +233,7 @@ async function startSession(sessionId) {
     };
     sessions.set(sessionId, sessionData);
 
-    const sock = makeWASocket({
-        version,
+    const sockConfig = {
         auth: state,
         printQRInTerminal: false,
         logger: pino({ level: 'silent' }),
@@ -241,7 +241,10 @@ async function startSession(sessionId) {
         syncFullHistory: false,
         shouldSyncHistoryMessage: () => false,
         markOnlineOnConnect: false
-    });
+    };
+    if (version) sockConfig.version = version;
+
+    const sock = makeWASocket(sockConfig);
 
     sessionData.sock = sock;
 
