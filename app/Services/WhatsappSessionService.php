@@ -345,102 +345,97 @@ class WhatsappSessionService
                 }
             }
 
-            if (function_exists('exec')) {
-                if (PHP_OS_FAMILY === 'Windows') {
-                    if (file_exists($socketPath)) {
-                        @unlink($socketPath);
-                    }
-                    $nodeBin = $this->resolveWindowsNodeBinary();
-                    if (!$nodeBin) {
-                        return [
-                            'success' => false,
-                            'message' => 'Node.js is not installed or is not visible to Apache. Install Node.js LTS, restart Apache, then click Connect again.',
-                            'bridgeOnline' => false,
-                        ];
-                    }
-                    if (!is_dir($serverDir . DIRECTORY_SEPARATOR . 'node_modules')) {
-                        return [
-                            'success' => false,
-                            'message' => 'WhatsApp bridge dependencies are missing. Open a terminal in whatsapp-session-server and run npm install.',
-                            'bridgeOnline' => false,
-                        ];
-                    }
-
-                    @putenv("WHATSAPP_SESSION_PORT={$port}");
-                    @putenv("WHATSAPP_SESSION_SECRET={$this->secretKey}");
-
-                    $quoteWindowsArg = static fn (string $value): string => '"' . str_replace('"', '\\"', $value) . '"';
-                    $command = 'start "" /B ' . $quoteWindowsArg($nodeBin) . ' ' . $quoteWindowsArg($serverFile)
-                        . ' >> ' . $quoteWindowsArg($serverDir . DIRECTORY_SEPARATOR . 'server.log') . ' 2>&1';
-                    @pclose(@popen($command, 'r'));
-                } else {
-                    @exec('pkill -9 -f ' . escapeshellarg($serverFile) . ' 2>/dev/null');
-                    @exec('pkill -9 -f "whatsapp-session-server/server.js" 2>/dev/null');
-                    usleep(500000);
-                    if (file_exists($socketPath)) {
-                        @unlink($socketPath);
-                    }
-
-                    $home = getenv('HOME') ?: ('/home/' . (get_current_user() ?: ''));
-                    $nvmBins = $home ? (@glob($home . '/.nvm/versions/node/*/bin') ?: []) : [];
-                    rsort($nvmBins);
-                    $nvmBin = !empty($nvmBins) ? $nvmBins[0] : '';
-
-                    $nodeBin = 'node';
-                    $which = '';
-                    if (\function_exists('shell_exec')) {
-                        $which = trim((string) @\shell_exec('which node 2>/dev/null'));
-                    } elseif (\function_exists('exec')) {
-                        $out = [];
-                        @\exec('which node 2>/dev/null', $out);
-                        $which = trim((string) ($out[0] ?? ''));
-                    }
-                    if (!empty($which) && @is_executable($which)) {
-                        $nodeBin = $which;
-                    } else {
-                        $candidates = array_merge(
-                            $home ? (@glob($home . '/.nvm/versions/node/*/bin/node') ?: []) : [],
-                            ['/usr/local/bin/node', '/usr/bin/node', '/bin/node'],
-                            @glob('/opt/alt/alt-nodejs*/root/usr/bin/node') ?: []
-                        );
-                        rsort($candidates);
-                        foreach ($candidates as $cand) {
-                            if (@file_exists($cand) && @is_executable($cand)) {
-                                $nodeBin = $cand;
-                                break;
-                            }
-                        }
-                    }
-
-                    $extraPath = '/usr/local/bin:/usr/bin' . ($nvmBin ? ':' . $nvmBin : '');
-                    $envPrefix = 'WHATSAPP_SESSION_PORT=' . escapeshellarg((string) $port)
-                        . ' WHATSAPP_SESSION_SOCKET=' . escapeshellarg($socketPath)
-                        . ' WHATSAPP_SESSION_SECRET=' . escapeshellarg($this->secretKey);
-                    $startCmd = sprintf(
-                        'cd %s && export PATH="%s" && %s nohup %s %s >> %s 2>&1 &',
-                        escapeshellarg($serverDir),
-                        '$PATH:' . $extraPath,
-                        $envPrefix,
-                        escapeshellarg($nodeBin),
-                        escapeshellarg($serverFile),
-                        escapeshellarg($serverDir . '/server.log')
-                    );
-                    @exec($startCmd);
-                }
+            if (!$this->canRunShell()) {
+                return [
+                    'success' => false,
+                    'message' => 'PHP shell execution (exec/proc_open/popen) is disabled on this server. Enable exec or keep the bridge running via cron (keep-alive.sh).',
+                    'bridgeOnline' => false,
+                ];
             }
 
-            sleep(2);
-            $isOnline = $this->isServiceOnline();
-            if (!$isOnline) {
-                usleep(700000);
-                $isOnline = $this->isServiceOnline();
+            if (!is_dir($serverDir . DIRECTORY_SEPARATOR . 'node_modules')) {
+                return [
+                    'success' => false,
+                    'message' => 'WhatsApp bridge dependencies (node_modules) are missing in whatsapp-session-server. Run npm install once on the server.',
+                    'bridgeOnline' => false,
+                ];
+            }
+
+            if (PHP_OS_FAMILY === 'Windows') {
+                if (file_exists($socketPath)) {
+                    @unlink($socketPath);
+                }
+                $nodeBin = $this->resolveWindowsNodeBinary();
+                if (!$nodeBin) {
+                    return [
+                        'success' => false,
+                        'message' => 'Node.js is not installed or is not visible to Apache. Install Node.js LTS, restart Apache, then click Connect again.',
+                        'bridgeOnline' => false,
+                    ];
+                }
+
+                @putenv("WHATSAPP_SESSION_PORT={$port}");
+                @putenv("WHATSAPP_SESSION_SECRET={$this->secretKey}");
+
+                $quoteWindowsArg = static fn (string $value): string => '"' . str_replace('"', '\\"', $value) . '"';
+                $command = 'start "" /B ' . $quoteWindowsArg($nodeBin) . ' ' . $quoteWindowsArg($serverFile)
+                    . ' >> ' . $quoteWindowsArg($serverDir . DIRECTORY_SEPARATOR . 'server.log') . ' 2>&1';
+                @pclose(@popen($command, 'r'));
+            } else {
+                $this->runShellCommand('pkill -9 -f ' . escapeshellarg($serverFile) . ' 2>/dev/null; pkill -9 -f "whatsapp-session-server/server.js" 2>/dev/null');
+                usleep(400000);
+                if (file_exists($socketPath)) {
+                    @unlink($socketPath);
+                }
+
+                $home = $this->resolveLinuxHome();
+                $nodeBin = $this->resolveLinuxNodeBinary($home);
+                $nvmBins = $home ? (@glob($home . '/.nvm/versions/node/*/bin') ?: []) : [];
+                rsort($nvmBins);
+                $nvmBin = !empty($nvmBins) ? $nvmBins[0] : '';
+
+                $extraPath = '/usr/local/bin:/usr/bin' . ($nvmBin ? ':' . $nvmBin : '');
+                $envPrefix = 'WHATSAPP_SESSION_PORT=' . escapeshellarg((string) $port)
+                    . ' WHATSAPP_SESSION_SOCKET=' . escapeshellarg($socketPath)
+                    . ' WHATSAPP_SESSION_SECRET=' . escapeshellarg($this->secretKey);
+                $logFile = $serverDir . '/server.log';
+                $nohupRunner = sprintf(
+                    'cd %s && export PATH="%s" && %s nohup %s %s </dev/null >> %s 2>&1 &',
+                    escapeshellarg($serverDir),
+                    '$PATH:' . $extraPath,
+                    $envPrefix,
+                    escapeshellarg($nodeBin),
+                    escapeshellarg($serverFile),
+                    escapeshellarg($logFile)
+                );
+                $startCmd = sprintf(
+                    'if command -v setsid >/dev/null 2>&1; then cd %s && export PATH="%s" && %s setsid %s %s </dev/null >> %s 2>&1 & else %s; fi',
+                    escapeshellarg($serverDir),
+                    '$PATH:' . $extraPath,
+                    $envPrefix,
+                    escapeshellarg($nodeBin),
+                    escapeshellarg($serverFile),
+                    escapeshellarg($logFile),
+                    $nohupRunner
+                );
+                $this->runShellCommand($startCmd);
+            }
+
+            usleep(1500000);
+            $isOnline = false;
+            for ($attempt = 0; $attempt < 6; $attempt++) {
+                if ($this->isServiceOnline()) {
+                    $isOnline = true;
+                    break;
+                }
+                usleep(600000);
             }
 
             return [
                 'success' => $isOnline,
                 'message' => $isOnline
                     ? 'WhatsApp Session Bridge restarted successfully and is online.'
-                    : 'Restart command executed, but service has not responded yet. Please check server logs.',
+                    : 'Auto-start was triggered, but the Node bridge is not reachable yet. Check whatsapp-session-server/server.log or ensure cron (schedule:run / keep-alive.sh) is active.',
                 'bridgeOnline' => $isOnline,
             ];
         } catch (\Throwable $e) {
@@ -450,6 +445,85 @@ class WhatsappSessionService
                 'bridgeOnline' => false,
             ];
         }
+    }
+
+    private function canRunShell(): bool
+    {
+        return function_exists('exec') || function_exists('proc_open') || function_exists('popen') || function_exists('shell_exec');
+    }
+
+    private function runShellCommand(string $command): void
+    {
+        if (function_exists('exec')) {
+            @exec($command);
+            return;
+        }
+        if (function_exists('proc_open')) {
+            $proc = @proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+            if (is_resource($proc)) {
+                @proc_close($proc);
+            }
+            return;
+        }
+        if (function_exists('popen')) {
+            $handle = @popen($command, 'r');
+            if (is_resource($handle)) {
+                @pclose($handle);
+            }
+            return;
+        }
+        if (function_exists('shell_exec')) {
+            @shell_exec($command);
+        }
+    }
+
+    private function resolveLinuxHome(): string
+    {
+        if (function_exists('posix_getpwuid') && function_exists('posix_geteuid')) {
+            $pw = @posix_getpwuid(@posix_geteuid());
+            if (!empty($pw['dir']) && $pw['dir'] !== '/' && is_dir($pw['dir'])) {
+                return rtrim($pw['dir'], '/');
+            }
+        }
+        $envHome = trim((string) getenv('HOME'));
+        if ($envHome !== '' && $envHome !== '/' && is_dir($envHome)) {
+            return rtrim($envHome, '/');
+        }
+        if (preg_match('#^(/home/[^/]+)#', base_path(), $matches) && is_dir($matches[1])) {
+            return $matches[1];
+        }
+        $user = get_current_user();
+
+        return $user ? '/home/' . $user : '';
+    }
+
+    private function resolveLinuxNodeBinary(string $home): string
+    {
+        $candidates = array_merge(
+            $home ? (@glob($home . '/.nvm/versions/node/*/bin/node') ?: []) : [],
+            ['/usr/local/bin/node', '/usr/bin/node', '/bin/node'],
+            @glob('/opt/alt/alt-nodejs*/root/usr/bin/node') ?: []
+        );
+        rsort($candidates);
+        foreach ($candidates as $cand) {
+            if (@file_exists($cand) && @is_executable($cand)) {
+                return $cand;
+            }
+        }
+
+        $which = '';
+        if (function_exists('shell_exec')) {
+            $which = trim((string) @shell_exec('which node 2>/dev/null'));
+        } elseif (function_exists('exec')) {
+            $out = [];
+            @exec('which node 2>/dev/null', $out);
+            $which = trim((string) ($out[0] ?? ''));
+        }
+        if (!empty($which) && @is_executable($which)) {
+            return $which;
+        }
+
+        return 'node';
     }
 
     private function resolveWindowsNodeBinary(): ?string
