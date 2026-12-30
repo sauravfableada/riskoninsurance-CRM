@@ -14,6 +14,8 @@ class PersonalWhatsAppService
 {
     public const BASE_URL = 'local-baileys';
 
+    private static bool $autoStartAttempted = false;
+
     public static function forBranch(int $branchId): PersonalWhatsAppSetting
     {
         PersonalWhatsAppSetting::ensureTable();
@@ -82,21 +84,40 @@ class PersonalWhatsAppService
         return $row;
     }
 
+    public static function ensureBridgeOnline(): array
+    {
+        $bridge = self::bridge();
+        if ($bridge->isServiceOnline()) {
+            return ['online' => true, 'message' => null];
+        }
+
+        if (self::$autoStartAttempted) {
+            return ['online' => false, 'message' => 'WhatsApp bridge is offline.'];
+        }
+
+        self::$autoStartAttempted = true;
+        $restart = $bridge->restartServer();
+        $online = ! empty($restart['bridgeOnline']) || $bridge->isServiceOnline();
+
+        return [
+            'online' => $online,
+            'message' => $restart['message'] ?? null,
+        ];
+    }
+
     public static function connect(PersonalWhatsAppSetting $row): array
     {
         $row->send_method = PersonalWhatsAppSetting::SEND_PERSONAL;
         $row = self::ensureSessionRow($row);
 
         $bridge = self::bridge();
-        if (! $bridge->isServiceOnline()) {
-            $restart = $bridge->restartServer();
-            if (! ($restart['bridgeOnline'] ?? false) && ! $bridge->isServiceOnline()) {
-                return [
-                    'success' => false,
-                    'message' => 'WhatsApp bridge is offline. On the server run: cd whatsapp-session-server && npm install && npm start',
-                    'bridge_online' => false,
-                ];
-            }
+        $bridgeState = self::ensureBridgeOnline();
+        if (! $bridgeState['online']) {
+            return [
+                'success' => false,
+                'message' => $bridgeState['message'] ?: 'WhatsApp bridge could not start automatically. Check whatsapp-session-server/server.log or cron setup.',
+                'bridge_online' => false,
+            ];
         }
 
         $init = $bridge->initSession($row->sessionId());
@@ -129,6 +150,9 @@ class PersonalWhatsAppService
     {
         $bridge = self::bridge();
         $online = $bridge->isServiceOnline();
+        if (! $online && $row->isPersonalSelected()) {
+            $online = self::ensureBridgeOnline()['online'];
+        }
         if (! $online) {
             return [
                 'connected' => false,
@@ -136,7 +160,7 @@ class PersonalWhatsAppService
                 'phone' => $row->connected_phone,
                 'bridge_online' => false,
                 'qr' => null,
-                'message' => 'WhatsApp bridge offline. Start whatsapp-session-server (npm start).',
+                'message' => 'WhatsApp bridge offline. Click Connect / show QR to start it automatically.',
             ];
         }
 
