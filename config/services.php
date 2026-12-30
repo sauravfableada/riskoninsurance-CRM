@@ -46,8 +46,10 @@ return [
     ],
 
     'whatsapp_session' => [
-        'url' => env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004'),
-        'secret' => env('WHATSAPP_SESSION_SECRET'),
+        // Keep the legacy bridge variable names accepted by the main CRM so
+        // both deployments can use the same live bridge configuration.
+        'url' => env('WHATSAPP_SESSION_URL', env('WHATSAPP_BRIDGE_URL', 'http://127.0.0.1:3004')),
+        'secret' => env('WHATSAPP_SESSION_SECRET', env('WHATSAPP_BRIDGE_SECRET')),
         'timeout' => (int) env('WHATSAPP_SESSION_TIMEOUT', 15),
         'socket' => env('WHATSAPP_SESSION_SOCKET'),
     ],
