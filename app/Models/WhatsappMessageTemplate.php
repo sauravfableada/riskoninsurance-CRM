@@ -47,7 +47,6 @@ class WhatsappMessageTemplate extends Model
 
     public function scopeVisibleForSettings($query)
     {
-        return $query->whereIn('name', self::allowedModuleKeys())
-            ->orWhereIn('use_for_module', self::allowedModuleKeys());
+        return $query;
     }
 }

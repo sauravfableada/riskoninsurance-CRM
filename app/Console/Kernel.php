@@ -17,6 +17,11 @@ class Kernel extends ConsoleKernel
             ->dailyAt('09:00')
             ->withoutOverlapping()
             ->onOneServer();
+        $schedule->command('whatsapp:send-event-automations')
+            ->dailyAt('09:00')
+            ->timezone('Asia/Kolkata')
+            ->withoutOverlapping()
+            ->onOneServer();
     }
 
     /**

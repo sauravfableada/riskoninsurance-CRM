@@ -45,4 +45,11 @@ return [
         'verify_token' => env('WHATSAPP_VERIFY_TOKEN', 'fablead_whatsapp_verify'),
     ],
 
+    'whatsapp_session' => [
+        'url' => env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004'),
+        'secret' => env('WHATSAPP_SESSION_SECRET'),
+        'timeout' => (int) env('WHATSAPP_SESSION_TIMEOUT', 15),
+        'socket' => env('WHATSAPP_SESSION_SOCKET'),
+    ],
+
 ];

@@ -15,6 +15,10 @@ function notifySettings(message, type) {
 }
 
 $(document).ready(function () {
+    if (window.location.hash === '#personal-whatsapp') {
+        var personalTab = document.querySelector('button[data-bs-target="#personal-whatsapp"]');
+        if (personalTab && window.bootstrap?.Tab) window.bootstrap.Tab.getOrCreateInstance(personalTab).show();
+    }
     // when WhatsApp tab is shown, load existing config
     $('button[data-bs-target="#whatsapp-configure"]').on('shown.bs.tab', function () {
         loadWhatsappConfig();
@@ -28,6 +32,30 @@ $(document).ready(function () {
     // refresh WhatsApp templates
     $('#wa_templates_refresh').on('click', function () {
         refreshWhatsappTemplates();
+    });
+
+    $('#wa-meta-template-create-form').on('submit', function (event) {
+        event.preventDefault();
+        var $form = $(this);
+        var $button = $form.find('button[type="submit"]');
+        var $message = $('#wa-meta-template-create-message');
+        $button.prop('disabled', true);
+        $message.removeClass('text-success text-danger').text('Submitting template to Meta...');
+        $.ajax({
+            url: '/whatsapp-templates/create',
+            method: 'POST',
+            data: $form.serialize(),
+            success: function (response) {
+                $message.addClass('text-success').text(response.message || 'Template submitted to Meta.');
+                refreshWhatsappTemplates();
+            },
+            error: function (xhr) {
+                var response = xhr.responseJSON || {};
+                var detail = response.message || Object.values(response.errors || {}).flat().join(' ');
+                $message.addClass('text-danger').text(detail || 'Meta template creation failed. Check WhatsApp configuration and try again.');
+            },
+            complete: function () { $button.prop('disabled', false); }
+        });
     });
 
     // change handler for "Use For Module" selects
@@ -173,6 +201,7 @@ function refreshWhatsappTemplates() {
             }
 
             var templates = response.templates;
+            syncEventMetaTemplateOptions(templates);
             var $table = $('#wa_templates_table');
             var moduleOptions = $table.data('module-options') || {};
             var $tbody = $table.find('tbody');
@@ -272,6 +301,22 @@ function refreshWhatsappTemplates() {
             notifySettings(msg, 'error');
             $btn.prop('disabled', false).html(originalHtml);
         }
+    });
+}
+
+function syncEventMetaTemplateOptions(templates) {
+    var approved = (templates || []).filter(function (tpl) {
+        return tpl.is_active && String(tpl.status || '').trim().toUpperCase() === 'APPROVED';
+    });
+    $('.wa-event-meta-template').each(function () {
+        var $select = $(this);
+        var current = $select.val();
+        $select.empty().append('<option value="">Select an approved template</option>');
+        approved.forEach(function (tpl) {
+            var label = tpl.name + ' · ' + (tpl.language || 'en');
+            $select.append($('<option>', {value: tpl.name, text: label}));
+        });
+        if (current && approved.some(function (tpl) { return tpl.name === current; })) $select.val(current);
     });
 }
 
