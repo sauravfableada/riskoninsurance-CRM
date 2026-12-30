@@ -51,9 +51,68 @@
     .personal-wa-page .wa-token-help { color:var(--wa-muted); font-size:.73rem; line-height:1.5; margin:0; }
     .personal-wa-page .wa-save-bar { align-items:center; background:linear-gradient(90deg,#fff,#f5f9ff); border:1px solid var(--wa-line); border-radius:12px; display:flex; justify-content:space-between; margin-top:16px; padding:13px 16px; }
     .personal-wa-page .wa-save-bar p { color:var(--wa-muted); font-size:.78rem; margin:0; }
-    .personal-wa-page .wa-save-button { background:#ed8a0c; border-color:#ed8a0c; color:#fff; font-weight:700; }
+    .personal-wa-page .wa-save-button,
+    .personal-wa-page .wa-save-button:focus,
+    .personal-wa-page .wa-save-button:active { background:#ed8a0c; border-color:#ed8a0c; color:#fff; font-weight:700; }
     .personal-wa-page .wa-save-button:hover { background:#d87500; border-color:#d87500; color:#fff; }
     .personal-wa-page .wa-alert { border-radius:9px; font-size:.82rem; }
+    [data-theme="dark"] .personal-wa-page { --wa-ink:#f1f5f9; --wa-muted:#94a3b8; --wa-line:rgba(255,255,255,.1); --wa-green:#22c55e; --wa-green-dark:#16a34a; --wa-green-wash:rgba(34,197,94,.14); --wa-orange:#f59e0b; color:var(--wa-ink); }
+    [data-theme="dark"] .personal-wa-page .wa-connection-card { background:#0f172a; border-color:rgba(34,197,94,.28); box-shadow:0 10px 28px rgba(0,0,0,.35); }
+    [data-theme="dark"] .personal-wa-page .wa-connection-top { background:linear-gradient(100deg,rgba(22,167,101,.16) 0%,#1e293b 70%); border-bottom-color:rgba(255,255,255,.08); }
+    [data-theme="dark"] .personal-wa-page .wa-connection-top h2,
+    [data-theme="dark"] .personal-wa-page .wa-usage-title,
+    [data-theme="dark"] .personal-wa-page .wa-connect-title,
+    [data-theme="dark"] .personal-wa-page .wa-document-editor h3,
+    [data-theme="dark"] .personal-wa-page .wa-section-head h2,
+    [data-theme="dark"] .personal-wa-page .wa-event-title { color:#f8fafc; }
+    [data-theme="dark"] .personal-wa-page .wa-icon { background:rgba(22,167,101,.18); border-color:rgba(34,197,94,.35); color:#4ade80; }
+    [data-theme="dark"] .personal-wa-page .wa-badge.online { background:rgba(34,197,94,.18); border:1px solid rgba(34,197,94,.32); color:#4ade80; }
+    [data-theme="dark"] .personal-wa-page .wa-badge.offline { background:rgba(239,68,68,.18); border:1px solid rgba(239,68,68,.35); color:#fca5a5; }
+    [data-theme="dark"] .personal-wa-page .wa-usage,
+    [data-theme="dark"] .personal-wa-page .wa-connect-box,
+    [data-theme="dark"] .personal-wa-page .wa-qr-box,
+    [data-theme="dark"] .personal-wa-page .wa-document-editor,
+    [data-theme="dark"] .personal-wa-page .wa-channel-toggle { background:#1e293b; border-color:var(--wa-line); }
+    [data-theme="dark"] .personal-wa-page .wa-usage-track { background:rgba(255,255,255,.1); }
+    [data-theme="dark"] .personal-wa-page .wa-usage-number,
+    [data-theme="dark"] .personal-wa-page .wa-document-editor .form-check-label,
+    [data-theme="dark"] .personal-wa-page .wa-channel-toggle span { color:#e2e8f0; }
+    [data-theme="dark"] .personal-wa-page .wa-remaining { background:rgba(34,197,94,.16); border:1px solid rgba(34,197,94,.3); color:#4ade80; }
+    [data-theme="dark"] .personal-wa-page .wa-connect-box .wa-icon { background:#16a34a; border:0; color:#fff; }
+    [data-theme="dark"] .personal-wa-page .btn-wa-connect { background:#16a34a; border-color:#16a34a; color:#fff; }
+    [data-theme="dark"] .personal-wa-page .btn-wa-connect:hover:not(:disabled),
+    [data-theme="dark"] .personal-wa-page .btn-wa-connect:focus { background:#15803d; border-color:#15803d; color:#fff; }
+    [data-theme="dark"] .personal-wa-page .btn-wa-connect:disabled { background:#15803d; border-color:#15803d; color:#ecfdf5; opacity:.78; }
+    [data-theme="dark"] .personal-wa-page #wa-logout { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.22); color:#e2e8f0; }
+    [data-theme="dark"] .personal-wa-page #wa-logout:hover:not(:disabled) { background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.5); color:#fecaca; }
+    [data-theme="dark"] .personal-wa-page #wa-logout:disabled { background:transparent; border-color:rgba(255,255,255,.1); color:#64748b; opacity:.7; }
+    [data-theme="dark"] .personal-wa-page #wa-qr { background:#fff; border-color:rgba(255,255,255,.22); }
+    [data-theme="dark"] .personal-wa-page .wa-qr-empty strong { color:#e2e8f0; }
+    [data-theme="dark"] .personal-wa-page .wa-token { background:rgba(99,102,241,.18); border-color:rgba(129,140,248,.35); color:#c7d2fe; }
+    [data-theme="dark"] .personal-wa-page .wa-event-card { background:#0f172a; border-color:var(--wa-line); border-left:3px solid var(--wa-orange); }
+    [data-theme="dark"] .personal-wa-page .wa-event-head { background:#1e293b; border-bottom-color:rgba(255,255,255,.08); }
+    [data-theme="dark"] .personal-wa-page .wa-event-body label { color:#cbd5e1; }
+    [data-theme="dark"] .personal-wa-page .wa-event-body .border-top { border-top-color:var(--wa-line) !important; }
+    [data-theme="dark"] .personal-wa-page textarea,
+    [data-theme="dark"] .personal-wa-page select,
+    [data-theme="dark"] .personal-wa-page input:not([type="checkbox"]) { background-color:#111827; border-color:rgba(255,255,255,.14); color:#f1f5f9; }
+    [data-theme="dark"] .personal-wa-page textarea:focus,
+    [data-theme="dark"] .personal-wa-page select:focus,
+    [data-theme="dark"] .personal-wa-page input:not([type="checkbox"]):focus { background-color:#0f172a; border-color:#f59e0b; color:#f8fafc; box-shadow:0 0 0 .2rem rgba(245,158,11,.2); }
+    [data-theme="dark"] .personal-wa-page select option { background:#111827; color:#f1f5f9; }
+    [data-theme="dark"] .personal-wa-page .form-check-input:not(:checked) { background-color:#334155; border-color:rgba(255,255,255,.25); }
+    [data-theme="dark"] .personal-wa-page .btn-outline-primary { background-color:rgba(245,158,11,.14) !important; border-color:rgba(245,158,11,.55) !important; color:#fbbf24 !important; }
+    [data-theme="dark"] .personal-wa-page .btn-outline-primary:hover,
+    [data-theme="dark"] .personal-wa-page .btn-outline-primary:focus { background:#f59e0b !important; border-color:#f59e0b !important; color:#fff !important; }
+    [data-theme="dark"] .personal-wa-page .alert-success { background:rgba(22,163,74,.16); border-color:rgba(34,197,94,.35); color:#bbf7d0; }
+    [data-theme="dark"] .personal-wa-page .alert-info { background:rgba(56,189,248,.14); border-color:rgba(56,189,248,.32); color:#bae6fd; }
+    [data-theme="dark"] .personal-wa-page .alert-danger { background:rgba(239,68,68,.16); border-color:rgba(248,113,113,.35); color:#fecaca; }
+    [data-theme="dark"] .personal-wa-page code { background:rgba(245,158,11,.14); border-radius:4px; color:#fde68a; padding:1px 5px; }
+    [data-theme="dark"] .personal-wa-page .wa-save-bar { background:linear-gradient(90deg,#0f172a,#1e293b); border-color:var(--wa-line); }
+    [data-theme="dark"] .personal-wa-page .wa-save-button,
+    [data-theme="dark"] .personal-wa-page .wa-save-button:focus,
+    [data-theme="dark"] .personal-wa-page .wa-save-button:active { background:#f59e0b; border-color:#f59e0b; color:#fff; }
+    [data-theme="dark"] .personal-wa-page .wa-save-button:hover { background:#d97706; border-color:#d97706; color:#fff; }
     @media (max-width: 767.98px) {
         .personal-wa-page .wa-usage { grid-template-columns:1fr; }
         .personal-wa-page .wa-remaining { justify-self:start; }
@@ -240,8 +299,11 @@
     const endpoint = @json(route('whatsapp.automations.personal'));
     const csrf = @json(csrf_token());
     let statusPoll = null;
+    let statusPollBusy = false;
 
-    async function sendAction(action, extra = {}, timeoutMs = 20000) {
+    // Match the ERP QR flow: session initialization can take longer on shared
+    // hosting, so do not abort the connect request after a short 20 seconds.
+    async function sendAction(action, extra = {}, timeoutMs = 120000) {
         errorBox.style.display = 'none';
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -268,7 +330,9 @@
         if (statusPoll) window.clearInterval(statusPoll);
         let attempts = 0;
         statusPoll = window.setInterval(async () => {
+            if (statusPollBusy) return;
             attempts++;
+            statusPollBusy = true;
             try {
                 const response = await sendAction('status');
                 const data = response.data || response;
@@ -294,8 +358,22 @@
                     qr.style.display = 'block';
                     qrEmpty.style.display = 'none';
                     qrCopy.style.display = 'block';
+                    badge.textContent = 'QR ready';
+                    badge.className = 'wa-badge online';
+                } else if (data.state === 'error' || data.state === 'bridgeOffline') {
+                    const message = data.message || 'WhatsApp bridge is unavailable.';
+                    errorBox.textContent = message;
+                    errorBox.style.display = 'block';
+                    qrEmpty.textContent = message;
+                    qrEmpty.style.display = 'block';
+                    window.clearInterval(statusPoll);
+                    statusPoll = null;
                 }
-            } catch (_) {}
+            } catch (error) {
+                // Keep polling through transient bridge startup/network errors.
+            } finally {
+                statusPollBusy = false;
+            }
             if (attempts >= 120 && statusPoll) {
                 window.clearInterval(statusPoll);
                 statusPoll = null;
@@ -343,7 +421,9 @@
             badge.className = `wa-badge ${isConnected || image ? 'online' : 'offline'}`;
             connectCopy.textContent = isConnected ? 'Your Personal WhatsApp account is linked.' : 'Scan this QR from WhatsApp > Linked devices.';
             logoutButton.disabled = !isConnected;
-            if (image && !isConnected) pollConnectionStatus();
+            // The bridge may return before Baileys has produced the QR. Keep
+            // polling like the ERP product even when the initial payload has no QR.
+            if (!isConnected) pollConnectionStatus();
         } catch (error) {
             errorBox.textContent = error.message || 'Could not connect Personal WhatsApp.';
             errorBox.style.display = 'block';
