@@ -242,7 +242,7 @@
       <div class="endorsement-surface">
         <div class="coming-soon">
           <div>
-            <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/img/illustrations/icon-documentation.svg' : '/assets/img/illustrations/icon-documentation.svg') }}" alt="Coming soon">
+            <img src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/img/illustrations/icon-documentation.svg' : '/assets/img/illustrations/icon-documentation.svg') }}" alt="Coming soon">
             <h5>Coming Soon...!</h5>
           </div>
         </div>

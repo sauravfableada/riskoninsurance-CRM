@@ -3,7 +3,7 @@
 @section('page_title', 'Template Details')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/email_marketing.css' : '/css/email_marketing.css') }}?v={{ filemtime(public_path('css/email_marketing.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/email_marketing.css' : '/css/email_marketing.css') }}?v={{ filemtime(public_path('css/email_marketing.css')) }}">
 @endpush
 
 @section('content')

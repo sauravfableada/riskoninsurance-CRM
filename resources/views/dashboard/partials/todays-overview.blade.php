@@ -74,5 +74,5 @@
 @endpush
 
 @push('scripts')
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/js/policy-whatsapp.js' }}?v={{ hash_file('sha256', public_path('js/policy-whatsapp.js')) }}" defer></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') : '') . '/js/policy-whatsapp.js' }}?v={{ hash_file('sha256', public_path('js/policy-whatsapp.js')) }}" defer></script>
 @endpush

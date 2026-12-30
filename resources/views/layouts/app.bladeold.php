@@ -30,9 +30,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/crm-layout.css' : '/css/crm-layout.css') }}?v={{ filemtime(public_path('css/crm-layout.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/crm-layout.css' : '/css/crm-layout.css') }}?v={{ filemtime(public_path('css/crm-layout.css')) }}">
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/buttons.css' : '/css/buttons.css') }}?v={{ filemtime(public_path('css/buttons.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/buttons.css' : '/css/buttons.css') }}?v={{ filemtime(public_path('css/buttons.css')) }}">
     @stack('styles')
     <style>
         .crm-nav-disabled {
@@ -118,13 +118,13 @@
     </style>
 
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/chatbot.css' : '/css/chatbot.css') }}?v={{ filemtime(public_path('css/chatbot.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/chatbot.css' : '/css/chatbot.css') }}?v={{ filemtime(public_path('css/chatbot.css')) }}">
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
 
     <!-- Theme Management -->
     <script
-        src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/theme.js' : '/js/theme.js') }}?v={{ filemtime(public_path('js/theme.js')) }}"></script>
+        src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/theme.js' : '/js/theme.js') }}?v={{ filemtime(public_path('js/theme.js')) }}"></script>
     <script>
         window.CRM_AUTH_TOKEN_KEY = 'crm_auth_token';
 
@@ -239,7 +239,7 @@
 
                 <div class="sidenav-header" style="padding: 0px 8px;">
                     <div class="profile-card brand-card">
-                        <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png') }}"
+                        <img src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png') }}"
                             class="brand-logo-icon" alt="Fablead Logo">
                         <span class="brand-logo-text capitalize">{{ strtoupper($authUser?->name ?? 'FableadCRM') }}</span>
                     </div>
@@ -1179,14 +1179,14 @@
     <script src="{{ asset('/js/main.js') }}"></script>
     @stack('scripts')
     <script
-        src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/crm-layout.js' : '/js/crm-layout.js') }}?v={{ filemtime(PUBLIC_PATH('js/crm-layout.js')) }}"></script>
+        src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/crm-layout.js' : '/js/crm-layout.js') }}?v={{ filemtime(public_path('js/crm-layout.js')) }}"></script>
     <script
-        src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/status-comment-box.js' : '/js/status-comment-box.js') }}?v={{ filemtime(PUBLIC_PATH('js/status-comment-box.js')) }}"></script>
+        src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/status-comment-box.js' : '/js/status-comment-box.js') }}?v={{ filemtime(public_path('js/status-comment-box.js')) }}"></script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script
-        src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/chatbot.js' : '/js/chatbot.js') }}?v={{ filemtime(PUBLIC_PATH('js/chatbot.js')) }}"></script>
+        src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/chatbot.js' : '/js/chatbot.js') }}?v={{ filemtime(public_path('js/chatbot.js')) }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Mark as Read Handler
@@ -1294,7 +1294,7 @@
     </script>
 
     <!-- Dashboard API Client - Available on all authenticated pages -->
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/dashboard-api.js' : '/js/dashboard-api.js') }}?v={{ filemtime(public_path('js/dashboard-api.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/dashboard-api.js' : '/js/dashboard-api.js') }}?v={{ filemtime(public_path('js/dashboard-api.js')) }}"></script>
     <script>
         (function () {
             window.alert = function (message) {

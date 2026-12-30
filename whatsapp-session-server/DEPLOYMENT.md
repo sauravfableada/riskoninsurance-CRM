@@ -34,6 +34,8 @@ WHATSAPP_SESSION_SECRET=PASTE_THE_SAME_GENERATED_SECRET_HERE
 WHATSAPP_SESSION_SOCKET=/tmp/main_crm_wa_session.sock
 ```
 
+For a domain whose document root is Laravel's `public/` directory, leave `PUBLIC_PATH` empty or remove it from Laravel `.env`. `public` is a server directory name, not a URL prefix; setting `PUBLIC_PATH=public` makes asset links point at `/public/css/...` and `/public/js/...`.
+
 Protect the files and install/start the bridge:
 
 ```bash

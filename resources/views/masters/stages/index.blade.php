@@ -3,8 +3,8 @@
 @section('page_title', 'Masters - Stages')
 
 @push('styles')
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/stages.css' : '/css/stages.css') }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/stages.css' : '/css/stages.css') }}">
 @endpush
 
 @section('masters_content')
@@ -112,5 +112,5 @@ window.crmUserPermissions = {
     }
 };
 </script>
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/stages.js' : '/js/stages.js') }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/stages.js' : '/js/stages.js') }}"></script>
 @endpush

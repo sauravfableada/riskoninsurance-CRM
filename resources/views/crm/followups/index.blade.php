@@ -129,7 +129,7 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" accesskey=""href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+    <link rel="stylesheet" accesskey=""href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
 @endpush
 
 @push('scripts')
@@ -142,5 +142,5 @@
             'delete' => auth()->user()?->hasMatrixPermission('delete_followups'),
         ],
     ])
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/followup.js' : '/js/followup.js') }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/followup.js' : '/js/followup.js') }}"></script>
 @endpush

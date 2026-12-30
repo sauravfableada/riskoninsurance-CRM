@@ -3,7 +3,7 @@
 @section('page_title', 'Edit Client Document')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/users-form.css' : '/css/users-form.css') }}?v={{ filemtime(public_path('css/users-form.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/users-form.css' : '/css/users-form.css') }}?v={{ filemtime(public_path('css/users-form.css')) }}">
     <style>
         .file-card { transition: box-shadow .2s; }
         .file-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }

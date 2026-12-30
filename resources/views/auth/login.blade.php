@@ -30,9 +30,9 @@
 
                             <!-- Header -->
                             <div class="text-center">
-                                <img src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '') . '/logo/riskon_logo.png' }}"
+                                <img src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') : '') . '/logo/riskon_logo.png' }}"
                                     alt="Riskon Insurance" class="mb-2 mb-md-3 logo-img" style="height: 105px; width: 105px; object-fit: contain;"
-                                    onerror="this.src='{{ asset('logo/riskon_logo.png') }}';">
+                                    onerror="this.onerror=null; this.style.display='none';">
                                 <p class="text-muted mb-0 small-desc">Welcome to Riskon Insurance CRM. Manage clients,
                                     policies, and renewals with ease.</p>
                             </div>
@@ -192,7 +192,7 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script
-        src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/login.js' : '/assets/js/login.js') }}?v={{ filemtime(public_path('assets/js/login.js')) }}">
+        src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/login.js' : '/assets/js/login.js') }}?v={{ filemtime(public_path('assets/js/login.js')) }}">
     </script>
     @if(session('subscription_expired_msg'))
     <script>

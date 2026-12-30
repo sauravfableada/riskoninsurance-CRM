@@ -675,7 +675,7 @@ class LeadController extends ApiBaseController
         }
 
         $multi = ['aadhaar_card', 'pan_card', 'driving_licence', 'addr_aadhaar', 'addr_driving_licence'];
-        $publicPath = env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '';
+        $publicPath = config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '';
         $base = asset($publicPath . 'uploads/kyc') . '/';
         $data = $kyc->toArray();
 

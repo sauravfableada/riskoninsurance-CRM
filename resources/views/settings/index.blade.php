@@ -3,8 +3,8 @@
 @section('page_title', 'Settings')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/settings.css' : '/css/settings.css') }}?v={{ filemtime(public_path('css/settings.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/settings.css' : '/css/settings.css') }}?v={{ filemtime(public_path('css/settings.css')) }}">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
     <style>
         #tutorialVideosTable_wrapper .dataTables_length,
@@ -3575,7 +3575,7 @@
                 settingsUpdate: @json(route('settings.update')),
             };
         </script>
-        <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/setting.js' : '/assets/js/setting.js') }}?v={{ filemtime(public_path('assets/js/setting.js')) }}"></script>
-        <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/settings-page.js' : '/js/settings-page.js') }}?v={{ filemtime(public_path('js/settings-page.js')) }}"></script>
+        <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/setting.js' : '/assets/js/setting.js') }}?v={{ filemtime(public_path('assets/js/setting.js')) }}"></script>
+        <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/settings-page.js' : '/js/settings-page.js') }}?v={{ filemtime(public_path('js/settings-page.js')) }}"></script>
     @endpush
 @endsection

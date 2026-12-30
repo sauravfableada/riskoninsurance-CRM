@@ -4,9 +4,9 @@
 
 @push('styles')
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
     <style>
         .prospect-action-disabled,
         .prospect-action-disabled:hover,
@@ -159,5 +159,5 @@
         ],
     ])
     <script
-        src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/prospect.js' : '/js/prospect.js') }}?v={{ filemtime(public_path('js/prospect.js')) }}"></script>
+        src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/prospect.js' : '/js/prospect.js') }}?v={{ filemtime(public_path('js/prospect.js')) }}"></script>
 @endpush

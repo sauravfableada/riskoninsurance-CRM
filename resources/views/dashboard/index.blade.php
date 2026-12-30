@@ -1246,7 +1246,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/dashboard.css' : '/css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/dashboard.css' : '/css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
     <style>
         .dashboard-link-disabled { pointer-events: none; }
         [data-perm][style*="display: none"], [data-perm-btn][style*="display: none"] { display: none !important; }
@@ -1271,6 +1271,6 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/dashboard.js' : '/js/dashboard.js') }}?v={{ filemtime(public_path('js/dashboard.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/dashboard.js' : '/js/dashboard.js') }}?v={{ filemtime(public_path('js/dashboard.js')) }}"></script>
     <!-- Dashboard permissions auto-applied by DashboardAPI -->
 @endpush

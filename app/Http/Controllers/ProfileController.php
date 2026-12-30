@@ -43,7 +43,7 @@ class ProfileController extends Controller
         $user = Auth::user();
         $settings = $this->profileSettings();
         $defaultAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random&color=fff';
-        $defaultLogo = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'images/template/crmfavicon.png');
+        $defaultLogo = url((config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '') . 'images/template/crmfavicon.png');
         $avatarUrl = !empty($user->avatar_path)
             ? route('users.image', $user) . '?v=' . optional($user->updated_at)->timestamp
             : $defaultAvatar;

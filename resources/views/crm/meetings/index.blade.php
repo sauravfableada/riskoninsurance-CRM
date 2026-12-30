@@ -144,7 +144,7 @@
 
 @push('styles')
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
 @endpush
 
 @push('scripts')
@@ -157,5 +157,5 @@
             'delete' => auth()->user()?->hasMatrixPermission('delete_meetings'),
         ],
     ])
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/meeting.js' : '/js/meeting.js') }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/meeting.js' : '/js/meeting.js') }}"></script>
 @endpush

@@ -146,8 +146,8 @@ class AppServiceProvider extends ServiceProvider
                 $shortCompanyLogoPath = \App\Models\Setting::query()->where('key', 'short_company_logo_path')->value('value');
                 $companyName = \App\Models\Setting::query()->where('key', 'company_name')->value('value');
                 
-                $defaultLogo = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_logo.png');
-                $defaultFavicon = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_icon.png');
+                $defaultLogo = url((config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '') . 'logo/riskon_logo.png');
+                $defaultFavicon = url((config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '') . 'logo/riskon_icon.png');
                 
                 $companyLogoUrl = $companyLogoPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($companyLogoPath)
                     ? route('profile.company_logo.image') . '?v=' . \Illuminate\Support\Facades\Storage::disk('public')->lastModified($companyLogoPath)
@@ -166,9 +166,9 @@ class AppServiceProvider extends ServiceProvider
                     ? route('settings.signature.image') . '?v=' . time()
                     : null;
             } catch (\Throwable $e) {
-                $companyLogoUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_logo.png');
-                $shortCompanyLogoUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_icon.png');
-                $companyFaviconUrl = url((env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '') . 'logo/riskon_icon.png');
+                $companyLogoUrl = url((config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '') . 'logo/riskon_logo.png');
+                $shortCompanyLogoUrl = url((config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '') . 'logo/riskon_icon.png');
+                $companyFaviconUrl = url((config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '') . 'logo/riskon_icon.png');
                 $companySignatureUrl = null;
             }
 

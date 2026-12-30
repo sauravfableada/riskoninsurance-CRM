@@ -157,6 +157,6 @@
 
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
-    <!-- <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/deal.js' : '/js/deal.js') }}"></script> -->
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/deal.js' : '/js/deal.js') }}"></script>
+    <!-- <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/deal.js' : '/js/deal.js') }}"></script> -->
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/deal.js' : '/js/deal.js') }}"></script>
 @endpush

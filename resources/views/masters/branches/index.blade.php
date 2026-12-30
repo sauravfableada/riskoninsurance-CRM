@@ -48,7 +48,7 @@
 
 @push('styles')
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/policy-master.css' : '/css/policy-master.css') }}?v={{ filemtime(public_path('css/policy-master.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/policy-master.css' : '/css/policy-master.css') }}?v={{ filemtime(public_path('css/policy-master.css')) }}">
     <style>
         .master-header-btn,
         #branchActions .btn {
@@ -60,5 +60,5 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/branches.js' : '/assets/js/branches.js') }}?v={{ filemtime(public_path('assets/js/branches.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/branches.js' : '/assets/js/branches.js') }}?v={{ filemtime(public_path('assets/js/branches.js')) }}"></script>
 @endpush
