@@ -113,7 +113,7 @@
                     <span class="wa-icon" aria-hidden="true"><i class="bi bi-whatsapp"></i></span>
                     <div class="flex-grow-1">
                         <p class="wa-connect-title">Send via Personal WhatsApp</p>
-                        <p class="wa-connect-copy" id="wa-connect-copy">{{ $connected ? 'Your Personal WhatsApp account is linked.' : ($bridgeOnline ? 'Connect and scan the QR code using WhatsApp â†’ Linked devices.' : 'The local WhatsApp bridge is offline. Start it, then try connecting again.') }}</p>
+                        <p class="wa-connect-copy" id="wa-connect-copy">{{ $connected ? 'Your Personal WhatsApp account is linked.' : ($bridgeOnline ? 'Connect and scan the QR code using WhatsApp > Linked devices.' : 'The local WhatsApp bridge is offline. Start it, then try connecting again.') }}</p>
                         <div class="wa-connect-actions">
                             <button type="button" class="btn btn-wa-connect" id="wa-connect" @disabled($connected)><i class="bi {{ $connected ? 'bi-check-circle-fill' : 'bi-qr-code-scan' }} me-1"></i>{{ $connected ? 'Connected' : 'Connect / show QR' }}</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="wa-logout" {{ $connected ? '' : 'disabled' }}>Disconnect</button>
@@ -123,7 +123,7 @@
                 <section class="wa-qr-box" aria-label="WhatsApp QR code">
                     <div class="wa-qr-empty" id="wa-qr-empty">Click <strong>Connect / show QR</strong> to display the link code here.</div>
                     <img id="wa-qr" style="display:none" alt="Scan this QR code with WhatsApp on your phone">
-                    <div class="wa-qr-copy" id="wa-qr-copy" style="display:none">On your phone, open WhatsApp â†’ Linked devices â†’ Link a device.</div>
+                    <div class="wa-qr-copy" id="wa-qr-copy" style="display:none">On your phone, open WhatsApp > Linked devices > Link a device.</div>
                 </section>
             </div>
             <section class="wa-document-editor" aria-labelledby="wa-document-template-heading">
@@ -226,17 +226,27 @@
     const csrf = @json(csrf_token());
     let statusPoll = null;
 
-    async function sendAction(action, extra = {}) {
+    async function sendAction(action, extra = {}, timeoutMs = 20000) {
         errorBox.style.display = 'none';
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
-            body: JSON.stringify({action, ...extra})
-        });
-        let payload = {};
-        try { payload = await response.json(); } catch (_) {}
-        if (!response.ok || payload.status === false || payload.success === false) throw new Error(payload.message || 'WhatsApp connection request failed.');
-        return payload;
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+                body: JSON.stringify({action, ...extra}),
+                signal: controller.signal
+            });
+            let payload = {};
+            try { payload = await response.json(); } catch (_) {}
+            if (!response.ok || payload.status === false || payload.success === false) throw new Error(payload.message || 'WhatsApp connection request failed.');
+            return payload;
+        } catch (error) {
+            if (error.name === 'AbortError') throw new Error('The WhatsApp bridge did not respond in time. Start the Node bridge on the live server, then try again.');
+            throw error;
+        } finally {
+            window.clearTimeout(timeout);
+        }
     }
 
     function pollConnectionStatus() {
@@ -287,7 +297,7 @@
 
     connectButton?.addEventListener('click', async () => {
         connectButton.disabled = true;
-        connectButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Connectingâ€¦';
+        connectButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Connecting...';
         badge.textContent = 'Connecting';
         badge.className = 'wa-badge offline';
         errorBox.style.display = 'none';
@@ -316,7 +326,7 @@
             }
             badge.textContent = isConnected ? 'Connected' : (image ? 'QR ready' : (data.message || 'Waiting for QR'));
             badge.className = `wa-badge ${isConnected || image ? 'online' : 'offline'}`;
-            connectCopy.textContent = isConnected ? 'Your Personal WhatsApp account is linked.' : 'Scan the QR code using WhatsApp â†’ Linked devices.';
+            connectCopy.textContent = isConnected ? 'Your Personal WhatsApp account is linked.' : 'Scan this QR from WhatsApp > Linked devices.';
             logoutButton.disabled = !isConnected;
             if (image && !isConnected) pollConnectionStatus();
         } catch (error) {
@@ -355,7 +365,7 @@
         button.disabled = true;
         errorBox.style.display = 'none';
         const originalText = button.innerHTML;
-        button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Savingâ€¦';
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Saving...';
         try {
             await sendAction('save_template', {
                 message_template: document.getElementById('wa-document-message').value,
