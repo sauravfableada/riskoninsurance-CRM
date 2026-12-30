@@ -28,7 +28,9 @@ class WhatsappAutomationController extends Controller
                 'personal_enabled'=>filter_var($entry['personal_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'meta_enabled'=>filter_var($entry['meta_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'personal_template'=>$entry['personal_template'] ?? $row->personal_template,
+                'staff_template'=>$entry['staff_template'] ?? $row->staff_template,
                 'meta_template_name'=>$entry['meta_template_name'] ?? null,
+                'meta_staff_template_name'=>$entry['meta_staff_template_name'] ?? null,
                 'meta_language'=>$entry['meta_language'] ?? 'en',
             ])->save();
         }

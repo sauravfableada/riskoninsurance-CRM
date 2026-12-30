@@ -32,7 +32,10 @@ class SettingController extends Controller
         $templates = WhatsappMessageTemplate::query()->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->orderBy('name')->get();
         $rules = collect(\App\Models\WhatsappEventAutomation::EVENTS)->mapWithKeys(function ($label, $key) {
             [$personalTemplate] = \App\Models\WhatsappEventAutomation::defaults($key);
-            return [$key => \App\Models\WhatsappEventAutomation::firstOrCreate(['event_key'=>$key], ['personal_template'=>$personalTemplate, 'meta_language'=>'en'])];
+            [$teamTemplate] = \App\Models\WhatsappEventAutomation::teamDefaults($key);
+            $defaults = ['personal_template'=>$personalTemplate, 'meta_language'=>'en'];
+            if (in_array($key, ['followup_created', 'meeting_created'], true)) $defaults['staff_template'] = $teamTemplate;
+            return [$key => \App\Models\WhatsappEventAutomation::firstOrCreate(['event_key'=>$key], $defaults)];
         });
         $personal = \App\Services\PersonalWhatsAppService::forBranch(1);
         $status = \App\Services\PersonalWhatsAppService::liveStatus($personal);

@@ -67,18 +67,38 @@ class WhatsappEventDispatcher
                 }
             }
         }
-        foreach (collect($staff)->filter()->unique('id') as $user) {
+        $teamEvent = in_array($event, ['followup_created', 'meeting_created'], true);
+        $staffRecipients = collect($staff)->filter();
+        if ($teamEvent) {
+            $admins = User::query()->where('is_active', true)->get()->filter(fn (User $user) => $user->isAdmin());
+            $staffRecipients = $staffRecipients->merge($admins);
+        }
+
+        foreach ($staffRecipients->unique('id') as $user) {
             if (!$user instanceof User) continue;
-            $staffValues = array_merge($values, ['staff_name' => $user->name]);
+            $roleLabel = $user->isAdmin()
+                ? 'Admin'
+                : (in_array(strtolower((string) $user->type), ['sub_agent', 'sub_agents', 'sub-agent'], true) ? 'Sub-agent' : 'Staff');
+            $staffValues = array_merge($values, [
+                'staff_name' => $user->name,
+                'recipient_name' => $user->name,
+                'recipient_role' => $roleLabel,
+            ]);
             $staffPhone = $this->normalize($user->whatsapp ?: $user->phone);
             if (!$staffPhone) continue;
-            if ($rule->meta_enabled && filled($rule->meta_template_name)) {
+            $metaTemplateName = $teamEvent ? $rule->meta_staff_template_name : $rule->meta_template_name;
+            if ($rule->meta_enabled && filled($metaTemplateName)) {
                 try {
-                    $template = \App\Models\WhatsappMessageTemplate::where('name', $rule->meta_template_name)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
-                    if ($template) app(WhatsAppService::class)->sendTemplate($staffPhone, $template->name, $this->metaParameters($event, $staffValues, $template), $event, $recordId);
+                    $template = \App\Models\WhatsappMessageTemplate::where('name', $metaTemplateName)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
+                    if ($template) app(WhatsAppService::class)->sendTemplate($staffPhone, $template->name, $this->metaParameters($event, $staffValues, $template, $teamEvent), $event, $recordId);
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta staff send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
-            if ($rule->personal_enabled) $this->sendPersonal($staffPhone, $this->render($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $staffValues));
+            if ($rule->personal_enabled) {
+                $messageTemplate = $teamEvent
+                    ? ($rule->staff_template ?: WhatsappEventAutomation::teamDefaults($event)[0])
+                    : ($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0]);
+                $this->sendPersonal($staffPhone, $this->render($messageTemplate, $staffValues));
+            }
         }
     }
 
@@ -132,7 +152,7 @@ class WhatsappEventDispatcher
         return strtr($template, $map);
     }
 
-    private function metaParameters(string $event, array $values, \App\Models\WhatsappMessageTemplate $template): array
+    private function metaParameters(string $event, array $values, \App\Models\WhatsappMessageTemplate $template, bool $teamRecipient = false): array
     {
         $components = is_array($template->components_json) ? $template->components_json : [];
         foreach ($components as $component) {
@@ -153,7 +173,11 @@ class WhatsappEventDispatcher
             break;
         }
 
-        $keys = match ($event) {
+        $keys = $teamRecipient ? match ($event) {
+            'followup_created' => ['recipient_name', 'recipient_role', 'client_name', 'date', 'purpose', 'notes', 'priority', 'status', 'company_name'],
+            'meeting_created' => ['recipient_name', 'recipient_role', 'client_name', 'title', 'date', 'meeting_type', 'location', 'agenda', 'status', 'company_name'],
+            default => ['recipient_name', 'recipient_role', 'client_name', 'company_name'],
+        } : match ($event) {
             'policy_created' => ['client_name', 'policy_number', 'premium_amount', 'expiry_date', 'company_name'],
             'policy_expiring' => ['client_name', 'policy_type', 'policy_number', 'insurance_company', 'days_remaining_text', 'expiry_date', 'premium_amount', 'company_name'],
             'followup_created' => ['client_name', 'date', 'purpose', 'notes', 'priority', 'status', 'staff_name', 'company_name'],
