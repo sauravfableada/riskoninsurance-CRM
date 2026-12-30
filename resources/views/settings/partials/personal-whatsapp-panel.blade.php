@@ -220,7 +220,7 @@
             @endforeach
         </div>
         <div class="wa-save-bar">
-            <p>Changes apply to new matching CRM events. Disabled events do not send messages. Birthday, anniversary, and daily policy expiry reminders run at 9:00 AM India time; on this Windows local setup, Laravel’s scheduler must be running with <code>php artisan schedule:work</code>.</p>
+            <p>Changes apply to matching CRM events. Disabled events do not send messages. Birthday, anniversary, and policy expiry checks run after the first successful staff/admin login each India day. Expiry reminders cover 10 through 1 days remaining. No WhatsApp scheduler cron is required.</p>
             <button class="btn wa-save-button"><i class="bi bi-check2-circle me-1"></i>Save notification templates</button>
         </div>
     </form>

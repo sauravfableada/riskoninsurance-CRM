@@ -47,14 +47,13 @@ php artisan config:cache
 curl -fsS http://127.0.0.1:3004/health
 ```
 
-Add these **two** cron entries. Use your hosting provider's PHP path if `php` is not on `PATH`:
+Add this cron entry only if you want Laravel's other scheduled tasks (such as the existing marketing automation) to run. WhatsApp birthday, anniversary, and 10-to-1-day policy expiry checks are triggered after the first successful staff/admin login each India day, so they do not need a scheduler cron. Use your hosting provider's PHP path if `php` is not on `PATH`:
 
 ```cron
-* * * * * cd /home/ACCOUNT/domains/DOMAIN/public_html/riskoninsurance-CRM && php artisan schedule:run >> storage/logs/scheduler.log 2>&1
 */2 * * * * /bin/bash /home/ACCOUNT/domains/DOMAIN/public_html/riskoninsurance-CRM/whatsapp-session-server/keep-alive.sh
 ```
 
-The first runs Laravel automations, including policy expiry, birthday, and anniversary messages. The second restarts the bridge if it stops. For a VPS with systemd, a systemd service with `Restart=always` can replace the bridge keep-alive cron; keep the Laravel scheduler cron.
+For Laravel's other scheduled tasks, also add `* * * * * cd /home/ACCOUNT/domains/DOMAIN/public_html/riskoninsurance-CRM && php artisan schedule:run >> storage/logs/scheduler.log 2>&1`. The keep-alive entry restarts the bridge if it stops. For a VPS with systemd, a systemd service with `Restart=always` can replace the bridge keep-alive cron.
 
 ## Windows VPS with XAMPP
 
@@ -93,7 +92,7 @@ Invoke-RestMethod http://127.0.0.1:3004/health
 php artisan schedule:work
 ```
 
-For a Windows production VPS, configure Task Scheduler to start `npm start` in the bridge directory at system startup, and a second task to run `php artisan schedule:work` from the Laravel root. Do not open port `3004` in the public firewall; Laravel uses localhost.
+For a Windows production VPS, configure Task Scheduler to start `npm start` in the bridge directory at system startup. WhatsApp event checks run after the first successful staff/admin login, so `php artisan schedule:work` is not needed for those messages. Do not open port `3004` in the public firewall; Laravel uses localhost.
 
 ## Verify and troubleshoot
 
