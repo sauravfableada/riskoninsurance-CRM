@@ -20,7 +20,10 @@ class WhatsappLoginAutomationRunner
 
             app()->terminating(function () use ($cacheKey): void {
                 try {
-                    if (Artisan::call('whatsapp:send-event-automations') !== 0) {
+                    Log::info('Login-triggered WhatsApp event scan started', ['date' => now('Asia/Kolkata')->toDateString()]);
+                    $exitCode = Artisan::call('whatsapp:send-event-automations');
+                    Log::info('Login-triggered WhatsApp event scan finished', ['exit_code' => $exitCode]);
+                    if ($exitCode !== 0) {
                         Cache::forget($cacheKey);
                     }
                 } catch (Throwable $e) {
