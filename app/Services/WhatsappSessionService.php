@@ -34,6 +34,7 @@ class WhatsappSessionService
 
     protected function resolveSocketPath(): ?string
     {
+        clearstatcache();
         $explicit = config('services.whatsapp_session.socket') ?: env('WHATSAPP_SESSION_SOCKET');
         if (!empty($explicit)) {
             return (strlen($explicit) < 100 && file_exists($explicit)) ? $explicit : null;
@@ -336,7 +337,27 @@ class WhatsappSessionService
             ];
         }
 
+        $lockFile = $this->resolveRestartLockPath($serverDir);
+        $lockHandle = @fopen($lockFile, 'c+');
+        $lockAcquired = false;
+        $waitedForLock = false;
+
         try {
+            if (is_resource($lockHandle)) {
+                $waitStart = microtime(true);
+                $lockAcquired = @flock($lockHandle, LOCK_EX);
+                $waitedForLock = (microtime(true) - $waitStart) > 0.35;
+            }
+
+            // If another concurrent request held the startup lock and already brought the bridge online, reuse it.
+            if ($waitedForLock && $this->isServiceOnline()) {
+                return [
+                    'success' => true,
+                    'message' => 'WhatsApp Session Bridge is online.',
+                    'bridgeOnline' => true,
+                ];
+            }
+
             if ($this->isServiceOnline()) {
                 try {
                     $this->request('post', '/restart', [], 2);
@@ -361,6 +382,11 @@ class WhatsappSessionService
                 ];
             }
 
+            $logFile = $serverDir . DIRECTORY_SEPARATOR . 'server.log';
+            $logOffset = is_file($logFile) ? (int) @filesize($logFile) : 0;
+            $nodeBin = null;
+            $launchResult = ['ran' => false, 'exitCode' => null, 'output' => ''];
+
             if (PHP_OS_FAMILY === 'Windows') {
                 if (file_exists($socketPath)) {
                     @unlink($socketPath);
@@ -379,64 +405,31 @@ class WhatsappSessionService
 
                 $quoteWindowsArg = static fn (string $value): string => '"' . str_replace('"', '\\"', $value) . '"';
                 $command = 'start "" /B ' . $quoteWindowsArg($nodeBin) . ' ' . $quoteWindowsArg($serverFile)
-                    . ' >> ' . $quoteWindowsArg($serverDir . DIRECTORY_SEPARATOR . 'server.log') . ' 2>&1';
+                    . ' >> ' . $quoteWindowsArg($logFile) . ' 2>&1';
                 @pclose(@popen($command, 'r'));
             } else {
-                $this->runShellCommand('pkill -9 -f ' . escapeshellarg($serverFile) . ' 2>/dev/null; pkill -9 -f "whatsapp-session-server/server.js" 2>/dev/null');
-                usleep(400000);
-                if (file_exists($socketPath)) {
-                    @unlink($socketPath);
-                }
+                $this->stopExistingLinuxBridge($serverDir, $socketPath);
 
                 $home = $this->resolveLinuxHome();
                 $nodeBin = $this->resolveLinuxNodeBinary($home);
-                $nvmBins = $home ? (@glob($home . '/.nvm/versions/node/*/bin') ?: []) : [];
-                rsort($nvmBins);
-                $nvmBin = !empty($nvmBins) ? $nvmBins[0] : '';
-
-                $extraPath = '/usr/local/bin:/usr/bin' . ($nvmBin ? ':' . $nvmBin : '');
-                $envPrefix = 'WHATSAPP_SESSION_PORT=' . escapeshellarg((string) $port)
-                    . ' WHATSAPP_SESSION_SOCKET=' . escapeshellarg($socketPath)
-                    . ' WHATSAPP_SESSION_SECRET=' . escapeshellarg($this->secretKey);
-                $logFile = $serverDir . '/server.log';
-                $nohupRunner = sprintf(
-                    'cd %s && export PATH="%s" && %s nohup %s %s </dev/null >> %s 2>&1 &',
-                    escapeshellarg($serverDir),
-                    '$PATH:' . $extraPath,
-                    $envPrefix,
-                    escapeshellarg($nodeBin),
-                    escapeshellarg($serverFile),
-                    escapeshellarg($logFile)
-                );
-                $startCmd = sprintf(
-                    'if command -v setsid >/dev/null 2>&1; then cd %s && export PATH="%s" && %s setsid %s %s </dev/null >> %s 2>&1 & else %s; fi',
-                    escapeshellarg($serverDir),
-                    '$PATH:' . $extraPath,
-                    $envPrefix,
-                    escapeshellarg($nodeBin),
-                    escapeshellarg($serverFile),
-                    escapeshellarg($logFile),
-                    $nohupRunner
-                );
-                $this->runShellCommand($startCmd);
+                $launchResult = $this->spawnLinuxBridge($serverDir, $serverFile, $socketPath, $port, $logFile, $home, $nodeBin);
             }
 
-            usleep(1500000);
-            $isOnline = false;
-            for ($attempt = 0; $attempt < 6; $attempt++) {
-                if ($this->isServiceOnline()) {
-                    $isOnline = true;
-                    break;
-                }
-                usleep(600000);
+            $isOnline = $this->waitForBridgeOnline(12.0);
+            if ($isOnline) {
+                return [
+                    'success' => true,
+                    'message' => 'WhatsApp Session Bridge restarted successfully and is online.',
+                    'bridgeOnline' => true,
+                ];
             }
+
+            $diagnostic = $this->buildBridgeFailureMessage($serverDir, $socketPath, $logFile, $logOffset, $nodeBin, $launchResult);
 
             return [
-                'success' => $isOnline,
-                'message' => $isOnline
-                    ? 'WhatsApp Session Bridge restarted successfully and is online.'
-                    : 'Auto-start was triggered, but the Node bridge is not reachable yet. Check whatsapp-session-server/server.log or ensure cron (schedule:run / keep-alive.sh) is active.',
-                'bridgeOnline' => $isOnline,
+                'success' => false,
+                'message' => $diagnostic,
+                'bridgeOnline' => false,
             ];
         } catch (\Throwable $e) {
             return [
@@ -444,7 +437,221 @@ class WhatsappSessionService
                 'message' => 'Error restarting WhatsApp session bridge: ' . $e->getMessage(),
                 'bridgeOnline' => false,
             ];
+        } finally {
+            if ($lockAcquired && is_resource($lockHandle)) {
+                @flock($lockHandle, LOCK_UN);
+            }
+            if (is_resource($lockHandle)) {
+                @fclose($lockHandle);
+            }
         }
+    }
+
+    private function resolveRestartLockPath(string $serverDir): string
+    {
+        $cacheDir = storage_path('framework/cache');
+        if (is_dir($cacheDir) && is_writable($cacheDir)) {
+            return $cacheDir . DIRECTORY_SEPARATOR . 'wa_bridge_restart.lock';
+        }
+
+        return $serverDir . DIRECTORY_SEPARATOR . '.restart.lock';
+    }
+
+    private function stopExistingLinuxBridge(string $serverDir, string $socketPath): void
+    {
+        $killed = false;
+        $pidFile = $serverDir . DIRECTORY_SEPARATOR . 'server.pid';
+        if (is_file($pidFile)) {
+            $oldPid = (int) trim((string) @file_get_contents($pidFile));
+            if ($oldPid > 1 && $this->isBridgeProcessPid($oldPid)) {
+                if (function_exists('posix_kill')) {
+                    @posix_kill($oldPid, 9);
+                } else {
+                    $this->runShellCommand('kill -9 ' . $oldPid . ' 2>/dev/null');
+                }
+                $killed = true;
+            }
+            @unlink($pidFile);
+        }
+
+        // Character class [w] prevents pkill -f from matching its own /bin/sh -c command line.
+        $pkillResult = $this->runShellCommand("pkill -9 -f '[w]hatsapp-session-server/server.js' 2>/dev/null");
+        if ($killed || ($pkillResult['exitCode'] ?? null) === 0) {
+            usleep(350000);
+        }
+
+        if (file_exists($socketPath)) {
+            @unlink($socketPath);
+        }
+    }
+
+    private function isBridgeProcessPid(int $pid): bool
+    {
+        $cmdlinePath = "/proc/{$pid}/cmdline";
+        if (@is_readable($cmdlinePath)) {
+            $cmdline = str_replace("\0", ' ', (string) @file_get_contents($cmdlinePath));
+            return str_contains($cmdline, 'server.js') || str_contains($cmdline, 'node');
+        }
+
+        return true;
+    }
+
+    private function isLinuxPidAlive(int $pid): bool
+    {
+        if ($pid <= 1) {
+            return false;
+        }
+        if (function_exists('posix_kill')) {
+            return @posix_kill($pid, 0);
+        }
+        if (@is_dir("/proc/{$pid}")) {
+            return true;
+        }
+        $check = $this->runShellCommand('kill -0 ' . $pid . ' 2>/dev/null');
+        return ($check['exitCode'] ?? 1) === 0;
+    }
+
+    private function spawnLinuxBridge(
+        string $serverDir,
+        string $serverFile,
+        string $socketPath,
+        int $port,
+        string $logFile,
+        string $home,
+        string $nodeBin
+    ): array {
+        $nvmBins = $home !== '' ? (@glob($home . '/.nvm/versions/node/*/bin') ?: []) : [];
+        if (count($nvmBins) > 1) {
+            usort($nvmBins, static fn (string $a, string $b): int => version_compare(
+                ltrim(basename(dirname($b)), 'v'),
+                ltrim(basename(dirname($a)), 'v')
+            ));
+        }
+
+        $pathParts = array_values(array_unique(array_filter([
+            str_contains($nodeBin, '/') ? dirname($nodeBin) : '',
+            $nvmBins[0] ?? '',
+            '/usr/local/bin',
+            '/usr/bin',
+            '/bin',
+        ])));
+        $pathString = implode(':', $pathParts);
+
+        $envVars = [
+            'WHATSAPP_SESSION_PORT=' . escapeshellarg((string) $port),
+            'WHATSAPP_SESSION_SOCKET=' . escapeshellarg($socketPath),
+            'WHATSAPP_SESSION_SECRET=' . escapeshellarg($this->secretKey),
+        ];
+        if ($home !== '') {
+            $envVars[] = 'HOME=' . escapeshellarg($home);
+        }
+        $envPrefix = implode(' ', $envVars);
+
+        $startCmd = sprintf(
+            'cd %s || exit 1; export PATH=%s; if command -v setsid >/dev/null 2>&1; then %s setsid nohup %s %s </dev/null >> %s 2>&1 & else %s nohup %s %s </dev/null >> %s 2>&1 & fi',
+            escapeshellarg($serverDir),
+            escapeshellarg($pathString),
+            $envPrefix,
+            escapeshellarg($nodeBin),
+            escapeshellarg($serverFile),
+            escapeshellarg($logFile),
+            $envPrefix,
+            escapeshellarg($nodeBin),
+            escapeshellarg($serverFile),
+            escapeshellarg($logFile)
+        );
+
+        return $this->runShellCommand($startCmd);
+    }
+
+    private function waitForBridgeOnline(float $maxSeconds): bool
+    {
+        $startedAt = microtime(true);
+        usleep(800000);
+
+        while (true) {
+            if ($this->isServiceOnline()) {
+                return true;
+            }
+            if ((microtime(true) - $startedAt) >= $maxSeconds) {
+                return false;
+            }
+            usleep(500000);
+        }
+    }
+
+    private function buildBridgeFailureMessage(
+        string $serverDir,
+        string $socketPath,
+        string $logFile,
+        int $logOffset,
+        ?string $nodeBin,
+        array $launchResult
+    ): string {
+        $pidFile = $serverDir . DIRECTORY_SEPARATOR . 'server.pid';
+        $pid = is_file($pidFile) ? (int) trim((string) @file_get_contents($pidFile)) : 0;
+        $pidAlive = PHP_OS_FAMILY !== 'Windows' && $pid > 1 ? $this->isLinuxPidAlive($pid) : null;
+        $logSnippet = $this->readBridgeLogSnippet($logFile, $logOffset);
+
+        Log::warning('WhatsappSessionService auto-start bridge unreachable', [
+            'node_bin' => $nodeBin,
+            'socket_path' => $socketPath,
+            'socket_exists' => file_exists($socketPath),
+            'base_url' => $this->baseUrl,
+            'pid' => $pid ?: null,
+            'pid_alive' => $pidAlive,
+            'launch_exit' => $launchResult['exitCode'] ?? null,
+            'launch_output' => $launchResult['output'] ?? null,
+            'log_tail' => $logSnippet,
+        ]);
+
+        if ($logSnippet !== '') {
+            return 'Auto-start failed to reach the WhatsApp Node bridge (' . $logSnippet . '). Check whatsapp-session-server/server.log.';
+        }
+
+        if ($launchResult['ran'] && ($launchResult['exitCode'] ?? 0) !== 0) {
+            return 'Auto-start shell exited with code ' . $launchResult['exitCode'] . '. Check whatsapp-session-server/server.log or ensure cron (schedule:run / keep-alive.sh) is active.';
+        }
+
+        if ($pid > 1 && $pidAlive === false) {
+            return 'WhatsApp Node bridge exited right after launch (shared hosting may block long-running web processes). Check whatsapp-session-server/server.log or enable keep-alive cron.';
+        }
+
+        return 'Auto-start was triggered, but the Node bridge is not reachable yet. Check whatsapp-session-server/server.log or ensure cron (schedule:run / keep-alive.sh) is active.';
+    }
+
+    private function readBridgeLogSnippet(string $logFile, int $offset): string
+    {
+        if (!is_file($logFile) || !is_readable($logFile)) {
+            return '';
+        }
+
+        $size = (int) @filesize($logFile);
+        $raw = '';
+        if ($size > $offset && ($size - $offset) <= 8192) {
+            $handle = @fopen($logFile, 'rb');
+            if (is_resource($handle)) {
+                @fseek($handle, $offset);
+                $raw = (string) @fread($handle, 8192);
+                @fclose($handle);
+            }
+        } elseif ($size > 0) {
+            $readLen = min($size, 4096);
+            $handle = @fopen($logFile, 'rb');
+            if (is_resource($handle)) {
+                @fseek($handle, max(0, $size - $readLen));
+                $raw = (string) @fread($handle, $readLen);
+                @fclose($handle);
+            }
+        }
+
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw) ?: [])));
+        if (empty($lines)) {
+            return '';
+        }
+
+        $tail = implode(' | ', array_slice($lines, -3));
+        return Str::limit($tail, 200);
     }
 
     private function canRunShell(): bool
@@ -452,29 +659,34 @@ class WhatsappSessionService
         return function_exists('exec') || function_exists('proc_open') || function_exists('popen') || function_exists('shell_exec');
     }
 
-    private function runShellCommand(string $command): void
+    private function runShellCommand(string $command): array
     {
         if (function_exists('exec')) {
-            @exec($command);
-            return;
+            $output = [];
+            $exitCode = 0;
+            @exec($command, $output, $exitCode);
+            return [
+                'ran' => true,
+                'exitCode' => $exitCode,
+                'output' => trim(implode("\n", $output)),
+            ];
         }
         if (function_exists('proc_open')) {
             $proc = @proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
-            if (is_resource($proc)) {
-                @proc_close($proc);
-            }
-            return;
+            $exitCode = is_resource($proc) ? @proc_close($proc) : 1;
+            return ['ran' => true, 'exitCode' => $exitCode, 'output' => ''];
         }
         if (function_exists('popen')) {
             $handle = @popen($command, 'r');
-            if (is_resource($handle)) {
-                @pclose($handle);
-            }
-            return;
+            $exitCode = is_resource($handle) ? @pclose($handle) : 1;
+            return ['ran' => true, 'exitCode' => $exitCode, 'output' => ''];
         }
         if (function_exists('shell_exec')) {
-            @shell_exec($command);
+            $out = @shell_exec($command);
+            return ['ran' => true, 'exitCode' => null, 'output' => trim((string) $out)];
         }
+
+        return ['ran' => false, 'exitCode' => null, 'output' => ''];
     }
 
     private function resolveLinuxHome(): string
@@ -499,31 +711,52 @@ class WhatsappSessionService
 
     private function resolveLinuxNodeBinary(string $home): string
     {
-        $candidates = array_merge(
-            $home ? (@glob($home . '/.nvm/versions/node/*/bin/node') ?: []) : [],
-            ['/usr/local/bin/node', '/usr/bin/node', '/bin/node'],
-            @glob('/opt/alt/alt-nodejs*/root/usr/bin/node') ?: []
-        );
-        rsort($candidates);
-        foreach ($candidates as $cand) {
-            if (@file_exists($cand) && @is_executable($cand)) {
+        $candidates = [];
+
+        $configured = trim((string) (getenv('WHATSAPP_NODE_BINARY') ?: ''));
+        if ($configured !== '') {
+            $candidates[] = $configured;
+        }
+
+        if ($home !== '') {
+            $nvmNodes = @glob($home . '/.nvm/versions/node/*/bin/node') ?: [];
+            usort($nvmNodes, static fn (string $a, string $b): int => version_compare(
+                ltrim(basename(dirname(dirname($b))), 'v'),
+                ltrim(basename(dirname(dirname($a))), 'v')
+            ));
+            $candidates = array_merge($candidates, $nvmNodes);
+        }
+
+        $altNodes = @glob('/opt/alt/alt-nodejs*/root/usr/bin/node') ?: [];
+        rsort($altNodes);
+        $candidates = array_merge($candidates, $altNodes, ['/usr/local/bin/node', '/usr/bin/node', '/bin/node']);
+
+        foreach (array_unique(array_filter($candidates)) as $cand) {
+            if (@file_exists($cand) && @is_executable($cand) && $this->probeLinuxNodeBinary($cand)) {
                 return $cand;
             }
         }
 
-        $which = '';
-        if (function_exists('shell_exec')) {
-            $which = trim((string) @shell_exec('which node 2>/dev/null'));
-        } elseif (function_exists('exec')) {
-            $out = [];
-            @exec('which node 2>/dev/null', $out);
-            $which = trim((string) ($out[0] ?? ''));
-        }
-        if (!empty($which) && @is_executable($which)) {
-            return $which;
+        foreach (['command -v node 2>/dev/null', 'which node 2>/dev/null'] as $probeCmd) {
+            $res = $this->runShellCommand($probeCmd);
+            $found = trim((string) ($res['output'] ?? ''));
+            if ($found !== '' && $this->probeLinuxNodeBinary($found)) {
+                return $found;
+            }
         }
 
         return 'node';
+    }
+
+    private function probeLinuxNodeBinary(string $binary): bool
+    {
+        if (!function_exists('exec')) {
+            return @is_executable($binary);
+        }
+        $out = [];
+        $code = 1;
+        @exec(escapeshellarg($binary) . ' -v 2>/dev/null', $out, $code);
+        return $code === 0 && !empty($out);
     }
 
     private function resolveWindowsNodeBinary(): ?string

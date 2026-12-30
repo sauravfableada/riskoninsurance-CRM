@@ -1259,6 +1259,18 @@ async function restoreSavedSessions() {
     }
 }
 
+const PID_FILE = path.join(__dirname, 'server.pid');
+try {
+    fs.writeFileSync(PID_FILE, String(process.pid));
+} catch (e) {}
+process.once('exit', () => {
+    try {
+        if (fs.existsSync(PID_FILE) && fs.readFileSync(PID_FILE, 'utf8').trim() === String(process.pid)) {
+            fs.unlinkSync(PID_FILE);
+        }
+    } catch (e) {}
+});
+
 // 1. TCP Port Listener (Windows XAMPP & Linux local)
 try {
     const tcpServer = app.listen(PORT, '127.0.0.1', () => {
