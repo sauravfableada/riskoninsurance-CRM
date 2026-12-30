@@ -115,22 +115,45 @@
         .policy-tabs .nav-tabs::-webkit-scrollbar-thumb:hover { background: #8292a6; }
         .policy-tabs .nav-tabs::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 
-        .policy-tabs .nav-link {
+        .policy-tabs .nav-tabs .nav-link {
             color: #495057;
             font-size: 0.82rem;
-            font-weight: 500;
-            border: none;
+            border: 1px solid transparent;
             border-radius: 16px;
             margin-right: 0.25rem;
-            transition: background 0.2s, color 0.2s;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
             padding: 0.75rem 1.5rem;
             background: #f8f9fa;
             font-weight: 600;
         }
 
-        .policy-tabs .nav-link.active {
+        .policy-tabs .nav-tabs .nav-link:hover,
+        .policy-tabs .nav-tabs .nav-link:focus {
+            color: #B45309;
+            background: #FFFBEB;
+            border-color: #FDE68A;
+        }
+
+        [data-theme="dark"] .policy-tabs .nav-tabs .nav-link {
+            background: #1E293B;
+            color: #CBD5E1;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        [data-theme="dark"] .policy-tabs .nav-tabs .nav-link:hover,
+        [data-theme="dark"] .policy-tabs .nav-tabs .nav-link:focus {
+            background: #334155;
+            color: #FFFFFF;
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .policy-tabs .nav-tabs .nav-link.active,
+        .policy-tabs .nav-tabs .nav-link.active:hover,
+        [data-theme="dark"] .policy-tabs .nav-tabs .nav-link.active,
+        [data-theme="dark"] .policy-tabs .nav-tabs .nav-link.active:hover {
             color: #fff !important;
             background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+            border-color: transparent !important;
             box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
             border-radius: 16px;
             font-weight: 600;
@@ -183,6 +206,10 @@
             font-size: 0.68rem;
             font-weight: 500;
             line-height: 1.2;
+        }
+
+        [data-theme="dark"] .policy-tabs .policy-type-company {
+            color: #5eead4;
         }
 
         .policy-number-badges {
@@ -389,7 +416,7 @@
                 height: 0;
             }
 
-            .policy-tabs .nav-link {
+            .policy-tabs .nav-tabs .nav-link {
                 padding: 0.5rem 0.75rem;
                 font-size: 0.8rem;
             }
@@ -995,7 +1022,7 @@
                 <div class="card-header dashboard-widget-head d-flex align-items-center justify-content-between py-3">
                     <h5 class="mb-0 fw-bold">Renewal Policies</h5>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('policies.legacy.index') }}" class="text-dark badge bg-light px-3 py-2 fw-semibold small" style="color: #0c0c0c !important;">View All</a>
+                        <a href="{{ route('policies.legacy.index') }}" class="text-dark badge bg-light px-3 py-2 fw-semibold small">View All</a>
                     </div>
                 </div>
                 <div class="card-body p-0" data-perm-section="view_policies">
@@ -1111,7 +1138,7 @@
                         <small class="dashboard-widget-subtitle">Recent policy commission payouts (Last 5 records)</small>
                     </div>
                     <div class="d-flex gap-2">
-                        <a href="{{ Route::has('commission-rules.entries.index') ? route('commission-rules.entries.index') : url('/commission-entries') }}" class="text-dark badge bg-light px-3 py-2 fw-semibold small" style="color: #0c0c0c !important;">View All</a>
+                        <a href="{{ Route::has('commission-rules.entries.index') ? route('commission-rules.entries.index') : url('/commission-entries') }}" class="text-dark badge bg-light px-3 py-2 fw-semibold small">View All</a>
                     </div>
                 </div>
                 <div class="card-body p-0">
