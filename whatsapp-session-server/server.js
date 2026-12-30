@@ -164,6 +164,15 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // In-memory sessions store
 // Map<string, { sock, status, qr, qrRaw, phone, name, lastActive, authDir }>
 const sessions = new Map();
+const reconnectTimers = new Map();
+
+function clearSessionReconnectTimer(sessionId) {
+    const timer = reconnectTimers.get(sessionId);
+    if (timer) {
+        clearTimeout(timer);
+        reconnectTimers.delete(sessionId);
+    }
+}
 
 const SESSIONS_DIR = path.join(__dirname, 'auth_sessions');
 if (!fs.existsSync(SESSIONS_DIR)) {
@@ -194,15 +203,21 @@ app.use(authMiddleware);
 /**
  * Initialize or start a WhatsApp session
  */
-async function startSession(sessionId) {
+async function startSession(sessionId, forceFresh = false) {
+    clearSessionReconnectTimer(sessionId);
+
     if (sessions.has(sessionId)) {
         const existing = sessions.get(sessionId);
         if (existing.status === 'connected' && existing.sock) {
             return existing;
         }
-        if ((existing.status === 'qr_ready' && existing.qr && existing.sock) || (existing.status === 'initializing' && existing.sock)) {
+        if (!forceFresh && existing.status === 'qr_ready' && existing.qr && existing.sock) {
             return existing;
         }
+        if (!forceFresh && existing.status === 'initializing' && existing.sock && (Date.now() - (existing.startedAt || 0) < 12000)) {
+            return existing;
+        }
+        sessions.delete(sessionId);
         if (existing.sock) {
             try { existing.sock.end(undefined); } catch (_) {}
         }
@@ -226,6 +241,7 @@ async function startSession(sessionId) {
         qrRaw: null,
         phone: null,
         name: null,
+        startedAt: Date.now(),
         lastActive: new Date(),
         authDir: sessionAuthDir,
         contacts: new Map(), // jid/lid -> { phone, name }
@@ -415,6 +431,10 @@ async function startSession(sessionId) {
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('connection.update', async (update) => {
+        if (sessions.get(sessionId) !== sessionData) {
+            return;
+        }
+
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
@@ -428,6 +448,7 @@ async function startSession(sessionId) {
         }
 
         if (connection === 'open') {
+            clearSessionReconnectTimer(sessionId);
             sessionData.status = 'connected';
             sessionData.qr = null;
             sessionData.qrRaw = null;
@@ -446,23 +467,45 @@ async function startSession(sessionId) {
 
         if (connection === 'close') {
             const statusCode = lastDisconnect?.error?.output?.statusCode;
-            const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
+            const isRegistered = Boolean(sock.authState?.creds?.registered || state?.creds?.registered);
+            const isRestartRequired = statusCode === DisconnectReason.restartRequired || statusCode === 515;
+            const isLoggedOut = statusCode === DisconnectReason.loggedOut || statusCode === 401;
+            const shouldReconnect = !isLoggedOut && (isRegistered || isRestartRequired);
 
-            console.log(`[WhatsApp Session] ${sessionId} closed. Reconnect: ${shouldReconnect}, Code: ${statusCode}`);
+            console.log(`[WhatsApp Session] ${sessionId} closed. Reconnect: ${shouldReconnect}, Code: ${statusCode}, Registered: ${isRegistered}`);
 
-            if (statusCode === DisconnectReason.loggedOut) {
+            if (isLoggedOut) {
+                clearSessionReconnectTimer(sessionId);
                 sessionData.status = 'disconnected';
                 sessionData.qr = null;
+                sessionData.qrRaw = null;
+                sessionData.phone = null;
                 sessionData.sock = null;
                 try {
                     fs.rmSync(sessionAuthDir, { recursive: true, force: true });
                 } catch (e) {}
             } else if (shouldReconnect) {
                 sessionData.status = 'reconnecting';
-                setTimeout(() => startSession(sessionId), 3000);
+                sessionData.qr = null;
+                sessionData.qrRaw = null;
+                clearSessionReconnectTimer(sessionId);
+                reconnectTimers.set(sessionId, setTimeout(() => {
+                    reconnectTimers.delete(sessionId);
+                    if (sessions.get(sessionId) === sessionData) {
+                        startSession(sessionId, true);
+                    }
+                }, 3000));
             } else {
+                clearSessionReconnectTimer(sessionId);
                 sessionData.status = 'disconnected';
+                sessionData.qr = null;
+                sessionData.qrRaw = null;
                 sessionData.sock = null;
+                if (!isRegistered) {
+                    try {
+                        fs.rmSync(sessionAuthDir, { recursive: true, force: true });
+                    } catch (e) {}
+                }
             }
         }
     });
@@ -478,7 +521,13 @@ app.post('/sessions/init', async (req, res) => {
             return res.status(400).json({ status: false, message: 'session_id is required' });
         }
 
-        const session = await startSession(session_id);
+        const existing = sessions.get(session_id);
+        const forceFresh = Boolean(
+            existing &&
+            existing.status !== 'connected' &&
+            !(existing.status === 'qr_ready' && existing.qr && existing.sock)
+        );
+        const session = await startSession(session_id, forceFresh);
 
         // Wait up to 6 seconds for QR code or connected status so the first response returns the QR code
         if (session.status === 'initializing' && !session.qr) {
@@ -486,7 +535,7 @@ app.post('/sessions/init', async (req, res) => {
                 let checks = 0;
                 const interval = setInterval(() => {
                     checks++;
-                    if (session.qr || session.status === 'connected' || checks >= 24) {
+                    if (session.qr || session.status === 'connected' || session.status === 'disconnected' || checks >= 24) {
                         clearInterval(interval);
                         resolve();
                     }
@@ -541,11 +590,16 @@ app.get('/sessions/:sessionId/status', async (req, res) => {
 // 3. Disconnect session
 app.delete('/sessions/:sessionId', async (req, res) => {
     const { sessionId } = req.params;
+    clearSessionReconnectTimer(sessionId);
     const session = sessions.get(sessionId);
+    sessions.delete(sessionId);
 
     if (session && session.sock) {
         try {
             await session.sock.logout();
+        } catch (e) {}
+        try {
+            session.sock.end(undefined);
         } catch (e) {}
     }
 

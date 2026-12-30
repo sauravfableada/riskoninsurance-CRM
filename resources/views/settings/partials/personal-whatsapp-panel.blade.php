@@ -339,27 +339,30 @@
         qrCopy.style.display = 'block';
     }
 
-    function pollConnectionStatus() {
-        if (statusPoll) window.clearInterval(statusPoll);
+    function stopConnectionPoll() {
+        if (statusPoll) {
+            window.clearInterval(statusPoll);
+            statusPoll = null;
+        }
+    }
+
+    function pollConnectionStatus(initialHasQr = false) {
+        stopConnectionPoll();
         let attempts = 0;
+        let hasRenderedQr = initialHasQr;
         statusPoll = window.setInterval(async () => {
             if (statusPollBusy) return;
             attempts++;
             statusPollBusy = true;
             try {
+                // Like the ERP product, initialize once and then only read the
+                // bridge status. Re-initializing while Baileys is reconnecting
+                // can close its socket before the QR arrives.
                 const response = await sendAction('status', {}, 15000);
-                let data = response.data || response;
-                if (!data.connected && !data.qr && attempts % 3 === 0 && data.state !== 'bridgeOffline') {
-                    try {
-                        const qrResponse = await sendAction('qr', {}, 30000);
-                        const qrData = qrResponse.data || qrResponse;
-                        if (qrData.connected || qrData.qr) {
-                            data = { ...data, ...qrData };
-                        }
-                    } catch (_) {}
-                }
+                const data = response.data || response;
 
                 if (data.connected) {
+                    stopConnectionPoll();
                     setStateBadge(true, 'Connected');
                     connectButton.dataset.connected = '1';
                     connectButton.disabled = true;
@@ -373,29 +376,39 @@
                     qrEmpty.textContent = 'This WhatsApp account is connected.';
                     qrEmpty.style.display = 'block';
                     logoutButton.disabled = false;
-                    window.clearInterval(statusPoll);
-                    statusPoll = null;
                 } else if (data.qr) {
+                    hasRenderedQr = true;
                     showQrImage(data.qr);
                     setStateBadge(true, 'QR ready');
-                } else if ((data.state === 'error' || data.state === 'bridgeOffline') && attempts >= 4) {
-                    const message = data.message || 'WhatsApp bridge is unavailable.';
+                } else if (data.state === 'error' || data.state === 'bridgeOffline' || (data.state === 'disconnected' && !hasRenderedQr && attempts >= 3)) {
+                    stopConnectionPoll();
+                    const message = data.message || 'Could not generate WhatsApp QR. Click Connect / show QR to try again.';
                     errorBox.textContent = message;
                     errorBox.style.display = 'block';
                     qrEmpty.textContent = message;
                     qrEmpty.style.display = 'block';
-                    setStateBadge(false, 'Bridge Offline');
-                    window.clearInterval(statusPoll);
-                    statusPoll = null;
+                    setStateBadge(false, data.state === 'bridgeOffline' ? 'Bridge Offline' : 'Disconnected');
+                } else if (!hasRenderedQr && attempts >= 10) {
+                    stopConnectionPoll();
+                    const message = 'QR code is taking too long. Click Connect / show QR to try again.';
+                    errorBox.textContent = message;
+                    errorBox.style.display = 'block';
+                    qrEmpty.textContent = message;
+                    qrEmpty.style.display = 'block';
+                    setStateBadge(false, 'Disconnected');
                 }
             } catch (error) {
-                // Keep polling through transient bridge startup/network errors.
+                if (!hasRenderedQr && attempts >= 5) {
+                    stopConnectionPoll();
+                    errorBox.textContent = error.message || 'Could not load WhatsApp QR code.';
+                    errorBox.style.display = 'block';
+                    setStateBadge(false, 'Connection error');
+                }
             } finally {
                 statusPollBusy = false;
             }
-            if (attempts >= 120 && statusPoll) {
-                window.clearInterval(statusPoll);
-                statusPoll = null;
+            if (attempts >= 40 && statusPoll) {
+                stopConnectionPoll();
                 qr.removeAttribute('src');
                 qr.style.display = 'none';
                 qrCopy.style.display = 'none';
@@ -403,16 +416,20 @@
                 qrEmpty.style.display = 'block';
                 setStateBadge(false, 'QR expired');
             }
-        }, 2000);
+        }, 3000);
     }
 
+    document.querySelector('button[data-bs-target="#personal-whatsapp"]')?.addEventListener('hidden.bs.tab', stopConnectionPoll);
+    window.addEventListener('beforeunload', stopConnectionPoll);
+
     connectButton?.addEventListener('click', async () => {
+        stopConnectionPoll();
         connectButton.disabled = true;
         connectButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Connecting...';
         setStateBadge(false, 'Connecting');
         errorBox.style.display = 'none';
         try {
-            const data = await sendAction('connect', {}, 45000);
+            const data = await sendAction('connect', {}, 120000);
             const image = data.qr || data.live?.qr || null;
             if (image) {
                 showQrImage(image);
@@ -430,13 +447,15 @@
                 connectButton.dataset.connected = '1';
                 connectButton.disabled = true;
                 connectButton.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Connected';
+            } else {
+                connectedNumber.textContent = 'Scan the QR code to link your phone. Personal WhatsApp sends up to 100 messages per day.';
             }
             setStateBadge(isConnected || Boolean(image), isConnected ? 'Connected' : (image ? 'QR ready' : (data.message || 'Waiting for QR')));
             connectCopy.textContent = isConnected ? 'Your Personal WhatsApp account is linked.' : 'Scan this QR from WhatsApp > Linked devices.';
             logoutButton.disabled = !isConnected;
             // The bridge may return before Baileys has produced the QR. Keep
             // polling like the ERP product even when the initial payload has no QR.
-            if (!isConnected) pollConnectionStatus();
+            if (!isConnected) pollConnectionStatus(Boolean(image));
         } catch (error) {
             errorBox.textContent = error.message || 'Could not connect Personal WhatsApp.';
             errorBox.style.display = 'block';
