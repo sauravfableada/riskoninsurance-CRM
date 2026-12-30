@@ -197,6 +197,21 @@
                                         <span>Send through Meta WhatsApp</span>
                                     </label>
                                 </div>
+                                @if(in_array($key, ['followup_created', 'meeting_created'], true))
+                                    <div class="col-12 border-top pt-3 mt-1">
+                                        <div class="alert alert-info wa-alert mb-2"><i class="bi bi-people me-1"></i>Separate message for the assigned staff/sub-agent and active admins. Each recipient gets their own name and the client/lead details.</div>
+                                        <div class="d-flex justify-content-between align-items-center gap-2"><label for="wa-staff-{{ $key }}">Staff, sub-agent and admin Personal WhatsApp message</label><button type="button" class="btn btn-sm btn-outline-primary" data-create-meta-template="{{ $key }}" data-template-audience="staff">Create team Meta template from this</button></div>
+                                        <textarea class="form-control" id="wa-staff-{{ $key }}" rows="6" name="events[{{ $key }}][staff_template]">{{ $row->staff_template ?: \App\Models\WhatsappEventAutomation::teamDefaults($key)[0] }}</textarea>
+                                        <label for="wa-meta-staff-{{ $key }}" class="mt-3">Approved Meta template for staff, sub-agents and admins</label>
+                                        <select class="form-select wa-event-meta-template" id="wa-meta-staff-{{ $key }}" name="events[{{ $key }}][meta_staff_template_name]">
+                                            <option value="">Select an approved team template</option>
+                                            @foreach($templates as $tpl)
+                                                <option value="{{ $tpl->name }}" @selected($row->meta_staff_template_name === $tpl->name)>{{ $tpl->name }} · {{ $tpl->language }}</option>
+                                            @endforeach
+                                        </select>
+                                        <p class="wa-token-help mt-2 mb-0">Team fields: @foreach(\App\Models\WhatsappEventAutomation::teamPlaceholders($key) as $placeholder)<code>{!! e($placeholder) !!}</code>@if(!$loop->last), @endif @endforeach</p>
+                                    </div>
+                                @endif
                                 <div class="col-12"><p class="wa-token-help mb-0">Available fields: @foreach(\App\Models\WhatsappEventAutomation::placeholders($key) as $placeholder)<code>{!! e($placeholder) !!}</code>@if(!$loop->last), @endif @endforeach @if($key === 'policy_created') Policy-created Meta templates need a Document header to attach the PDF.@endif</p></div>
                             </div>
                         </div>
@@ -385,9 +400,10 @@
     document.querySelectorAll('[data-create-meta-template]').forEach((button) => {
         button.addEventListener('click', () => {
             const eventKey = button.dataset.createMetaTemplate;
+            const audience = button.dataset.templateAudience || 'client';
             const body = eventKey === 'policy_created'
                 ? document.getElementById('wa-document-message')?.value
-                : document.getElementById(`wa-personal-${eventKey}`)?.value;
+                : document.getElementById(`wa-${audience}-${eventKey}`)?.value;
             const mainTab = document.querySelector('button[data-bs-target="#whatsapp-configure"]');
             const templateTab = document.getElementById('wa-templates-tab');
             mainTab?.click();
@@ -399,7 +415,7 @@
                 const bodyField = document.getElementById('wa-meta-template-body');
                 const documentHeader = document.getElementById('wa-meta-document-header');
                 const categoryField = document.getElementById('wa-meta-template-category');
-                if (nameField) nameField.value = `riskon_${eventKey}`;
+                if (nameField) nameField.value = `riskon_${eventKey}${audience === 'staff' ? '_team' : ''}`;
                 if (bodyField && body) bodyField.value = body;
                 if (documentHeader) documentHeader.checked = eventKey === 'policy_created';
                 if (categoryField) categoryField.value = ['birthday', 'anniversary'].includes(eventKey) ? 'MARKETING' : 'UTILITY';

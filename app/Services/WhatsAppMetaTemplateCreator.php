@@ -20,6 +20,7 @@ class WhatsAppMetaTemplateCreator
         'policy_type'=>'Motor Insurance', 'insurance_company'=>'ABC General Insurance',
         'priority'=>'High', 'status'=>'Scheduled', 'days_remaining_text'=>'10 days',
         'start_date'=>'30 Dec 2026',
+        'recipient_name'=>'Kiran Mehta', 'recipient_role'=>'Staff',
     ];
 
     public function create(array $input): array

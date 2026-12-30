@@ -12,8 +12,8 @@ class WhatsappEventAutomation extends Model
     public const EVENTS = [
         'policy_created' => 'Policy created (client + PDF)',
         'policy_expiring' => 'Daily policy expiry reminder (10 to 1 days left)',
-        'followup_created' => 'Follow-up created (lead/client + assigned staff/agent)',
-        'meeting_created' => 'Meeting created (lead/client + assigned staff/agent)',
+        'followup_created' => 'Follow-up created (client + staff, sub-agent and admins)',
+        'meeting_created' => 'Meeting created (client + staff, sub-agent and admins)',
         'birthday' => 'Client birthday',
         'anniversary' => 'Client anniversary',
     ];
@@ -30,6 +30,15 @@ class WhatsappEventAutomation extends Model
         };
     }
 
+    public static function teamDefaults(string $key): array
+    {
+        return match ($key) {
+            'followup_created' => ["Dear {recipient_name},\nA follow-up has been scheduled for your client/lead {client_name}.\nDate and time: {date}\nPurpose: {purpose}\nNotes: {notes}\nPriority: {priority}\nStatus: {status}\nRecipient role: {recipient_role}\nPlease coordinate with the client and update the CRM after the follow-up.\nRegards,\n{company_name}.", 'Follow-up Team Alert'],
+            'meeting_created' => ["Dear {recipient_name},\nA meeting has been scheduled for your client/lead {client_name}.\nMeeting: {title}\nDate and time: {date}\nMeeting type: {meeting_type}\nLocation or meeting link: {location}\nAgenda: {agenda}\nStatus: {status}\nRecipient role: {recipient_role}\nPlease coordinate with the client and update the CRM if anything changes.\nRegards,\n{company_name}.", 'Meeting Team Alert'],
+            default => self::defaults($key),
+        };
+    }
+
     public static function placeholders(string $key): array
     {
         return match ($key) {
@@ -39,6 +48,15 @@ class WhatsappEventAutomation extends Model
             'meeting_created' => ['client_name', 'title', 'date', 'meeting_type', 'location', 'agenda', 'status', 'staff_name', 'company_name'],
             'birthday', 'anniversary' => ['client_name', 'occasion_date', 'company_name'],
             default => [],
+        };
+    }
+
+    public static function teamPlaceholders(string $key): array
+    {
+        return match ($key) {
+            'followup_created' => ['recipient_name', 'recipient_role', 'client_name', 'date', 'purpose', 'notes', 'priority', 'status', 'company_name'],
+            'meeting_created' => ['recipient_name', 'recipient_role', 'client_name', 'title', 'date', 'meeting_type', 'location', 'agenda', 'status', 'company_name'],
+            default => self::placeholders($key),
         };
     }
 }
