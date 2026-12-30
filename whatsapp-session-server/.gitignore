@@ -4,4 +4,6 @@ auth_sessions/
 .env
 npm-debug.log
 server.log
+server.pid
+.restart.lock
 *.sock
