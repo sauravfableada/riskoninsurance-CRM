@@ -49,7 +49,7 @@ class PersonalWhatsAppService
             'branch_id' => $row->branch_id,
             'send_method' => $row->send_method ?: PersonalWhatsAppSetting::SEND_API,
             'has_token' => $row->hasCredentials(),
-            'connected_phone' => $live['phone'] ?? $row->connected_phone,
+            'connected_phone' => ! empty($live['connected']) ? ($live['phone'] ?? $row->connected_phone) : null,
             'message_template' => $row->templateText(),
             ...$row->notificationSettings(),
             'send_to_party' => (bool) $row->send_to_party,
@@ -157,7 +157,7 @@ class PersonalWhatsAppService
             return [
                 'connected' => false,
                 'state' => 'bridgeOffline',
-                'phone' => $row->connected_phone,
+                'phone' => null,
                 'bridge_online' => false,
                 'qr' => null,
                 'message' => 'WhatsApp bridge offline. Click Connect / show QR to start it automatically.',
@@ -190,11 +190,14 @@ class PersonalWhatsAppService
         if (is_string($phone) && $phone !== '') {
             $phone = preg_replace('/[^0-9]/', '', $phone) ?: $phone;
         } else {
-            $phone = $row->connected_phone;
+            $phone = $connected ? $row->connected_phone : null;
         }
 
         if ($connected && $phone && $phone !== $row->connected_phone) {
             $row->connected_phone = $phone;
+            $row->save();
+        } elseif (! $connected && in_array($state, ['disconnected', 'logged_out'], true) && ! empty($row->connected_phone)) {
+            $row->connected_phone = null;
             $row->save();
         }
 
@@ -208,7 +211,7 @@ class PersonalWhatsAppService
             'connected' => $connected,
             'already_logged' => $connected,
             'state' => $connected ? 'authorized' : ($qr ? 'qr_ready' : $state),
-            'phone' => $phone,
+            'phone' => $connected ? $phone : null,
             'bridge_online' => true,
             'qr' => $connected ? null : $qr,
             'message' => $connected
