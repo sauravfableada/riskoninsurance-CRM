@@ -1,4 +1,4 @@
-﻿<style>
+<style>
     .personal-wa-page { --wa-ink:#15304c; --wa-muted:#64748b; --wa-line:#dce7ed; --wa-green:#16a765; --wa-green-dark:#078a50; --wa-green-wash:#edfaf3; --wa-orange:#e98110; color:var(--wa-ink); }
     .personal-wa-page .wa-muted { color:var(--wa-muted); }
     .personal-wa-page .wa-connection-card { border:1px solid #ccebd9; border-radius:15px; background:#fff; box-shadow:0 8px 24px rgba(20,90,61,.055); overflow:hidden; }
@@ -326,6 +326,19 @@
         }
     }
 
+    function setStateBadge(online, label) {
+        if (!badge) return;
+        badge.className = `wa-badge ${online ? 'online' : 'offline'}`;
+        badge.innerHTML = `<i class="bi ${online ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'}"></i> ${label}`;
+    }
+
+    function showQrImage(image) {
+        qr.src = image.startsWith('data:') ? image : `data:image/png;base64,${image}`;
+        qr.style.display = 'block';
+        qrEmpty.style.display = 'none';
+        qrCopy.style.display = 'block';
+    }
+
     function pollConnectionStatus() {
         if (statusPoll) window.clearInterval(statusPoll);
         let attempts = 0;
@@ -334,11 +347,21 @@
             attempts++;
             statusPollBusy = true;
             try {
-                const response = await sendAction('status');
-                const data = response.data || response;
+                const response = await sendAction('status', {}, 15000);
+                let data = response.data || response;
+                if (!data.connected && !data.qr && attempts % 3 === 0 && data.state !== 'bridgeOffline') {
+                    try {
+                        const qrResponse = await sendAction('qr', {}, 30000);
+                        const qrData = qrResponse.data || qrResponse;
+                        if (qrData.connected || qrData.qr) {
+                            data = { ...data, ...qrData };
+                        }
+                    } catch (_) {}
+                }
+
                 if (data.connected) {
-                    badge.textContent = 'Connected';
-                    badge.className = 'wa-badge online';
+                    setStateBadge(true, 'Connected');
+                    connectButton.dataset.connected = '1';
                     connectButton.disabled = true;
                     connectButton.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Connected';
                     const phone = String(data.connected_phone || data.phone || '').replace(/\D/g, '');
@@ -353,19 +376,15 @@
                     window.clearInterval(statusPoll);
                     statusPoll = null;
                 } else if (data.qr) {
-                    const image = data.qr;
-                    qr.src = image.startsWith('data:') ? image : `data:image/png;base64,${image}`;
-                    qr.style.display = 'block';
-                    qrEmpty.style.display = 'none';
-                    qrCopy.style.display = 'block';
-                    badge.textContent = 'QR ready';
-                    badge.className = 'wa-badge online';
-                } else if (data.state === 'error' || data.state === 'bridgeOffline') {
+                    showQrImage(data.qr);
+                    setStateBadge(true, 'QR ready');
+                } else if ((data.state === 'error' || data.state === 'bridgeOffline') && attempts >= 4) {
                     const message = data.message || 'WhatsApp bridge is unavailable.';
                     errorBox.textContent = message;
                     errorBox.style.display = 'block';
                     qrEmpty.textContent = message;
                     qrEmpty.style.display = 'block';
+                    setStateBadge(false, 'Bridge Offline');
                     window.clearInterval(statusPoll);
                     statusPoll = null;
                 }
@@ -382,8 +401,7 @@
                 qrCopy.style.display = 'none';
                 qrEmpty.textContent = 'QR code expired. Click Connect / show QR to generate a new code.';
                 qrEmpty.style.display = 'block';
-                badge.textContent = 'QR expired';
-                badge.className = 'wa-badge offline';
+                setStateBadge(false, 'QR expired');
             }
         }, 2000);
     }
@@ -391,21 +409,17 @@
     connectButton?.addEventListener('click', async () => {
         connectButton.disabled = true;
         connectButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Connecting...';
-        badge.textContent = 'Connecting';
-        badge.className = 'wa-badge offline';
+        setStateBadge(false, 'Connecting');
         errorBox.style.display = 'none';
         try {
-            const data = await sendAction('connect');
+            const data = await sendAction('connect', {}, 45000);
             const image = data.qr || data.live?.qr || null;
             if (image) {
-                qr.src = image.startsWith('data:') ? image : `data:image/png;base64,${image}`;
-                qr.style.display = 'block';
-                qrEmpty.style.display = 'none';
-                qrCopy.style.display = 'block';
+                showQrImage(image);
             } else {
                 qr.removeAttribute('src');
                 qr.style.display = 'none';
-                qrEmpty.textContent = data.connected || data.live?.connected ? 'This WhatsApp account is already connected.' : (data.message || 'QR code is not available yet. Try again in a few seconds.');
+                qrEmpty.textContent = data.connected || data.live?.connected ? 'This WhatsApp account is already connected.' : (data.message || 'Generating WhatsApp QR code... please wait.');
                 qrEmpty.style.display = 'block';
                 qrCopy.style.display = 'none';
             }
@@ -417,8 +431,7 @@
                 connectButton.disabled = true;
                 connectButton.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Connected';
             }
-            badge.textContent = isConnected ? 'Connected' : (image ? 'QR ready' : (data.message || 'Waiting for QR'));
-            badge.className = `wa-badge ${isConnected || image ? 'online' : 'offline'}`;
+            setStateBadge(isConnected || Boolean(image), isConnected ? 'Connected' : (image ? 'QR ready' : (data.message || 'Waiting for QR')));
             connectCopy.textContent = isConnected ? 'Your Personal WhatsApp account is linked.' : 'Scan this QR from WhatsApp > Linked devices.';
             logoutButton.disabled = !isConnected;
             // The bridge may return before Baileys has produced the QR. Keep
@@ -427,8 +440,7 @@
         } catch (error) {
             errorBox.textContent = error.message || 'Could not connect Personal WhatsApp.';
             errorBox.style.display = 'block';
-            badge.textContent = 'Connection error';
-            badge.className = 'wa-badge offline';
+            setStateBadge(false, 'Connection error');
             qrEmpty.textContent = errorBox.textContent;
             qrEmpty.style.display = 'block';
             qr.style.display = 'none';

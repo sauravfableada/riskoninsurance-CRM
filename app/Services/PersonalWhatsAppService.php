@@ -109,12 +109,17 @@ class PersonalWhatsAppService
         }
 
         $status = $init;
-        for ($i = 0; $i < 8; $i++) {
-            $status = $bridge->getSessionStatus($row->sessionId());
-            if (! empty($status['qr']) || ($status['status'] ?? '') === 'connected' || ! empty($status['is_connected'])) {
-                break;
+        if (empty($status['qr']) && ($status['status'] ?? '') !== 'connected' && empty($status['is_connected'])) {
+            for ($i = 0; $i < 4; $i++) {
+                usleep(400000);
+                $nextStatus = $bridge->getSessionStatus($row->sessionId());
+                if (($nextStatus['status'] ?? '') !== 'error') {
+                    $status = $nextStatus;
+                }
+                if (! empty($status['qr']) || ($status['status'] ?? '') === 'connected' || ! empty($status['is_connected'])) {
+                    break;
+                }
             }
-            usleep(500000);
         }
 
         return self::mapBridgeStatus($row, $status, true);

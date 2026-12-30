@@ -16,22 +16,31 @@ class WhatsappSessionService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim((string) (config('services.whatsapp_session.url') ?: env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004')), '/');
-        $this->secretKey = trim((string) (config('services.whatsapp_session.secret') ?: env('WHATSAPP_SESSION_SECRET', '')));
-        $this->timeout = (int) config('services.whatsapp_session.timeout', env('WHATSAPP_SESSION_TIMEOUT', 15));
-        $this->socketPath = config('services.whatsapp_session.socket', env('WHATSAPP_SESSION_SOCKET', base_path('whatsapp-session-server/whatsapp.sock')));
+        $this->baseUrl = rtrim((string) (config('services.whatsapp_session.url') ?: env('WHATSAPP_SESSION_URL') ?: env('WHATSAPP_BRIDGE_URL') ?: 'http://127.0.0.1:3004'), '/');
+        $this->secretKey = trim((string) (config('services.whatsapp_session.secret') ?: env('WHATSAPP_SESSION_SECRET') ?: env('WHATSAPP_BRIDGE_SECRET') ?: 'main_crm_wa_session_secret_2026'));
+        $this->timeout = (int) (config('services.whatsapp_session.timeout') ?: env('WHATSAPP_SESSION_TIMEOUT') ?: 15);
+        $this->socketPath = config('services.whatsapp_session.socket') ?: env('WHATSAPP_SESSION_SOCKET') ?: '/tmp/main_crm_wa_session.sock';
+    }
+
+    protected function resolveConfiguredSocketPath(): string
+    {
+        $explicit = config('services.whatsapp_session.socket') ?: env('WHATSAPP_SESSION_SOCKET');
+        if (!empty($explicit) && strlen($explicit) < 100) {
+            return $explicit;
+        }
+
+        return '/tmp/main_crm_wa_session.sock';
     }
 
     protected function resolveSocketPath(): ?string
     {
-        $explicit = config('services.whatsapp_session.socket', env('WHATSAPP_SESSION_SOCKET'));
-        if (!empty($explicit) && strlen($explicit) < 100 && file_exists($explicit)) {
-            return $explicit;
+        $explicit = config('services.whatsapp_session.socket') ?: env('WHATSAPP_SESSION_SOCKET');
+        if (!empty($explicit)) {
+            return (strlen($explicit) < 100 && file_exists($explicit)) ? $explicit : null;
         }
 
         $candidates = [
             '/tmp/main_crm_wa_session.sock',
-            $explicit,
             base_path('whatsapp-session-server/whatsapp.sock'),
         ];
 
@@ -46,9 +55,6 @@ class WhatsappSessionService
 
     protected function request(string $method, string $endpoint, array $data = [], ?int $timeout = null)
     {
-        if ($this->secretKey === '') {
-            throw new Exception('WHATSAPP_SESSION_SECRET is missing. Set the same secret in Laravel and the Node bridge, then rebuild Laravel config cache.');
-        }
         $timeout = $timeout ?? $this->timeout;
         $socketPath = $this->resolveSocketPath();
 
@@ -97,7 +103,7 @@ class WhatsappSessionService
     public function isServiceOnline(): bool
     {
         try {
-            $response = $this->request('get', '/health', [], 5);
+            $response = $this->request('get', '/health', [], 2);
             return $response->successful();
         } catch (Exception $e) {
             return false;
@@ -319,7 +325,8 @@ class WhatsappSessionService
     {
         $serverDir = base_path('whatsapp-session-server');
         $serverFile = $serverDir . '/server.js';
-        $socketPath = '/tmp/main_crm_wa_session.sock';
+        $socketPath = $this->resolveConfiguredSocketPath();
+        $port = (int) (parse_url($this->baseUrl, PHP_URL_PORT) ?: env('WHATSAPP_SESSION_PORT', 3004));
 
         if (!file_exists($serverFile)) {
             return [
@@ -359,12 +366,16 @@ class WhatsappSessionService
                         ];
                     }
 
+                    @putenv("WHATSAPP_SESSION_PORT={$port}");
+                    @putenv("WHATSAPP_SESSION_SECRET={$this->secretKey}");
+
                     $quoteWindowsArg = static fn (string $value): string => '"' . str_replace('"', '\\"', $value) . '"';
                     $command = 'start "" /B ' . $quoteWindowsArg($nodeBin) . ' ' . $quoteWindowsArg($serverFile)
                         . ' >> ' . $quoteWindowsArg($serverDir . DIRECTORY_SEPARATOR . 'server.log') . ' 2>&1';
                     @pclose(@popen($command, 'r'));
                 } else {
-                    @exec('pkill -9 -f "crm-fablead/whatsapp-session-server/server.js" 2>/dev/null');
+                    @exec('pkill -9 -f ' . escapeshellarg($serverFile) . ' 2>/dev/null');
+                    @exec('pkill -9 -f "whatsapp-session-server/server.js" 2>/dev/null');
                     usleep(500000);
                     if (file_exists($socketPath)) {
                         @unlink($socketPath);
@@ -399,28 +410,30 @@ class WhatsappSessionService
                                 break;
                             }
                         }
-
                     }
 
                     $extraPath = '/usr/local/bin:/usr/bin' . ($nvmBin ? ':' . $nvmBin : '');
+                    $envPrefix = 'WHATSAPP_SESSION_PORT=' . escapeshellarg((string) $port)
+                        . ' WHATSAPP_SESSION_SOCKET=' . escapeshellarg($socketPath)
+                        . ' WHATSAPP_SESSION_SECRET=' . escapeshellarg($this->secretKey);
                     $startCmd = sprintf(
-                        'cd %s && export PATH="%s" && nohup %s server.js >> %s 2>&1 &',
+                        'cd %s && export PATH="%s" && %s nohup %s %s >> %s 2>&1 &',
                         escapeshellarg($serverDir),
                         '$PATH:' . $extraPath,
+                        $envPrefix,
                         escapeshellarg($nodeBin),
+                        escapeshellarg($serverFile),
                         escapeshellarg($serverDir . '/server.log')
                     );
                     @exec($startCmd);
                 }
             }
 
-            $isOnline = false;
-            for ($attempt = 0; $attempt < 10; $attempt++) {
-                usleep(500000);
-                if ($this->isServiceOnline()) {
-                    $isOnline = true;
-                    break;
-                }
+            sleep(2);
+            $isOnline = $this->isServiceOnline();
+            if (!$isOnline) {
+                usleep(700000);
+                $isOnline = $this->isServiceOnline();
             }
 
             return [

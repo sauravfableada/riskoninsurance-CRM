@@ -56,6 +56,9 @@ class WhatsappAutomationController extends Controller
             $row->save();
             return response()->json(PersonalWhatsAppService::connect($row));
         }
+        if ($request->input('action') === 'qr') {
+            return response()->json(PersonalWhatsAppService::qr($row));
+        }
         if ($request->input('action') === 'logout') return response()->json(PersonalWhatsAppService::logout($row));
         return response()->json(PersonalWhatsAppService::publicPayload($row, PersonalWhatsAppService::liveStatus($row)));
     }

@@ -35,11 +35,23 @@ if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
 fi
 NODE_BIN="${NODE_BIN:-node}"
 
-SOCKET="/tmp/main_crm_wa_session.sock"
+if [ -f "$DIR/.env" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+            ''|\#*) continue ;;
+            WHATSAPP_SESSION_PORT=*|WHATSAPP_SESSION_SOCKET=*|WHATSAPP_SESSION_SECRET=*|NODE_ENV=*)
+                export "$line"
+                ;;
+        esac
+    done < "$DIR/.env"
+fi
+
+PORT="${WHATSAPP_SESSION_PORT:-3004}"
+SOCKET="${WHATSAPP_SESSION_SOCKET:-/tmp/main_crm_wa_session.sock}"
 HEALTHY=0
 
-# Prefer TCP localhost health (works when Node is listening on 3004)
-if curl -s --max-time 2 http://127.0.0.1:3004/health 2>/dev/null | grep -q '"status":"ok"'; then
+# Prefer TCP localhost health (works when Node is listening on PORT)
+if curl -s --max-time 2 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q '"status":"ok"'; then
     HEALTHY=1
 # Fallback: UNIX socket (common on Hostinger / shared hosts when TCP is flaky)
 elif [ -S "$SOCKET" ] && curl -s --max-time 2 --unix-socket "$SOCKET" http://localhost/health 2>/dev/null | grep -q '"status":"ok"'; then
@@ -49,8 +61,9 @@ fi
 if [ "$HEALTHY" -eq 0 ]; then
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] WhatsApp session server not running. Auto-starting with $NODE_BIN..." >> "$DIR/server.log"
     # Clear stale socket / orphaned process from this bridge only
+    pkill -9 -f "$DIR/server.js" 2>/dev/null || true
     pkill -9 -f "whatsapp-session-server/server.js" 2>/dev/null || true
     sleep 0.5
     rm -f "$SOCKET"
-    nohup "$NODE_BIN" --max-old-space-size=512 server.js >> "$DIR/server.log" 2>&1 &
+    WHATSAPP_SESSION_PORT="$PORT" WHATSAPP_SESSION_SOCKET="$SOCKET" nohup "$NODE_BIN" --max-old-space-size=512 "$DIR/server.js" >> "$DIR/server.log" 2>&1 &
 fi
