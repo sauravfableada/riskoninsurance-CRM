@@ -91,11 +91,11 @@
                         data-bs-target="#bank-signature" type="button" role="tab"><i class="fa-solid fa-building-columns me-1 text-primary"></i> Bank &amp; Signature</button></li>
                 <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
                         data-bs-target="#smtp" type="button" role="tab">Email SMTP</button></li>
-                {{-- WhatsApp configuration is intentionally hidden.
                 <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
                         data-bs-target="#whatsapp-configure" type="button" role="tab">WhatsApp Configure Settings</button>
                 </li>
-                --}}
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
+                        data-bs-target="#personal-whatsapp" type="button" role="tab">Personal WhatsApp</button></li>
                 @unless($isBasicPlan)
                     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab"
                             data-bs-target="#integrations" type="button" role="tab">Integrations</button></li>
@@ -1253,7 +1253,7 @@
                 </form>
             </div>
 
-            @if(false) {{-- WhatsApp configuration is intentionally hidden. --}}
+            @if(true) {{-- WhatsApp configuration is intentionally hidden. --}}
             <div class="tab-pane fade" id="whatsapp-configure" role="tabpanel">
                 <div class="settings-panel">
                     <div class="settings-panel-head d-flex justify-content-between align-items-center gap-3">
@@ -1350,6 +1350,21 @@
                                 <div class="wa-templates-title">WhatsApp Message Templates</div>
                                 <div class="wa-templates-subtitle">View and manage your WhatsApp message templates from
                                     WhatsApp. Stored in database; refresh to sync from API.</div>
+
+                                <details class="card border-0 shadow-sm mb-3" style="background:#f8fbff;border-radius:14px;">
+                                    <summary class="px-3 py-3 fw-semibold" style="cursor:pointer;color:#33496d;">Create a Meta WhatsApp template</summary>
+                                    <div class="card-body pt-0">
+                                        <form id="wa-meta-template-create-form" class="row g-3">
+                                            @csrf
+                                            <div class="col-md-4"><label class="form-label">Template name</label><input id="wa-meta-template-name" class="form-control" name="name" required pattern="[a-z][a-z0-9_]*" maxlength="60" placeholder="policy_created_riskon"><small class="text-muted">Lowercase letters, numbers and underscores.</small></div>
+                                            <div class="col-md-3"><label class="form-label">Language</label><select class="form-select" name="language"><option value="en">English (en)</option><option value="en_US">English US (en_US)</option><option value="hi">Hindi (hi)</option><option value="gu">Gujarati (gu)</option></select></div>
+                                            <div class="col-md-3"><label class="form-label">Category</label><select id="wa-meta-template-category" class="form-select" name="category"><option value="UTILITY">Utility</option><option value="MARKETING">Marketing</option></select></div>
+                                            <div class="col-md-2 d-flex align-items-end"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="document_header" value="1" id="wa-meta-document-header"><label class="form-check-label" for="wa-meta-document-header">PDF header</label></div></div>
+                                            <div class="col-12"><label class="form-label">Message body</label><textarea id="wa-meta-template-body" class="form-control" name="body" rows="4" maxlength="1024" required placeholder="Dear {client_name}, your policy {policy_number} expires on {expiry_date}. - {company_name}"></textarea><small class="text-muted">Use placeholders like {client_name}, {policy_number}, {expiry_date}, {date}, {purpose}, {title}, {location}, {company_name}, {Firm_Name}, {Transaction_Type}, {Invoice_Amount}, {Transaction_Balance}, {Invoice_No}, and {Customer_Name}. Meta reviews new templates before they can send.</small></div>
+                                            <div class="col-12 d-flex align-items-center gap-3"><button class="btn btn-dark-blue" type="submit"><i class="bi bi-cloud-arrow-up me-1"></i> Submit to Meta</button><span id="wa-meta-template-create-message" class="small" role="status"></span></div>
+                                        </form>
+                                    </div>
+                                </details>
 
                                 <div class="wa-templates-toolbar">
                                     <div class="wa-templates-toolbar-left">
@@ -1458,6 +1473,10 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="tab-pane fade" id="personal-whatsapp" role="tabpanel">
+                @include('settings.partials.personal-whatsapp-panel')
             </div>
 
             <!-- PUSH NOTIFICATIONS TAB -->

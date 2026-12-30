@@ -116,6 +116,14 @@ class FollowUpController extends ApiBaseController
         $data['updated_by'] = auth()->id();
 
         $followUp = FollowUp::create($data);
+        try {
+            $followUp->load(['lead', 'customer', 'assignedUser', 'creator', 'owner']);
+            $entity = $followUp->lead ?: $followUp->customer;
+            app(\App\Services\WhatsappEventDispatcher::class)->send('followup_created',
+                $entity?->whatsapp ?: $entity?->phone,
+                ['client_name'=>$entity?->name ?: 'Client', 'date'=>$followUp->follow_up_at?->format('l, d M Y h:i A') ?: 'To be confirmed', 'purpose'=>$followUp->purpose ?: 'General follow-up', 'notes'=>$followUp->comment ?: 'No additional notes', 'priority'=>ucfirst((string)($followUp->priority ?: 'Normal')), 'status'=>ucfirst((string)($followUp->status ?: 'Pending')), 'staff_name'=>$followUp->assignedUser?->name ?: $followUp->owner?->name ?: 'Our team'],
+                $followUp->id, null, [$followUp->assignedUser, $followUp->owner, $followUp->creator]);
+        } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::warning('Follow-up WhatsApp automation failed', ['followup_id'=>$followUp->id,'error'=>$e->getMessage()]); }
         $historyEntry = $this->recordStatusHistory($followUp, $data['status'] ?? null, $data['status_comment'] ?? null);
         app(\App\Services\UserLogService::class)->created($followUp, 'Created a Follow Up ' . ($followUp->purpose ?: ('ID ' . $followUp->id)));
 

@@ -6,6 +6,7 @@ use App\Models\WhatsappConfig;
 use App\Models\WhatsappLog;
 use App\Models\WhatsappMessageTemplate;
 use App\Services\WhatsAppService;
+use App\Services\WhatsAppMetaTemplateCreator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -164,6 +165,20 @@ class WhatsappConfigController extends Controller
             'message' => 'Templates refreshed successfully.',
             'templates' => $templates,
         ]);
+    }
+
+    public function createTemplate(Request $request, WhatsAppMetaTemplateCreator $creator)
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+        $data = $request->validate([
+            'name' => ['required','string','max:60','regex:/^[a-z][a-z0-9_]*$/'],
+            'language' => ['required','string','max:10','regex:/^[a-z]{2}(_[A-Z]{2})?$/'],
+            'category' => 'required|in:UTILITY,MARKETING',
+            'body' => 'required|string|max:1024',
+            'document_header' => 'nullable|boolean',
+        ]);
+        $result = $creator->create($data);
+        return response()->json($result, !empty($result['success']) ? 200 : 422);
     }
 
     /**

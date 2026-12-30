@@ -645,8 +645,12 @@ Route::middleware(['auth.api', 'subscription.not_expired'])->group(function () {
 
     // WhatsApp configuration web routes
     Route::get('/whatsapp-config', [WhatsappConfigController::class, 'show'])->name('whatsapp.config.show');
+    Route::get('/settings/whatsapp-automations', [\App\Http\Controllers\WhatsappAutomationController::class, 'index'])->name('whatsapp.automations.index');
+    Route::post('/settings/whatsapp-automations', [\App\Http\Controllers\WhatsappAutomationController::class, 'save'])->name('whatsapp.automations.save');
+    Route::post('/settings/whatsapp-personal', [\App\Http\Controllers\WhatsappAutomationController::class, 'personal'])->name('whatsapp.automations.personal');
     Route::post('/whatsapp-config', [WhatsappConfigController::class, 'store'])->name('whatsapp.config.store');
     Route::post('/whatsapp-templates/refresh', [WhatsappConfigController::class, 'refreshTemplates'])->name('whatsapp.templates.refresh');
+    Route::post('/whatsapp-templates/create', [WhatsappConfigController::class, 'createTemplate'])->name('whatsapp.templates.create');
     Route::post('/whatsapp-templates/{template}/module', [WhatsappConfigController::class, 'updateTemplateModule'])->name('whatsapp.templates.update_module');
     Route::post('/whatsapp-templates/{template}/status', [WhatsappConfigController::class, 'updateTemplateStatus'])->name('whatsapp.templates.update_status');
     Route::post('/whatsapp-send', [WhatsappConfigController::class, 'send'])->name('whatsapp.send');

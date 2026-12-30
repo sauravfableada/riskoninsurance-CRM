@@ -29,6 +29,13 @@ class SettingController extends Controller
     {
         $settings = Setting::all()->keyBy('key');
         $whatsappTemplates = WhatsappMessageTemplate::visibleForSettings()->orderBy('name')->get();
+        $templates = WhatsappMessageTemplate::query()->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->orderBy('name')->get();
+        $rules = collect(\App\Models\WhatsappEventAutomation::EVENTS)->mapWithKeys(function ($label, $key) {
+            [$personalTemplate] = \App\Models\WhatsappEventAutomation::defaults($key);
+            return [$key => \App\Models\WhatsappEventAutomation::firstOrCreate(['event_key'=>$key], ['personal_template'=>$personalTemplate, 'meta_language'=>'en'])];
+        });
+        $personal = \App\Services\PersonalWhatsAppService::forBranch(1);
+        $status = \App\Services\PersonalWhatsAppService::liveStatus($personal);
         $whatsappModuleOptions = $this->whatsappModuleOptions();
         $currentPlanName = SubscriptionUserPlan::with('plan')
             ->where('user_id', auth()->id())
@@ -253,6 +260,10 @@ class SettingController extends Controller
         return view('settings.index', compact(
             'settings',
             'whatsappTemplates',
+            'templates',
+            'rules',
+            'personal',
+            'status',
             'whatsappModuleOptions',
             'isBasicPlan',
             'tutorialVideos',

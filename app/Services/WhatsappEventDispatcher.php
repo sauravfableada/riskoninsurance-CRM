@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\PersonalWhatsAppSetting;
+use App\Models\Policy;
+use App\Models\Setting;
+use App\Models\User;
+use App\Models\WhatsappLog;
+use App\Models\WhatsappEventAutomation;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+
+class WhatsappEventDispatcher
+{
+    public function send(string $event, ?string $phone, array $values, ?int $recordId = null, ?string $pdfPath = null, array $staff = []): void
+    {
+        $rule = WhatsappEventAutomation::where('event_key', $event)->first();
+        if (!$rule?->is_enabled) return;
+        // A policy-created notification is explicitly a document delivery. Never
+        // downgrade it to a text-only message when the policy PDF is unavailable.
+        if ($event === 'policy_created' && (!$pdfPath || !Storage::disk('public')->exists($pdfPath))) {
+            Log::warning('Policy WhatsApp notification skipped because its PDF is unavailable', [
+                'policy_id' => $recordId,
+                'pdf_path' => $pdfPath,
+            ]);
+            return;
+        }
+        $phone = $this->normalize($phone);
+        $company = Setting::where('key', 'company_name')->value('value') ?: config('app.name');
+        $values['company_name'] = $company;
+        $values['staff_name'] = $values['staff_name'] ?? '';
+        if ($event === 'policy_created') {
+            $values = array_merge($values, [
+                'firm_name'=>$company,
+                'transaction_type'=>'Policy',
+                'invoice_amount'=>(string)($values['premium_amount'] ?? ''),
+                'transaction_balance'=>(string)($values['premium_amount'] ?? ''),
+                'invoice_no'=>(string)($values['policy_number'] ?? ''),
+                'customer_name'=>(string)($values['client_name'] ?? 'Client'),
+            ]);
+        }
+        if ($phone) {
+            if ($rule->meta_enabled && filled($rule->meta_template_name)) {
+                try {
+                    $template = \App\Models\WhatsappMessageTemplate::where('name', $rule->meta_template_name)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
+                    $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', $rule->meta_template_name)->where('status', 'sent')->exists();
+                    if ($template && !$alreadySent) {
+                        $params = $this->metaParameters($event, $values, $template);
+                        if ($event === 'policy_created' && $pdfPath) app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $pdfPath, $event, $recordId);
+                        else app(WhatsAppService::class)->sendTemplate($phone, $template->name, $params, $event, $recordId);
+                    }
+                } catch (\Throwable $e) { Log::warning('WhatsApp event Meta send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
+            }
+            if ($rule->personal_enabled) {
+                $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', 'personal_whatsapp')->where('status', 'sent')->exists();
+                if (!$alreadySent) {
+                    $this->sendPersonal(
+                        $phone,
+                        $this->render($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $values),
+                        $pdfPath,
+                        null,
+                        $event === 'policy_created',
+                        $event === 'policy_created' ? $event : null,
+                        $event === 'policy_created' ? $recordId : null
+                    );
+                }
+            }
+        }
+        foreach (collect($staff)->filter()->unique('id') as $user) {
+            if (!$user instanceof User) continue;
+            $staffValues = array_merge($values, ['staff_name' => $user->name]);
+            $staffPhone = $this->normalize($user->whatsapp ?: $user->phone);
+            if (!$staffPhone) continue;
+            if ($rule->meta_enabled && filled($rule->meta_template_name)) {
+                try {
+                    $template = \App\Models\WhatsappMessageTemplate::where('name', $rule->meta_template_name)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
+                    if ($template) app(WhatsAppService::class)->sendTemplate($staffPhone, $template->name, $this->metaParameters($event, $staffValues, $template), $event, $recordId);
+                } catch (\Throwable $e) { Log::warning('WhatsApp event Meta staff send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
+            }
+            if ($rule->personal_enabled) $this->sendPersonal($staffPhone, $this->render($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $staffValues));
+        }
+    }
+
+    private function sendPersonal(string $phone, string $message, ?string $pdfPath = null, ?array $documentTemplateVars = null, bool $requireDocumentEnabled = false, ?string $logEvent = null, ?int $recordId = null): void
+    {
+        try {
+            $branchId = 1;
+            $row = PersonalWhatsAppService::forBranch($branchId);
+            if (!$row->isPersonalSelected() || ($requireDocumentEnabled && !$row->document_enabled)) return;
+            if ($documentTemplateVars !== null) $message = PersonalWhatsAppService::fillTemplate($row->templateText(), $documentTemplateVars);
+            if (!(PersonalWhatsAppService::liveStatus($row)['connected'] ?? false)) return;
+            $result = PersonalWhatsAppQuota::send($branchId, function () use ($row, $phone, $message, $pdfPath) {
+                if ($pdfPath && Storage::disk('public')->exists($pdfPath)) {
+                    $bytes = Storage::disk('public')->get($pdfPath);
+                    return app(WhatsappSessionService::class)->sendDocument($row->sessionId(), $phone, 'data:application/pdf;base64,'.base64_encode($bytes), basename($pdfPath), $message, 'application/pdf');
+                }
+                return app(WhatsappSessionService::class)->sendMessage($row->sessionId(), $phone, $message);
+            });
+            if ($logEvent === 'policy_created' && $recordId && !empty($result['success'])) {
+                WhatsappLog::create([
+                    'to_number' => $phone,
+                    'template_name' => 'personal_whatsapp',
+                    'module' => $logEvent,
+                    'module_id' => $recordId,
+                    'variables' => ['document' => $pdfPath],
+                    'status' => 'sent',
+                    'error_message' => null,
+                    'meta_message_id' => $result['message_id'] ?? null,
+                    'sent_by' => auth()->id(),
+                ]);
+            } elseif (empty($result['success'])) {
+                Log::warning('WhatsApp event Personal send failed', [
+                    'event' => $logEvent,
+                    'module_id' => $recordId,
+                    'error' => $result['message'] ?? $result['error'] ?? 'Bridge did not confirm the send.',
+                ]);
+            }
+        } catch (\Throwable $e) { Log::warning('WhatsApp event Personal send failed', ['error'=>$e->getMessage()]); }
+    }
+
+    private function render(string $template, array $values): string
+    {
+        $map = [];
+        foreach ($values as $key => $value) {
+            $key = (string) $key;
+            $value = (string) ($value ?? '');
+            $map['{'.strtolower($key).'}'] = $value;
+            $map['{'.ucwords(str_replace('_', ' ', $key)).'}'] = $value;
+            $map['{'.str_replace(' ', '_', ucwords(str_replace('_', ' ', $key))).'}'] = $value;
+        }
+        return strtr($template, $map);
+    }
+
+    private function metaParameters(string $event, array $values, \App\Models\WhatsappMessageTemplate $template): array
+    {
+        $components = is_array($template->components_json) ? $template->components_json : [];
+        foreach ($components as $component) {
+            if (strtoupper((string)($component['type'] ?? '')) !== 'BODY') continue;
+            $bodyText = (string)($component['text'] ?? '');
+            preg_match_all('/\{\{\s*(\d+)\s*\}\}/', $bodyText, $matches);
+            $placeholderNumbers = array_values(array_unique(array_map('intval', $matches[1] ?? [])));
+            sort($placeholderNumbers, SORT_NUMERIC);
+            $examples = data_get($component, 'example.body_text.0', []);
+            $reverse = array_flip(WhatsAppMetaTemplateCreator::SAMPLES);
+            if ($placeholderNumbers === []) return [];
+            if (is_array($examples) && count($examples) === count($placeholderNumbers) && $examples !== []) {
+                $keys = array_map(fn ($sample) => $reverse[(string)$sample] ?? null, $examples);
+                if (!in_array(null, $keys, true)) {
+                    return array_map(fn ($key) => (string)($values[$key] ?? ''), $keys);
+                }
+            }
+            break;
+        }
+
+        $keys = match ($event) {
+            'policy_created' => ['client_name', 'policy_number', 'premium_amount', 'expiry_date', 'company_name'],
+            'policy_expiring' => ['client_name', 'policy_type', 'policy_number', 'insurance_company', 'days_remaining_text', 'expiry_date', 'premium_amount', 'company_name'],
+            'followup_created' => ['client_name', 'date', 'purpose', 'notes', 'priority', 'status', 'staff_name', 'company_name'],
+            'meeting_created' => ['client_name', 'title', 'date', 'meeting_type', 'location', 'agenda', 'status', 'staff_name', 'company_name'],
+            'birthday', 'anniversary' => ['client_name', 'occasion_date', 'company_name'],
+            default => ['client_name', 'company_name'],
+        };
+        return array_map(fn (string $key) => (string) ($values[$key] ?? ''), $keys);
+    }
+
+    private function normalize(?string $phone): ?string
+    {
+        if (!$phone) return null;
+        $number = preg_replace('/\D+/', '', $phone);
+        if (strlen($number) === 10) $number = '91'.$number;
+        return preg_match('/^[1-9]\d{7,14}$/', $number) ? $number : null;
+    }
+}

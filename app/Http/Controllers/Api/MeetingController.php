@@ -180,6 +180,14 @@ class MeetingController extends ApiBaseController
         $data['updated_by'] = $user->id;
 
         $meeting = Meeting::create($data);
+        try {
+            $meeting->load(['lead', 'customer', 'assignedUser', 'createdBy', 'owner']);
+            $entity = $meeting->customer ?: $meeting->lead;
+            app(\App\Services\WhatsappEventDispatcher::class)->send('meeting_created',
+                $entity?->whatsapp ?: $entity?->phone,
+                ['client_name'=>$entity?->name ?: 'Client', 'title'=>$meeting->title ?: 'Meeting', 'date'=>$meeting->scheduled_at?->format('l, d M Y h:i A') ?: 'To be confirmed', 'meeting_type'=>ucfirst((string)($meeting->meeting_type ?: 'To be confirmed')), 'location'=>$meeting->address ?: ($meeting->meeting_type === 'online' ? 'Online meeting link to be shared' : 'To be confirmed'), 'agenda'=>$meeting->agenda ?: 'As discussed', 'status'=>ucfirst((string)($meeting->status ?: 'Scheduled')), 'staff_name'=>$meeting->assignedUser?->name ?: $meeting->owner?->name ?: 'Our team'],
+                $meeting->id, null, [$meeting->assignedUser, $meeting->owner, $meeting->createdBy]);
+        } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::warning('Meeting WhatsApp automation failed', ['meeting_id'=>$meeting->id,'error'=>$e->getMessage()]); }
         $historyEntry = $this->recordStatusHistory($meeting, $data['status'] ?? null, $data['status_comment'] ?? null);
         app(\App\Services\UserLogService::class)->created($meeting, 'Scheduled a Meeting ' . ($meeting->title ?: ('ID ' . $meeting->id)));
 

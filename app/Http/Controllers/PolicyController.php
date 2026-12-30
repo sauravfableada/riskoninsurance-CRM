@@ -566,6 +566,8 @@ class PolicyController extends Controller
 
             DB::commit();
 
+            $this->dispatchPolicyCreatedWhatsApp($policy);
+
             app(\App\Services\FcmNotificationService::class)->sendModuleNotification(
                 'policy_push_notification_enabled',
                 !empty($policy->agent_id) ? (int) $policy->agent_id : (!empty($policy->user_id) ? (int) $policy->user_id : null),
@@ -717,7 +719,8 @@ class PolicyController extends Controller
         if ($policy->update($updateData)) {
             $this->syncVehicleDetails($policy, $request);
             if ($request->hasFile('policy_pdf') && $request->file('policy_pdf')->isValid()) {
-                $this->storePolicyPdf($policy, $request->file('policy_pdf'), 'policy', 'Updated Policy PDF');
+                $history = $this->storePolicyPdf($policy, $request->file('policy_pdf'), 'policy', 'Updated Policy PDF');
+                $this->dispatchPolicyCreatedWhatsApp($policy, $history->file_name);
             }
 
             // Sync or update commission entry if policy has an agent assigned or was created by agent
@@ -1023,6 +1026,7 @@ class PolicyController extends Controller
         }
 
         if ($newPolicy) {
+            $this->dispatchPolicyCreatedWhatsApp($newPolicy);
             return response()->json([
                 'status'        => true,
                 'message'       => 'Policy renewed successfully.',
@@ -1094,6 +1098,7 @@ class PolicyController extends Controller
                 trim((string) $request->input('comment', '')) ?: null,
                 $request->input('document_date') ?: now()->toDateString()
             );
+            $this->dispatchPolicyCreatedWhatsApp($policy, $history->file_name);
 
             return response()->json([
                 'status' => true,
@@ -1206,6 +1211,36 @@ class PolicyController extends Controller
         }
 
         return $history;
+    }
+
+    private function dispatchPolicyCreatedWhatsApp(Policy $policy, ?string $fileName = null): void
+    {
+        try {
+            $policy->loadMissing(['holder', 'company', 'policyType']);
+            $fileName = $fileName ?: $policy->policy_pdf ?: $policy->pdfHistories()->latest('id')->value('file_name');
+            $pdfPath = $fileName ? 'policies/' . basename($fileName) : null;
+
+            app(\App\Services\WhatsappEventDispatcher::class)->send(
+                'policy_created',
+                $policy->holder?->whatsapp ?: $policy->holder?->phone,
+                [
+                    'client_name' => $policy->holder?->name ?: 'Client',
+                    'policy_number' => $policy->policy_number_no ?: $policy->policy_number ?: $policy->id,
+                    'policy_type' => $policy->policyType?->name ?: 'Insurance',
+                    'insurance_company' => $policy->company?->name ?: 'your insurer',
+                    'premium_amount' => number_format((float) ($policy->premium_amount ?? 0), 2),
+                    'start_date' => $policy->start_date ? \Carbon\Carbon::parse($policy->start_date)->format('d M Y') : 'As per attached policy',
+                    'expiry_date' => $policy->end_date ? \Carbon\Carbon::parse($policy->end_date)->format('d M Y') : 'As per attached policy',
+                ],
+                $policy->id,
+                $pdfPath
+            );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Policy WhatsApp automation failed', [
+                'policy_id' => $policy->id ?? null,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
