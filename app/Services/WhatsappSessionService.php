@@ -16,8 +16,8 @@ class WhatsappSessionService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim(config('services.whatsapp_session.url', env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004')), '/');
-        $this->secretKey = config('services.whatsapp_session.secret', env('WHATSAPP_SESSION_SECRET', 'main_crm_wa_session_secret_2026'));
+        $this->baseUrl = rtrim((string) (config('services.whatsapp_session.url') ?: env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004')), '/');
+        $this->secretKey = trim((string) (config('services.whatsapp_session.secret') ?: env('WHATSAPP_SESSION_SECRET', '')));
         $this->timeout = (int) config('services.whatsapp_session.timeout', env('WHATSAPP_SESSION_TIMEOUT', 15));
         $this->socketPath = config('services.whatsapp_session.socket', env('WHATSAPP_SESSION_SOCKET', base_path('whatsapp-session-server/whatsapp.sock')));
     }
@@ -46,6 +46,9 @@ class WhatsappSessionService
 
     protected function request(string $method, string $endpoint, array $data = [], ?int $timeout = null)
     {
+        if ($this->secretKey === '') {
+            throw new Exception('WHATSAPP_SESSION_SECRET is missing. Set the same secret in Laravel and the Node bridge, then rebuild Laravel config cache.');
+        }
         $timeout = $timeout ?? $this->timeout;
         $socketPath = $this->resolveSocketPath();
 
