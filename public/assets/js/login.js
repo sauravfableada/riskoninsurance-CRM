@@ -44,6 +44,8 @@
                 btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
             }
 
+            const controller = new AbortController();
+            const timeoutId = window.setTimeout(() => controller.abort(), 30000);
             try {
                 const response = await fetch('/api/v1/login', {
                     method: 'POST',
@@ -52,6 +54,7 @@
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
                     },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         email: email,
                         password: password,
@@ -114,7 +117,11 @@
                     btn.textContent = 'Sign In';
                 }
                 alertBox.classList.remove('d-none');
-                alertBox.textContent = 'An error occurred. Please check your connection and try again.';
+                alertBox.textContent = error.name === 'AbortError'
+                    ? 'Login request timed out. Please try again or contact support.'
+                    : 'An error occurred. Please check your connection and try again.';
+            } finally {
+                window.clearTimeout(timeoutId);
             }
         });
     }

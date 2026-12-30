@@ -3,7 +3,7 @@
 @section('page_title', 'User Logs')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/user-logs.css' : '/css/user-logs.css') }}?v={{ filemtime(public_path('css/user-logs.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/user-logs.css' : '/css/user-logs.css') }}?v={{ filemtime(public_path('css/user-logs.css')) }}">
 @endpush
 
 @section('content')
@@ -88,5 +88,5 @@
             destroyAllUrl: @json(route('api.user-logs.destroy_all')),
         };
     </script>
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/user-logs.js' : '/js/user-logs.js') }}?v={{ filemtime(public_path('js/user-logs.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/user-logs.js' : '/js/user-logs.js') }}?v={{ filemtime(public_path('js/user-logs.js')) }}"></script>
 @endpush

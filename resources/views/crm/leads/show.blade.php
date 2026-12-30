@@ -119,7 +119,7 @@
             {{-- KYC Documents Card --}}
             @php
                 $kyc = $lead->kycDocument;
-                $publicPath = env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '';
+                $publicPath = config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '';
                 $kycBaseUrl = asset($publicPath . 'uploads/kyc') . '/';
 
                 $parseKycFiles = function($val) use ($kycBaseUrl) {
@@ -469,7 +469,7 @@
 </div>
 @push('styles')
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
 @endpush
 
 @endsection

@@ -3,7 +3,7 @@
 @section('page_title', 'Create SMS Template')
 
 @push('styles')
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/sms_marketing.css' : '/css/sms_marketing.css') }}?v={{ filemtime(public_path('css/sms_marketing.css')) }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/sms_marketing.css' : '/css/sms_marketing.css') }}?v={{ filemtime(public_path('css/sms_marketing.css')) }}">
 @endpush
 
 @section('content')
@@ -66,5 +66,5 @@ window.SmsMarketingConfig = {
     submitLoadingText: 'Saving...'
 };
 </script>
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/sms_marketing.js' : '/js/sms_marketing.js') }}?v={{ filemtime(public_path('js/sms_marketing.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/sms_marketing.js' : '/js/sms_marketing.js') }}?v={{ filemtime(public_path('js/sms_marketing.js')) }}"></script>
 @endpush

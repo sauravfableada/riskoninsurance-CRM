@@ -3,8 +3,8 @@
 @section('page_title', 'Email Templates')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/email_marketing.css' : '/css/email_marketing.css') }}?v={{ filemtime(public_path('css/email_marketing.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/users.css' : '/css/users.css') }}?v={{ filemtime(public_path('css/users.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/email_marketing.css' : '/css/email_marketing.css') }}?v={{ filemtime(public_path('css/email_marketing.css')) }}">
 @endpush
 
 @section('content')
@@ -66,5 +66,5 @@
             templatesBaseUrl: @json(url('marketing/templates'))
         };
     </script>
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/email_marketing.js' : '/js/email_marketing.js') }}?v={{ filemtime(public_path('js/email_marketing.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/email_marketing.js' : '/js/email_marketing.js') }}?v={{ filemtime(public_path('js/email_marketing.js')) }}"></script>
 @endpush

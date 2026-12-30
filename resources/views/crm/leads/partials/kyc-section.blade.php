@@ -37,7 +37,7 @@
         </ul>
 
         @php
-            $publicPath = env('PUBLIC_PATH') ? rtrim(env('PUBLIC_PATH'), '/') . '/' : '';
+            $publicPath = config('app.public_path') ? rtrim(config('app.public_path'), '/') . '/' : '';
             $kycBaseUrl = asset($publicPath . 'uploads/kyc') . '/';
 
             $getFilesArray = function($val) use ($kycBaseUrl) {

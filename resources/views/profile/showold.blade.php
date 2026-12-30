@@ -3,7 +3,7 @@
 @section('page_title', 'Profile')
 
 @push('styles')
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/profile.css' : '/css/profile.css') }}?v={{ filemtime(public_path('css/profile.css')) }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/profile.css' : '/css/profile.css') }}?v={{ filemtime(public_path('css/profile.css')) }}">
 @endpush
 
 @section('content')
@@ -15,7 +15,7 @@
             : (auth()->user()->job_title ?: 'Staff'));
 
     $defaultAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random&color=fff';
-    $defaultLogo = (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png');
+    $defaultLogo = (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/images/template/crmfavicon.png' : '/images/template/crmfavicon.png');
     
     $avatarUrl = !empty($user->avatar_path)
         ? route('users.image', $user) . '?v=' . optional($user->updated_at)->timestamp
@@ -201,5 +201,5 @@ window.profilePageConfig = {
     openPasswordModal: @json($errors->has('current_password') || $errors->has('password')),
 };
 </script>
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/profile.js' : '/js/profile.js') }}?v={{ filemtime(public_path('js/profile.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/profile.js' : '/js/profile.js') }}?v={{ filemtime(public_path('js/profile.js')) }}"></script>
 @endpush

@@ -49,7 +49,7 @@
 
 @push('styles')
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/policy-master.css' : '/css/policy-master.css') }}?v={{ filemtime(public_path('css/policy-master.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/policy-master.css' : '/css/policy-master.css') }}?v={{ filemtime(public_path('css/policy-master.css')) }}">
     <style>
         .master-header-btn,
         #companyMasterActions .btn {
@@ -61,5 +61,5 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/company_master.js' : '/assets/js/company_master.js') }}?v={{ filemtime(public_path('assets/js/company_master.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/company_master.js' : '/assets/js/company_master.js') }}?v={{ filemtime(public_path('assets/js/company_master.js')) }}"></script>
 @endpush

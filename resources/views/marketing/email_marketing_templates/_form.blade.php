@@ -125,5 +125,5 @@
 </div>
 
 @push('scripts')
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/email-marketing-templates.js' : '/assets/js/email-marketing-templates.js') }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/email-marketing-templates.js' : '/assets/js/email-marketing-templates.js') }}"></script>
 @endpush

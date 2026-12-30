@@ -233,7 +233,7 @@
     @push('scripts')
         <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-        <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/followup.js' : '/js/followup.js') }}"></script>
+        <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/followup.js' : '/js/followup.js') }}"></script>
         <script>
             $(document).ready(function () {
 

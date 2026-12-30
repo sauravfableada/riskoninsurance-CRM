@@ -57,6 +57,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Browser-visible URL prefix for public assets, not Laravel's public directory.
+    // Leave empty when the web server document root is Laravel's /public folder.
+    'public_path' => trim((string) env('PUBLIC_PATH', ''), '/'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

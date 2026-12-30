@@ -3,7 +3,7 @@
 @section('page_title', 'View Client Document')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/users-show.css' : '/css/users-show.css') }}?v={{ filemtime(public_path('css/users-show.css')) }}">
+    <link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/users-show.css' : '/css/users-show.css') }}?v={{ filemtime(public_path('css/users-show.css')) }}">
     <style>
         .file-thumb { height: 140px; width: 100%; object-fit: cover; border-radius: 8px; }
         .file-card  { transition: box-shadow .2s; }

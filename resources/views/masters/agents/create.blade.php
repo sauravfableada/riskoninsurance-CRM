@@ -63,7 +63,7 @@
     </div>
 </div>
 @push('scripts')
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/agent.js' : '/assets/js/agent.js') }}?v={{ filemtime(public_path('assets/js/agent.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/agent.js' : '/assets/js/agent.js') }}?v={{ filemtime(public_path('assets/js/agent.js')) }}"></script>
 @endpush
 @endsection
 

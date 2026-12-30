@@ -14,7 +14,7 @@
     @php
         $faviconPath = public_path('images/template/crmfavicon.png');
         $faviconVersion = file_exists($faviconPath) ? filemtime($faviconPath) : '1';
-        $publicPath = env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') : '';
+        $publicPath = config('app.public_path') ? '/' . trim(config('app.public_path'), '/') : '';
         $faviconToUse = ($publicPath ?: '') . '/images/template/crmfavicon.png?v=' . $faviconVersion;
         $icon192 = ($publicPath ?: '') . '/images/template/crmfavicon-192.png';
         $icon512 = ($publicPath ?: '') . '/images/template/crmfavicon-512.png';
@@ -52,9 +52,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/crm-layout.css' : '/css/crm-layout.css') }}?v={{ filemtime(public_path('css/crm-layout.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/crm-layout.css' : '/css/crm-layout.css') }}?v={{ filemtime(public_path('css/crm-layout.css')) }}">
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/buttons.css' : '/css/buttons.css') }}?v={{ filemtime(public_path('css/buttons.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/buttons.css' : '/css/buttons.css') }}?v={{ filemtime(public_path('css/buttons.css')) }}">
     @stack('styles')
     <style>
         .crm-nav-disabled {
@@ -364,11 +364,11 @@
                         <img src="{{ ($publicPath ?: '') . '/logo/riskon_logo.png' }}"
                             class="sidebar-company-logo"
                             alt="{{ $companyName ? $companyName . ' logo' : 'Riskon Insurance logo' }}"
-                            onerror="this.src='{{ asset('logo/riskon_logo.png') }}';">
+                            onerror="this.onerror=null; this.style.display='none';">
                         <img src="{{ ($publicPath ?: '') . '/logo/riskon_icon.png' }}"
                             class="sidebar-compact-logo"
                             alt="{{ $companyName ?: 'Riskon Insurance' }}"
-                            onerror="this.src='{{ asset('logo/riskon_icon.png') }}';">
+                            onerror="this.onerror=null; this.style.display='none';">
                     </a>
                 </div>
 
@@ -1636,15 +1636,15 @@
     <script src="{{ ($publicPath ?: '') . '/js/contact-copy.js' }}?v={{ filemtime(public_path('js/contact-copy.js')) }}"></script>
     @stack('scripts')
     <script
-        src="{{ ($publicPath ?: '') . '/js/crm-layout.js' }}?v={{ filemtime(PUBLIC_PATH('js/crm-layout.js')) }}"></script>
+        src="{{ ($publicPath ?: '') . '/js/crm-layout.js' }}?v={{ filemtime(public_path('js/crm-layout.js')) }}"></script>
     <script
-        src="{{ ($publicPath ?: '') . '/js/status-comment-box.js' }}?v={{ filemtime(PUBLIC_PATH('js/status-comment-box.js')) }}"></script>
+        src="{{ ($publicPath ?: '') . '/js/status-comment-box.js' }}?v={{ filemtime(public_path('js/status-comment-box.js')) }}"></script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     @if(auth()->check() && !auth('customer')->check())
     <script
-        src="{{ ($publicPath ?: '') . '/js/chatbot.js' }}?v={{ filemtime(PUBLIC_PATH('js/chatbot.js')) }}"></script>
+        src="{{ ($publicPath ?: '') . '/js/chatbot.js' }}?v={{ filemtime(public_path('js/chatbot.js')) }}"></script>
     @endif
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -1753,7 +1753,7 @@
     </script>
 
     <!-- Dashboard API Client - Available on all authenticated pages -->
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/dashboard-api.js' : '/js/dashboard-api.js') }}?v={{ filemtime(public_path('js/dashboard-api.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/dashboard-api.js' : '/js/dashboard-api.js') }}?v={{ filemtime(public_path('js/dashboard-api.js')) }}"></script>
     <script>
         (function () {
             window.alert = function (message) {

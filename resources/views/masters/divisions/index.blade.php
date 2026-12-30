@@ -56,7 +56,7 @@
 
 @push('styles')
     <link rel="stylesheet"
-        href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/policy-master.css' : '/css/policy-master.css') }}?v={{ filemtime(public_path('css/policy-master.css')) }}">
+        href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/policy-master.css' : '/css/policy-master.css') }}?v={{ filemtime(public_path('css/policy-master.css')) }}">
     <style>
         .division-status {
             width: 2.5rem;
@@ -101,5 +101,5 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/divisions.js' : '/assets/js/divisions.js') }}?v={{ filemtime(public_path('assets/js/divisions.js')) }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/divisions.js' : '/assets/js/divisions.js') }}?v={{ filemtime(public_path('assets/js/divisions.js')) }}"></script>
 @endpush

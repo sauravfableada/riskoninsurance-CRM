@@ -1968,9 +1968,9 @@ window.aiRenewalConfig = {
     companyName: @json($renewalPolicy->company?->name), typeName: @json($renewalPolicy->policyType?->name)
 };
 </script>
-<script src="{{ (env('PUBLIC_PATH') ? '/'.trim(env('PUBLIC_PATH'), '/') : '').'/js/ai-policy-renewal.js' }}?v={{ filemtime(public_path('js/ai-policy-renewal.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/'.trim(config('app.public_path'), '/') : '').'/js/ai-policy-renewal.js' }}?v={{ filemtime(public_path('js/ai-policy-renewal.js')) }}"></script>
 @endif
-<script src="{{ (env('PUBLIC_PATH') ? '/'.trim(env('PUBLIC_PATH'), '/') : '').'/js/ai-policy-quick-add.js' }}?v={{ filemtime(public_path('js/ai-policy-quick-add.js')) }}"></script>
-<script src="{{ (env('PUBLIC_PATH') ? '/'.trim(env('PUBLIC_PATH'), '/') : '').'/js/ai-policy-suggestions.js' }}?v={{ filemtime(public_path('js/ai-policy-suggestions.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/'.trim(config('app.public_path'), '/') : '').'/js/ai-policy-quick-add.js' }}?v={{ filemtime(public_path('js/ai-policy-quick-add.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/'.trim(config('app.public_path'), '/') : '').'/js/ai-policy-suggestions.js' }}?v={{ filemtime(public_path('js/ai-policy-suggestions.js')) }}"></script>
 @endpush
 {{-- ===== FABLEAD AI POLICY UPLOAD: END ===== --}}

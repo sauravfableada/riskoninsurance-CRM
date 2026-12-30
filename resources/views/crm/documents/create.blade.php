@@ -57,5 +57,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/documents.js' : '/js/documents.js') }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/documents.js' : '/js/documents.js') }}"></script>
 @endpush

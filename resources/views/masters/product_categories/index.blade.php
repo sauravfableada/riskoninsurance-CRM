@@ -3,9 +3,9 @@
 @section('page_title', 'Products - Categories')
 
 @push('styles')
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/stages.css' : '/css/stages.css') }}">
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/product-categories.css' : '/css/product-categories.css') }}?v={{ filemtime(public_path('css/product-categories.css')) }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/stages.css' : '/css/stages.css') }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/product-categories.css' : '/css/product-categories.css') }}?v={{ filemtime(public_path('css/product-categories.css')) }}">
 @endpush
 
 @section('content')
@@ -95,5 +95,5 @@
         toggleUrlTemplate: @json(url('/api/products/categories/__ID__/toggle-status'))
     };
 </script>
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/product-categories.js' : '/js/product-categories.js') }}?v={{ filemtime(public_path('js/product-categories.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/product-categories.js' : '/js/product-categories.js') }}?v={{ filemtime(public_path('js/product-categories.js')) }}"></script>
 @endpush

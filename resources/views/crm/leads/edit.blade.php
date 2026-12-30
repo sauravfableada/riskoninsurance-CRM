@@ -229,7 +229,7 @@
 
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
-    <script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/js/leads.js' : '/js/leads.js') }}"></script>
+    <script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/js/leads.js' : '/js/leads.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const revertBtn = document.querySelector('.js-revert-from-edit');

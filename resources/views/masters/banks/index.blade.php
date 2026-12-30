@@ -3,7 +3,7 @@
 @section('page_title', 'Bank Master')
 
 @push('styles')
-<link rel="stylesheet" href="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+<link rel="stylesheet" href="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/css/main.css' : '/css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
 <style>
     .crm-search-icon {
         background: #f8fafc;
@@ -291,5 +291,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ (env('PUBLIC_PATH') ? '/' . trim(env('PUBLIC_PATH'), '/') . '/assets/js/banks.js' : '/assets/js/banks.js') }}?v={{ filemtime(public_path('assets/js/banks.js')) }}"></script>
+<script src="{{ (config('app.public_path') ? '/' . trim(config('app.public_path'), '/') . '/assets/js/banks.js' : '/assets/js/banks.js') }}?v={{ filemtime(public_path('assets/js/banks.js')) }}"></script>
 @endpush
