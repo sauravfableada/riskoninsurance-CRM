@@ -38,17 +38,27 @@ class WhatsappEventDispatcher
         $businessApiEnabled = (Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') === '1';
 
         if ($phone) {
-            if ($businessApiEnabled && $rule->meta_enabled && filled($rule->meta_template_name)) {
+            if ($businessApiEnabled && $rule->meta_enabled) {
                 try {
-                    $template = \App\Models\WhatsappMessageTemplate::where('name', $rule->meta_template_name)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
-                    $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', $rule->meta_template_name)->where('status', 'sent')->exists();
-                    if ($template && !$alreadySent) {
-                        $params = $this->metaParameters($event, $values, $template);
-                        if ($event === 'policy_created' && $resolvedPdf && $resolvedPdf['disk'] === 'public') {
-                            app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $resolvedPdf['path'], $event, $recordId);
-                        } else {
-                            app(WhatsAppService::class)->sendTemplate($phone, $template->name, $params, $event, $recordId);
+                    $template = $this->resolveMetaTemplate($event, $rule);
+                    if ($template) {
+                        $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', $template->name)->where('status', 'sent')->exists();
+                        if (!$alreadySent) {
+                            $params = $this->metaParameters($event, $values, $template);
+                            if ($event === 'policy_created' && $resolvedPdf && $this->templateHasDocumentHeader($template)) {
+                                app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $resolvedPdf['path'], $event, $recordId, $resolvedPdf['disk']);
+                            } else {
+                                app(WhatsAppService::class)->sendTemplate($phone, $template->name, $params, $event, $recordId);
+                            }
                         }
+                    } else {
+                        Log::warning('WhatsApp Meta send: no approved template configured for event; attempting direct text fallback', [
+                            'event' => $event,
+                            'record_id' => $recordId,
+                            'to' => $phone,
+                        ]);
+                        $fallbackText = $this->render($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $values);
+                        app(WhatsAppService::class)->sendText($phone, $fallbackText, $event, $recordId);
                     }
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
@@ -91,11 +101,12 @@ class WhatsappEventDispatcher
             ]);
             $staffPhone = $this->normalize($user->whatsapp ?: $user->phone);
             if (!$staffPhone) continue;
-            $metaTemplateName = $teamEvent ? $rule->meta_staff_template_name : $rule->meta_template_name;
-            if ($businessApiEnabled && $rule->meta_enabled && filled($metaTemplateName)) {
+            if ($businessApiEnabled && $rule->meta_enabled) {
                 try {
-                    $template = \App\Models\WhatsappMessageTemplate::where('name', $metaTemplateName)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
-                    if ($template) app(WhatsAppService::class)->sendTemplate($staffPhone, $template->name, $this->metaParameters($event, $staffValues, $template, $teamEvent), $event, $recordId);
+                    $template = $this->resolveMetaTemplate($event, $rule, $teamEvent);
+                    if ($template) {
+                        app(WhatsAppService::class)->sendTemplate($staffPhone, $template->name, $this->metaParameters($event, $staffValues, $template, $teamEvent), $event, $recordId);
+                    }
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta staff send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
             if (!$businessApiEnabled && $rule->personal_enabled) {
@@ -105,6 +116,53 @@ class WhatsappEventDispatcher
                 $this->sendPersonal($staffPhone, $this->render($messageTemplate, $staffValues));
             }
         }
+    }
+
+    private function resolveMetaTemplate(string $event, WhatsappEventAutomation $rule, bool $teamRecipient = false): ?\App\Models\WhatsappMessageTemplate
+    {
+        $configuredName = $teamRecipient ? $rule->meta_staff_template_name : $rule->meta_template_name;
+        if (filled($configuredName)) {
+            $tpl = \App\Models\WhatsappMessageTemplate::where('name', $configuredName)
+                ->where('is_active', true)
+                ->whereRaw('UPPER(status) = ?', ['APPROVED'])
+                ->first();
+            if ($tpl) {
+                return $tpl;
+            }
+        }
+
+        if ($teamRecipient) {
+            return null;
+        }
+
+        $mapped = \App\Models\WhatsappMessageTemplate::query()
+            ->whereRaw('LOWER(TRIM(use_for_module)) = ?', [strtolower($event)])
+            ->where('is_active', true)
+            ->whereRaw('UPPER(TRIM(status)) = ?', ['APPROVED'])
+            ->first();
+        if ($mapped) {
+            return $mapped;
+        }
+
+        return \App\Models\WhatsappMessageTemplate::query()
+            ->where('name', 'like', $event . '%')
+            ->where('is_active', true)
+            ->whereRaw('UPPER(TRIM(status)) = ?', ['APPROVED'])
+            ->orderBy('id')
+            ->first();
+    }
+
+    private function templateHasDocumentHeader(\App\Models\WhatsappMessageTemplate $template): bool
+    {
+        $components = is_array($template->components_json) ? $template->components_json : [];
+        foreach ($components as $component) {
+            if (strtoupper((string) ($component['type'] ?? '')) === 'HEADER'
+                && strtoupper((string) ($component['format'] ?? '')) === 'DOCUMENT') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function resolvePdf(?string $pdfPath): ?array
