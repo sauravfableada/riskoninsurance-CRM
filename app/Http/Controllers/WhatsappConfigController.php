@@ -127,9 +127,10 @@ class WhatsappConfigController extends Controller
         }
 
         if (!$response->successful()) {
+            $apiError = $response->json('error.message') ?: ('HTTP ' . $response->status());
             if (app()->environment(['local', 'development'])) {
                 return response()->json([
-                    'message' => 'WhatsApp API responded with an error in local. Showing cached templates from database.',
+                    'message' => 'WhatsApp API error (' . $apiError . '). Showing cached templates from database.',
                     'warning' => true,
                     'details' => $response->json(),
                     'templates' => WhatsappMessageTemplate::visibleForSettings()->orderBy('name')->get(),
@@ -137,7 +138,7 @@ class WhatsappConfigController extends Controller
             }
 
             return response()->json([
-                'message' => 'WhatsApp API error.',
+                'message' => 'WhatsApp API error: ' . $apiError,
                 'details' => $response->json(),
             ], $response->status());
         }
