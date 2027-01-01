@@ -866,6 +866,22 @@ class SettingController extends Controller
                 $attributes['type'] = $request->hasFile($key) ? 'file' : (is_bool($value) || in_array($key, ['dsc_signature_enabled', 'mail_fallback_enabled', 'commission_allow_manual_override', 'whatsapp_integration_enabled', 'social_integrations_enabled', 'google_connection_enabled']) ? 'boolean' : 'string');
             }
 
+            if ($key === 'whatsapp_integration_enabled' && filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+                $waConfig = \App\Models\WhatsappConfig::first();
+                if (
+                    !$waConfig
+                    || empty($waConfig->app_id)
+                    || empty($waConfig->app_secret)
+                    || empty($waConfig->phone_number_id)
+                    || empty($waConfig->business_account_id)
+                    || empty($waConfig->access_token)
+                ) {
+                    abort(response()->json([
+                        'message' => 'Please configure WhatsApp Business API credentials (App ID, App Secret, Phone Number ID, Business Account ID, and Access Token) before enabling.',
+                    ], 422));
+                }
+            }
+
             Setting::updateOrCreate(['key' => $key], $attributes);
         }
     }

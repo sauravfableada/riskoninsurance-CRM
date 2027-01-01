@@ -121,6 +121,18 @@
             padding-top: 76px !important;
         }
 
+        @keyframes waLimitBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(1.1); }
+        }
+
+        .wa-limit-blink-btn {
+            animation: waLimitBlink 1.1s infinite ease-in-out;
+            color: #dc2626 !important;
+            background: #fef2f2 !important;
+            border: 1px solid #fecaca !important;
+        }
+
         @media (max-width: 991.98px) {
             .crm-topbar {
                 left: 0 !important;
@@ -1203,6 +1215,21 @@
                                 <i class="fas fa-magic text-white"></i>
                                 <span>Upload via AI</span>
                             </a>
+                            @endif
+
+                            @php
+                                $waBranchId = (int) ($authUser?->branch_id ?: ($authUser?->id ?: 0));
+                                $waDailyLimitReached = $waBranchId > 0
+                                    && (\App\Models\Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') !== '1'
+                                    && (\App\Services\PersonalWhatsAppQuota::usage($waBranchId)['limit_reached'] ?? false);
+                            @endphp
+                            @if($waDailyLimitReached)
+                                <a href="{{ route('settings.index') }}#whatsapp-configure"
+                                   class="notification-btn wa-limit-blink-btn text-danger"
+                                   title="Personal WhatsApp daily limit (100/100) reached. Click to enable WhatsApp Business API."
+                                   aria-label="Personal WhatsApp daily limit reached">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
                             @endif
 
                             <div class="dropdown">
