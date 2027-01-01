@@ -94,7 +94,34 @@ class WhatsappConfigController extends Controller
             $config->save();
         }
 
+        try {
+            $sync = $this->whatsappApiRequest($config->business_account_id, $config->access_token);
+            if ($sync->successful()) {
+                $this->upsertMetaTemplates($sync->json('data') ?? []);
+            }
+        } catch (\Throwable $e) {
+            // Keep config save successful even if Meta template sync fails.
+        }
+
         return response()->json(['status' => 'ok']);
+    }
+
+    private function upsertMetaTemplates(array $data): void
+    {
+        foreach ($data as $tpl) {
+            // Only create / update core template fields.
+            // Do NOT touch use_for_module or is_active so manual mappings stay intact.
+            $template = WhatsappMessageTemplate::firstOrNew([
+                'name' => $tpl['name'] ?? '',
+            ]);
+
+            $template->language = $tpl['language'] ?? $template->language;
+            $template->status = $tpl['status'] ?? $template->status;
+            $template->category = $tpl['category'] ?? $template->category;
+            $template->components_json = $tpl['components'] ?? $template->components_json;
+
+            $template->save();
+        }
     }
 
     /**
@@ -143,22 +170,7 @@ class WhatsappConfigController extends Controller
             ], $response->status());
         }
 
-        $data = $response->json('data') ?? [];
-
-        foreach ($data as $tpl) {
-            // Only create / update core template fields.
-            // Do NOT touch use_for_module or is_active so manual mappings stay intact.
-            $template = WhatsappMessageTemplate::firstOrNew([
-                'name' => $tpl['name'] ?? '',
-            ]);
-
-            $template->language = $tpl['language'] ?? $template->language;
-            $template->status = $tpl['status'] ?? $template->status;
-            $template->category = $tpl['category'] ?? $template->category;
-            $template->components_json = $tpl['components'] ?? $template->components_json;
-
-            $template->save();
-        }
+        $this->upsertMetaTemplates($response->json('data') ?? []);
 
         $templates = WhatsappMessageTemplate::visibleForSettings()->orderBy('name')->get();
 

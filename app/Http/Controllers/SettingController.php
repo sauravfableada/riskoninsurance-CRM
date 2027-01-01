@@ -876,9 +876,9 @@ class SettingController extends Controller
                     || empty($waConfig->business_account_id)
                     || empty($waConfig->access_token)
                 ) {
-                    abort(response()->json([
-                        'message' => 'Please configure WhatsApp Business API credentials (App ID, App Secret, Phone Number ID, Business Account ID, and Access Token) before enabling.',
-                    ], 422));
+                    throw ValidationException::withMessages([
+                        'whatsapp_integration_enabled' => ['Please configure WhatsApp Business API credentials (App ID, App Secret, Phone Number ID, Business Account ID, and Access Token) before enabling.'],
+                    ]);
                 }
             }
 
@@ -907,6 +907,12 @@ class SettingController extends Controller
     {
         return [
             'hello_world' => 'Hello World',
+            'policy_created' => 'Policy Created',
+            'policy_expiring' => 'Policy Expiry Reminder',
+            'followup_created' => 'Follow-up Created',
+            'meeting_created' => 'Meeting Created',
+            'birthday' => 'Client Birthday',
+            'anniversary' => 'Client Anniversary',
             'meeting_scheduled_customer' => 'Meeting Scheduled Customer',
             'meeting_scheduled_staff' => 'Meeting Scheduled Staff',
             'meeting_updated' => 'Meeting Updated',

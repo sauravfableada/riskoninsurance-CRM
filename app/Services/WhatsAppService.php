@@ -57,59 +57,48 @@ class WhatsAppService
             && filled($cfg->phone_number_id);
     }
 
-    public function sendTemplate(
+    public function sendText(
+        string $toNumber,
+        string $message,
+        ?string $module = null,
+        ?int $moduleId = null
+    ): bool {
+        if (!$this->isConfigured()) {
+            Log::warning('WhatsApp: not configured, skipping text send.', [
+                'module' => $module,
+                'module_id' => $moduleId,
+            ]);
+
+            return false;
+        }
+
+        $toNumber = $this->normalizePhoneNumber($toNumber);
+        if (empty($toNumber) || trim($message) === '') {
+            return false;
+        }
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'to' => $toNumber,
+            'type' => 'text',
+            'text' => [
+                'preview_url' => false,
+                'body' => $message,
+            ],
+        ];
+
+        return $this->sendMetaPayload($payload, $toNumber, 'text_message', ['body' => $message], $module, $moduleId);
+    }
+
+    private function sendMetaPayload(
+        array $payload,
         string $toNumber,
         string $templateName,
         array $variables = [],
         ?string $module = null,
         ?int $moduleId = null
     ): bool {
-        if (!$this->isConfigured()) {
-            Log::warning('WhatsApp: not configured, skipping send.', [
-                'template' => $templateName,
-                'module' => $module,
-                'module_id' => $moduleId,
-            ]);
-
-            return false;
-        }
-
         $cfg = $this->config();
-        $toNumber = $this->normalizePhoneNumber($toNumber);
-
-        if (empty($toNumber)) {
-            Log::warning('WhatsApp: empty phone number, skipping.', [
-                'template' => $templateName,
-                'module' => $module,
-                'module_id' => $moduleId,
-            ]);
-
-            return false;
-        }
-
-        $components = [];
-        if (!empty($variables)) {
-            $params = array_map(fn($value) => ['type' => 'text', 'text' => (string) $value], $variables);
-            $components[] = ['type' => 'body', 'parameters' => $params];
-        }
-
-        $template = WhatsappMessageTemplate::where('name', $templateName)->first();
-        $language = $template?->language ?: 'en';
-
-        $payload = [
-            'messaging_product' => 'whatsapp',
-            'to' => $toNumber,
-            'type' => 'template',
-            'template' => [
-                'name' => $templateName,
-                'language' => ['code' => $language],
-            ],
-        ];
-
-        if (!empty($components)) {
-            $payload['template']['components'] = $components;
-        }
-
         $log = WhatsappLog::create([
             'to_number' => $toNumber,
             'template_name' => $templateName,
@@ -126,8 +115,6 @@ class WhatsAppService
             'module_id' => $moduleId,
             'to' => $toNumber,
             'variables_count' => count($variables),
-            'variables' => $variables,
-            'language' => $language,
             'log_id' => $log->id,
         ]);
 
@@ -172,9 +159,7 @@ class WhatsAppService
 
             return false;
         } catch (\Throwable $e) {
-            $isSslError = str_contains(strtolower($e->getMessage()), 'ssl certificate');
-
-            if ($isSslError) {
+            if (str_contains(strtolower($e->getMessage()), 'ssl certificate')) {
                 try {
                     $response = $this->httpClient(false)
                         ->withToken($cfg->access_token)
@@ -187,15 +172,6 @@ class WhatsAppService
                             'status' => 'sent',
                             'meta_message_id' => $body['messages'][0]['id'],
                             'error_message' => null,
-                        ]);
-
-                        Log::info('WhatsApp dispatch succeeded after SSL retry', [
-                            'template' => $templateName,
-                            'module' => $module,
-                            'module_id' => $moduleId,
-                            'to' => $toNumber,
-                            'meta_message_id' => $body['messages'][0]['id'],
-                            'log_id' => $log->id,
                         ]);
 
                         return true;
@@ -237,6 +213,61 @@ class WhatsAppService
 
             return false;
         }
+    }
+
+    public function sendTemplate(
+        string $toNumber,
+        string $templateName,
+        array $variables = [],
+        ?string $module = null,
+        ?int $moduleId = null
+    ): bool {
+        if (!$this->isConfigured()) {
+            Log::warning('WhatsApp: not configured, skipping send.', [
+                'template' => $templateName,
+                'module' => $module,
+                'module_id' => $moduleId,
+            ]);
+
+            return false;
+        }
+
+        $toNumber = $this->normalizePhoneNumber($toNumber);
+
+        if (empty($toNumber)) {
+            Log::warning('WhatsApp: empty phone number, skipping.', [
+                'template' => $templateName,
+                'module' => $module,
+                'module_id' => $moduleId,
+            ]);
+
+            return false;
+        }
+
+        $components = [];
+        if (!empty($variables)) {
+            $params = array_map(fn($value) => ['type' => 'text', 'text' => (string) $value], $variables);
+            $components[] = ['type' => 'body', 'parameters' => $params];
+        }
+
+        $template = WhatsappMessageTemplate::where('name', $templateName)->first();
+        $language = $template?->language ?: 'en';
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'to' => $toNumber,
+            'type' => 'template',
+            'template' => [
+                'name' => $templateName,
+                'language' => ['code' => $language],
+            ],
+        ];
+
+        if (!empty($components)) {
+            $payload['template']['components'] = $components;
+        }
+
+        return $this->sendMetaPayload($payload, $toNumber, $templateName, $variables, $module, $moduleId);
     }
 
     public function sendForModule(
@@ -282,18 +313,50 @@ class WhatsAppService
         return $this->sendTemplate($toNumber, $template->name, $variables, $module, $moduleId);
     }
 
-    public function sendDocumentTemplate(string $toNumber, string $templateName, array $variables, string $pdfPath, ?string $module = null, ?int $moduleId = null): bool
+    public function sendDocumentTemplate(string $toNumber, string $templateName, array $variables, string $pdfPath, ?string $module = null, ?int $moduleId = null, string $disk = 'public'): bool
     {
         $cfg = $this->config();
         $template = WhatsappMessageTemplate::where('name', $templateName)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
-        if (!$cfg || !$this->isConfigured() || !$template || !\Illuminate\Support\Facades\Storage::disk('public')->exists($pdfPath)) return false;
+        if (!$cfg || !$this->isConfigured() || !$template) {
+            Log::warning('WhatsApp document template skipped: config/template missing', [
+                'template' => $templateName,
+                'module' => $module,
+                'module_id' => $moduleId,
+            ]);
+            return false;
+        }
+        $resolvedDisk = \Illuminate\Support\Facades\Storage::disk($disk)->exists($pdfPath)
+            ? $disk
+            : (\Illuminate\Support\Facades\Storage::disk('public')->exists($pdfPath) ? 'public' : (\Illuminate\Support\Facades\Storage::disk('local')->exists($pdfPath) ? 'local' : null));
+        if (!$resolvedDisk) {
+            Log::warning('WhatsApp document PDF missing on disk; falling back to text template', [
+                'template' => $templateName,
+                'pdf_path' => $pdfPath,
+                'module_id' => $moduleId,
+            ]);
+            return $this->sendTemplate($toNumber, $templateName, $variables, $module, $moduleId);
+        }
         try {
             $fileName = basename($pdfPath);
             $upload = $this->httpClient()->withToken($cfg->access_token)
-                ->attach('file', \Illuminate\Support\Facades\Storage::disk('public')->get($pdfPath), $fileName)
+                ->attach('file', \Illuminate\Support\Facades\Storage::disk($resolvedDisk)->get($pdfPath), $fileName)
                 ->post("https://graph.facebook.com/v19.0/{$cfg->phone_number_id}/media", ['messaging_product'=>'whatsapp','type'=>'application/pdf']);
             $mediaId = $upload->json('id');
-            if (!$upload->successful() || !$mediaId) return false;
+            if (!$upload->successful() || !$mediaId) {
+                $error = json_encode($upload->json());
+                Log::error('WhatsApp media upload failed', ['template' => $templateName, 'module_id' => $moduleId, 'response' => $upload->json()]);
+                WhatsappLog::create([
+                    'to_number' => $this->normalizePhoneNumber($toNumber),
+                    'template_name' => $templateName,
+                    'module' => $module,
+                    'module_id' => $moduleId,
+                    'variables' => $variables,
+                    'status' => 'failed',
+                    'error_message' => 'Media upload failed: ' . $error,
+                    'sent_by' => auth()->id(),
+                ]);
+                return false;
+            }
             $toNumber = $this->normalizePhoneNumber($toNumber);
             $payload = ['messaging_product'=>'whatsapp','to'=>$toNumber,'type'=>'template','template'=>[
                 'name'=>$templateName,'language'=>['code'=>$template->language ?: 'en'],
@@ -302,11 +365,7 @@ class WhatsAppService
                     $variables ? ['type'=>'body','parameters'=>array_map(fn($v)=>['type'=>'text','text'=>(string)$v], array_values($variables))] : null,
                 ])),
             ]];
-            $response = $this->httpClient()->withToken($cfg->access_token)->post("https://graph.facebook.com/v19.0/{$cfg->phone_number_id}/messages", $payload);
-            $body = $response->json();
-            $ok = $response->successful() && isset($body['messages'][0]['id']);
-            WhatsappLog::create(['to_number'=>$toNumber,'template_name'=>$templateName,'module'=>$module,'module_id'=>$moduleId,'variables'=>$variables,'status'=>$ok?'sent':'failed','meta_message_id'=>$ok?$body['messages'][0]['id']:null,'error_message'=>$ok?null:json_encode($body),'sent_by'=>auth()->id()]);
-            return $ok;
+            return $this->sendMetaPayload($payload, $toNumber, $templateName, $variables, $module, $moduleId);
         } catch (\Throwable $e) {
             Log::error('WhatsApp document template send failed', ['template'=>$templateName,'module'=>$module,'module_id'=>$moduleId,'error'=>$e->getMessage()]);
             return false;
