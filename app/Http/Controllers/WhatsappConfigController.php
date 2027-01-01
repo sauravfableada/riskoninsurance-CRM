@@ -222,6 +222,51 @@ class WhatsappConfigController extends Controller
             'module_id' => 'nullable|integer',
         ]);
 
+        $businessApiEnabled = (\App\Models\Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') === '1';
+
+        if (!$businessApiEnabled) {
+            $branchId = 1;
+            $row = \App\Services\PersonalWhatsAppService::forBranch($branchId);
+            if ($row->isPersonalSelected()) {
+                $live = \App\Services\PersonalWhatsAppService::liveStatus($row);
+                if (!($live['connected'] ?? false)) {
+                    return response()->json(['success' => false, 'message' => $live['message'] ?? 'Personal WhatsApp is not connected.'], 422);
+                }
+
+                $text = implode(' ', array_map('strval', $data['variables'] ?? []));
+                if ($text === '') {
+                    $text = (string) $data['template_name'];
+                }
+
+                $result = \App\Services\PersonalWhatsAppQuota::send($branchId, function () use ($row, $data, $text) {
+                    return app(\App\Services\WhatsappSessionService::class)->sendMessage($row->sessionId(), $data['to_number'], $text);
+                });
+
+                if (!empty($result['limit_reached'])) {
+                    return response()->json(['success' => false, 'limit_reached' => true, 'message' => $result['message'] ?? 'Daily limit reached.'], 429);
+                }
+
+                if (!empty($result['success'])) {
+                    WhatsappLog::create([
+                        'to_number' => $data['to_number'],
+                        'template_name' => 'personal_whatsapp',
+                        'module' => $data['module'] ?? null,
+                        'module_id' => $data['module_id'] ?? null,
+                        'variables' => $data['variables'] ?? [],
+                        'status' => 'sent',
+                        'error_message' => null,
+                        'meta_message_id' => $result['message_id'] ?? null,
+                        'sent_by' => auth()->id(),
+                    ]);
+                }
+
+                return response()->json([
+                    'success' => !empty($result['success']),
+                    'message' => !empty($result['success']) ? 'Message sent successfully.' : ($result['message'] ?? 'Failed to send message.'),
+                ], !empty($result['success']) ? 200 : 500);
+            }
+        }
+
         $service = app(WhatsAppService::class);
 
         if (!$service->isConfigured()) {
