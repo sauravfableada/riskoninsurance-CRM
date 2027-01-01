@@ -19,6 +19,13 @@ $(document).ready(function () {
         var personalTab = document.querySelector('button[data-bs-target="#personal-whatsapp"]');
         if (personalTab && window.bootstrap?.Tab) window.bootstrap.Tab.getOrCreateInstance(personalTab).show();
     }
+    if (window.location.hash === '#whatsapp-configure') {
+        var waTab = document.querySelector('button[data-bs-target="#whatsapp-configure"]');
+        if (waTab && window.bootstrap?.Tab) window.bootstrap.Tab.getOrCreateInstance(waTab).show();
+    }
+    if ($('#wa_app_id').length) {
+        loadWhatsappConfig();
+    }
     // when WhatsApp tab is shown, load existing config
     $('button[data-bs-target="#whatsapp-configure"]').on('shown.bs.tab', function () {
         loadWhatsappConfig();
@@ -148,6 +155,7 @@ function saveWhatsappConfig() {
         },
         success: function () {
             $('#wa_status_msg').text('Saved successfully').addClass('text-success');
+            notifySettings('WhatsApp configuration saved successfully.', 'success');
         },
         error: function (xhr) {
             if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
