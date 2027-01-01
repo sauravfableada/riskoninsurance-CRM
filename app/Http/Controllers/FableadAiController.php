@@ -602,6 +602,28 @@ class FableadAiController extends Controller
 
             DB::commit();
 
+            try {
+                $policy->loadMissing(['holder', 'company', 'policyType']);
+                $waPhone = $policy->holder?->whatsapp ?: $policy->holder?->phone;
+                app(\App\Services\WhatsappEventDispatcher::class)->send(
+                    'policy_created',
+                    $waPhone,
+                    [
+                        'client_name' => $policy->holder?->name ?: 'Client',
+                        'policy_number' => $policy->policy_number_no ?: $policy->policy_number ?: $policy->id,
+                        'policy_type' => $policy->policyType?->name ?: 'Insurance',
+                        'insurance_company' => $policy->company?->name ?: 'your insurer',
+                        'premium_amount' => number_format((float) ($policy->premium_amount ?? 0), 2),
+                        'start_date' => $policy->start_date ? \Carbon\Carbon::parse($policy->start_date)->format('d M Y') : 'As per attached policy',
+                        'expiry_date' => $policy->end_date ? \Carbon\Carbon::parse($policy->end_date)->format('d M Y') : 'As per attached policy',
+                    ],
+                    $policy->id,
+                    $policy->policy_pdf ?: null
+                );
+            } catch (\Throwable $waError) {
+                Log::warning('FableadAI policy WhatsApp dispatch failed', ['policy_id' => $policy->id, 'error' => $waError->getMessage()]);
+            }
+
             $auditPath = "fablead_ai/extractions/{$uploadId}.json";
             if (Storage::disk('local')->exists($auditPath)) {
                 try {

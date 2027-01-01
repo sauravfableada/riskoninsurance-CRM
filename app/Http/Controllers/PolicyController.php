@@ -1218,7 +1218,7 @@ class PolicyController extends Controller
         try {
             $policy->loadMissing(['holder', 'company', 'policyType']);
             $fileName = $fileName ?: $policy->policy_pdf ?: $policy->pdfHistories()->latest('id')->value('file_name');
-            $pdfPath = $fileName ? 'policies/' . basename($fileName) : null;
+            $pdfPath = $fileName ? (str_contains($fileName, '/') ? ltrim($fileName, '/') : 'policies/' . basename($fileName)) : null;
 
             app(\App\Services\WhatsappEventDispatcher::class)->send(
                 'policy_created',

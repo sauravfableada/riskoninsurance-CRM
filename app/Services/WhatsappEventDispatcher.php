@@ -16,16 +16,11 @@ class WhatsappEventDispatcher
     public function send(string $event, ?string $phone, array $values, ?int $recordId = null, ?string $pdfPath = null, array $staff = []): void
     {
         $rule = WhatsappEventAutomation::where('event_key', $event)->first();
-        if (!$rule?->is_enabled) return;
-        // A policy-created notification is explicitly a document delivery. Never
-        // downgrade it to a text-only message when the policy PDF is unavailable.
-        if ($event === 'policy_created' && (!$pdfPath || !Storage::disk('public')->exists($pdfPath))) {
-            Log::warning('Policy WhatsApp notification skipped because its PDF is unavailable', [
-                'policy_id' => $recordId,
-                'pdf_path' => $pdfPath,
-            ]);
+        if (!$rule?->is_enabled) {
+            Log::info('WhatsApp automation skipped because rule is disabled or missing', ['event' => $event, 'record_id' => $recordId]);
             return;
         }
+        $resolvedPdf = $this->resolvePdf($pdfPath);
         $phone = $this->normalize($phone);
         $company = Setting::where('key', 'company_name')->value('value') ?: config('app.name');
         $values['company_name'] = $company;
@@ -40,19 +35,24 @@ class WhatsappEventDispatcher
                 'customer_name'=>(string)($values['client_name'] ?? 'Client'),
             ]);
         }
+        $businessApiEnabled = (Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') === '1';
+
         if ($phone) {
-            if ($rule->meta_enabled && filled($rule->meta_template_name)) {
+            if ($businessApiEnabled && $rule->meta_enabled && filled($rule->meta_template_name)) {
                 try {
                     $template = \App\Models\WhatsappMessageTemplate::where('name', $rule->meta_template_name)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
                     $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', $rule->meta_template_name)->where('status', 'sent')->exists();
                     if ($template && !$alreadySent) {
                         $params = $this->metaParameters($event, $values, $template);
-                        if ($event === 'policy_created' && $pdfPath) app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $pdfPath, $event, $recordId);
-                        else app(WhatsAppService::class)->sendTemplate($phone, $template->name, $params, $event, $recordId);
+                        if ($event === 'policy_created' && $resolvedPdf && $resolvedPdf['disk'] === 'public') {
+                            app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $resolvedPdf['path'], $event, $recordId);
+                        } else {
+                            app(WhatsAppService::class)->sendTemplate($phone, $template->name, $params, $event, $recordId);
+                        }
                     }
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
-            if ($rule->personal_enabled) {
+            if (!$businessApiEnabled && $rule->personal_enabled) {
                 $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', 'personal_whatsapp')->where('status', 'sent')->exists();
                 if (!$alreadySent) {
                     $this->sendPersonal(
@@ -60,12 +60,17 @@ class WhatsappEventDispatcher
                         $this->render($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $values),
                         $pdfPath,
                         null,
-                        $event === 'policy_created',
+                        false,
                         $event === 'policy_created' ? $event : null,
                         $event === 'policy_created' ? $recordId : null
                     );
                 }
             }
+        } else {
+            Log::warning('WhatsApp event skipped because client phone number is missing or invalid', [
+                'event' => $event,
+                'record_id' => $recordId,
+            ]);
         }
         $teamEvent = in_array($event, ['followup_created', 'meeting_created'], true);
         $staffRecipients = collect($staff)->filter();
@@ -87,13 +92,13 @@ class WhatsappEventDispatcher
             $staffPhone = $this->normalize($user->whatsapp ?: $user->phone);
             if (!$staffPhone) continue;
             $metaTemplateName = $teamEvent ? $rule->meta_staff_template_name : $rule->meta_template_name;
-            if ($rule->meta_enabled && filled($metaTemplateName)) {
+            if ($businessApiEnabled && $rule->meta_enabled && filled($metaTemplateName)) {
                 try {
                     $template = \App\Models\WhatsappMessageTemplate::where('name', $metaTemplateName)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
                     if ($template) app(WhatsAppService::class)->sendTemplate($staffPhone, $template->name, $this->metaParameters($event, $staffValues, $template, $teamEvent), $event, $recordId);
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta staff send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
-            if ($rule->personal_enabled) {
+            if (!$businessApiEnabled && $rule->personal_enabled) {
                 $messageTemplate = $teamEvent
                     ? ($rule->staff_template ?: WhatsappEventAutomation::teamDefaults($event)[0])
                     : ($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0]);
@@ -102,18 +107,51 @@ class WhatsappEventDispatcher
         }
     }
 
+    private function resolvePdf(?string $pdfPath): ?array
+    {
+        if (!$pdfPath) {
+            return null;
+        }
+        $candidates = array_values(array_unique([$pdfPath, 'policies/' . basename($pdfPath)]));
+        foreach (['public', 'local'] as $disk) {
+            foreach ($candidates as $candidate) {
+                if (Storage::disk($disk)->exists($candidate)) {
+                    return ['disk' => $disk, 'path' => $candidate];
+                }
+            }
+        }
+        return null;
+    }
+
     private function sendPersonal(string $phone, string $message, ?string $pdfPath = null, ?array $documentTemplateVars = null, bool $requireDocumentEnabled = false, ?string $logEvent = null, ?int $recordId = null): void
     {
         try {
             $branchId = 1;
             $row = PersonalWhatsAppService::forBranch($branchId);
-            if (!$row->isPersonalSelected() || ($requireDocumentEnabled && !$row->document_enabled)) return;
+            if (!$row->isPersonalSelected()) {
+                Log::warning('Personal WhatsApp send skipped: send_method is not personal', ['event' => $logEvent, 'record_id' => $recordId]);
+                return;
+            }
+            if ($requireDocumentEnabled && !$row->document_enabled) {
+                Log::warning('Personal WhatsApp send skipped: document_enabled is disabled', ['event' => $logEvent, 'record_id' => $recordId]);
+                return;
+            }
             if ($documentTemplateVars !== null) $message = PersonalWhatsAppService::fillTemplate($row->templateText(), $documentTemplateVars);
-            if (!(PersonalWhatsAppService::liveStatus($row)['connected'] ?? false)) return;
-            $result = PersonalWhatsAppQuota::send($branchId, function () use ($row, $phone, $message, $pdfPath) {
-                if ($pdfPath && Storage::disk('public')->exists($pdfPath)) {
-                    $bytes = Storage::disk('public')->get($pdfPath);
-                    return app(WhatsappSessionService::class)->sendDocument($row->sessionId(), $phone, 'data:application/pdf;base64,'.base64_encode($bytes), basename($pdfPath), $message, 'application/pdf');
+            $live = PersonalWhatsAppService::liveStatus($row);
+            if (!($live['connected'] ?? false)) {
+                Log::warning('Personal WhatsApp send skipped: session not connected', [
+                    'event' => $logEvent,
+                    'record_id' => $recordId,
+                    'state' => $live['state'] ?? null,
+                    'message' => $live['message'] ?? null,
+                ]);
+                return;
+            }
+            $resolvedPdf = $this->resolvePdf($pdfPath);
+            $result = PersonalWhatsAppQuota::send($branchId, function () use ($row, $phone, $message, $resolvedPdf) {
+                if ($resolvedPdf) {
+                    $bytes = Storage::disk($resolvedPdf['disk'])->get($resolvedPdf['path']);
+                    return app(WhatsappSessionService::class)->sendDocument($row->sessionId(), $phone, 'data:application/pdf;base64,'.base64_encode($bytes), basename($resolvedPdf['path']), $message, 'application/pdf');
                 }
                 return app(WhatsappSessionService::class)->sendMessage($row->sessionId(), $phone, $message);
             });

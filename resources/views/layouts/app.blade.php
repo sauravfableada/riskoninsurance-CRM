@@ -1218,10 +1218,9 @@
                             @endif
 
                             @php
-                                $waBranchId = (int) ($authUser?->branch_id ?: ($authUser?->id ?: 0));
-                                $waDailyLimitReached = $waBranchId > 0
+                                $waDailyLimitReached = $authUser
                                     && (\App\Models\Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') !== '1'
-                                    && (\App\Services\PersonalWhatsAppQuota::usage($waBranchId)['limit_reached'] ?? false);
+                                    && (\App\Services\PersonalWhatsAppQuota::usage(1)['limit_reached'] ?? false);
                             @endphp
                             @if($waDailyLimitReached)
                                 <a href="{{ route('settings.index') }}#whatsapp-configure"
