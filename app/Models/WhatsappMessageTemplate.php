@@ -31,6 +31,12 @@ class WhatsappMessageTemplate extends Model
     {
         return [
             'hello_world',
+            'policy_created',
+            'policy_expiring',
+            'followup_created',
+            'meeting_created',
+            'birthday',
+            'anniversary',
             'meeting_scheduled_customer',
             'meeting_scheduled_staff',
             'meeting_updated',

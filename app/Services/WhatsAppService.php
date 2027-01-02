@@ -28,9 +28,44 @@ class WhatsAppService
         return $client;
     }
 
+    private function sanitizeTemplateValue(mixed $value): string
+    {
+        $text = preg_replace('/[\r\n\t]+/', ' ', (string) ($value ?? ''));
+        $text = preg_replace('/ {4,}/', '   ', (string) $text);
+        $text = trim((string) $text);
+
+        return $text !== '' ? $text : '-';
+    }
+
+    private function buildBodyParameters(array $variables): array
+    {
+        if (empty($variables)) {
+            return [];
+        }
+
+        if (array_is_list($variables)) {
+            return array_map(fn($value) => ['type' => 'text', 'text' => $this->sanitizeTemplateValue($value)], $variables);
+        }
+
+        $params = [];
+        foreach ($variables as $name => $value) {
+            $param = ['type' => 'text', 'text' => $this->sanitizeTemplateValue($value)];
+            if (is_string($name) && $name !== '') {
+                $param['parameter_name'] = $name;
+            }
+            $params[] = $param;
+        }
+
+        return $params;
+    }
+
     private function normalizePhoneNumber(string $toNumber): string
     {
         $toNumber = preg_replace('/[^0-9]/', '', $toNumber);
+
+        if (strlen($toNumber) === 11 && str_starts_with($toNumber, '0')) {
+            $toNumber = substr($toNumber, 1);
+        }
 
         if (strlen($toNumber) === 10 && preg_match('/^[6-9]/', $toNumber)) {
             return '91' . $toNumber;
@@ -245,9 +280,9 @@ class WhatsAppService
         }
 
         $components = [];
-        if (!empty($variables)) {
-            $params = array_map(fn($value) => ['type' => 'text', 'text' => (string) $value], $variables);
-            $components[] = ['type' => 'body', 'parameters' => $params];
+        $bodyParams = $this->buildBodyParameters($variables);
+        if (!empty($bodyParams)) {
+            $components[] = ['type' => 'body', 'parameters' => $bodyParams];
         }
 
         $template = WhatsappMessageTemplate::where('name', $templateName)->first();
@@ -339,7 +374,7 @@ class WhatsAppService
         try {
             $fileName = basename($pdfPath);
             $upload = $this->httpClient()->withToken($cfg->access_token)
-                ->attach('file', \Illuminate\Support\Facades\Storage::disk($resolvedDisk)->get($pdfPath), $fileName)
+                ->attach('file', \Illuminate\Support\Facades\Storage::disk($resolvedDisk)->get($pdfPath), $fileName, ['Content-Type' => 'application/pdf'])
                 ->post("https://graph.facebook.com/v19.0/{$cfg->phone_number_id}/media", ['messaging_product'=>'whatsapp','type'=>'application/pdf']);
             $mediaId = $upload->json('id');
             if (!$upload->successful() || !$mediaId) {
@@ -358,11 +393,12 @@ class WhatsAppService
                 return false;
             }
             $toNumber = $this->normalizePhoneNumber($toNumber);
+            $bodyParams = $this->buildBodyParameters($variables);
             $payload = ['messaging_product'=>'whatsapp','to'=>$toNumber,'type'=>'template','template'=>[
                 'name'=>$templateName,'language'=>['code'=>$template->language ?: 'en'],
                 'components'=>array_values(array_filter([
                     ['type'=>'header','parameters'=>[['type'=>'document','document'=>['id'=>$mediaId,'filename'=>$fileName]]]],
-                    $variables ? ['type'=>'body','parameters'=>array_map(fn($v)=>['type'=>'text','text'=>(string)$v], array_values($variables))] : null,
+                    !empty($bodyParams) ? ['type'=>'body','parameters'=>$bodyParams] : null,
                 ])),
             ]];
             return $this->sendMetaPayload($payload, $toNumber, $templateName, $variables, $module, $moduleId);
