@@ -229,7 +229,12 @@ function refreshWhatsappTemplates() {
                     });
                     moduleSelect += '</select>';
 
-                    var statusBadge = '<span class="wa-templates-status-badge">'
+                    var tplStatusUpper = String(tpl.status || '').toUpperCase();
+                    var tplStatusClass = tplStatusUpper === 'PENDING'
+                        ? ' is-pending'
+                        : (['REJECTED', 'DISABLED', 'PAUSED', 'FAILED'].includes(tplStatusUpper) ? ' is-rejected' : '');
+
+                    var statusBadge = '<span class="wa-templates-status-badge' + tplStatusClass + '">'
                         + (tpl.status || '') + '</span>';
 
                     var activeSelect = '<select class="form-select form-select-sm wa-template-status-select" data-template-id="' + tpl.id + '">';
@@ -356,6 +361,7 @@ function updateTemplateModule(templateId, value) {
         },
         success: function () {
             refreshModuleSelectOptions();
+            notifySettings('Template module updated.', 'success');
         },
         error: function () {
             notifySettings('Failed to update module mapping.', 'error');
@@ -364,36 +370,7 @@ function updateTemplateModule(templateId, value) {
 }
 
 function refreshModuleSelectOptions() {
-    const selectedValues = [];
-    const seenTemplateIds = new Set();
-
-    $('.wa-template-module-select').each(function () {
-        const templateId = $(this).data('template-id');
-        const current = $(this).val();
-        if (templateId && seenTemplateIds.has(templateId)) {
-            return;
-        }
-        if (templateId) {
-            seenTemplateIds.add(templateId);
-        }
-        if (current) {
-            selectedValues.push(current);
-        }
-    });
-
-    $('.wa-template-module-select').each(function () {
-        const current = $(this).val();
-        $(this).find('option').each(function () {
-            const v = $(this).val();
-            if (!v) return;
-
-            if (v === current) {
-                $(this).prop('disabled', false);
-            } else {
-                $(this).prop('disabled', selectedValues.includes(v));
-            }
-        });
-    });
+    $('.wa-template-module-select option').prop('disabled', false);
 }
 
 function applyTemplateTableFilters() {

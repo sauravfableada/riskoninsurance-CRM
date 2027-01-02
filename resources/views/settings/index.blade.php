@@ -1396,6 +1396,14 @@
                                         </thead>
                                         <tbody>
                                             @forelse($whatsappTemplates as $template)
+                                                @php
+                                                    $tplStatusUpper = strtoupper((string) ($template->status ?? ''));
+                                                    $tplStatusClass = match (true) {
+                                                        $tplStatusUpper === 'PENDING' => 'is-pending',
+                                                        in_array($tplStatusUpper, ['REJECTED', 'DISABLED', 'PAUSED', 'FAILED'], true) => 'is-rejected',
+                                                        default => '',
+                                                    };
+                                                @endphp
                                                 <tr data-template-row="main" data-template-id="{{ $template->id }}">
                                                     <td class="wa-templates-name">{{ $template->name }}</td>
                                                     <td class="d-none d-md-table-cell">
@@ -1407,7 +1415,7 @@
                                                             @endforeach
                                                         </select>
                                                     </td>
-                                                    <td class="d-none d-md-table-cell"><span class="wa-templates-status-badge">{{ $template->status }}</span>
+                                                    <td class="d-none d-md-table-cell"><span class="wa-templates-status-badge {{ $tplStatusClass }}">{{ $template->status }}</span>
                                                     </td>
                                                     <td class="d-none d-md-table-cell"><select class="form-select form-select-sm wa-template-status-select"
                                                             data-template-id="{{ $template->id }}">
@@ -1442,7 +1450,7 @@
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
                                                                     <div class="expand-label"><i class="fa-solid fa-signal"></i> Status :</div>
-                                                                    <div class="expand-value"><span class="wa-templates-status-badge">{{ $template->status }}</span></div>
+                                                                    <div class="expand-value"><span class="wa-templates-status-badge {{ $tplStatusClass }}">{{ $template->status }}</span></div>
                                                                 </div>
                                                                 <div class="col-12 d-flex justify-content-between align-items-center">
                                                                     <div class="expand-label"><i class="fa-solid fa-toggle-on"></i> Active / Inactive :</div>
