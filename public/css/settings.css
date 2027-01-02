@@ -351,6 +351,16 @@
     color: #fff;
 }
 
+.wa-templates-status-badge.is-pending {
+    background: #f59e0b;
+    color: #fff;
+}
+
+.wa-templates-status-badge.is-rejected {
+    background: #ef4444;
+    color: #fff;
+}
+
 .wa-templates-table-wrap .form-select.form-select-sm {
     min-height: 38px;
     border-radius: 0.6rem;
@@ -890,6 +900,14 @@
 
 [data-theme="dark"] .wa-templates-status-badge {
     background: #059669;
+}
+
+[data-theme="dark"] .wa-templates-status-badge.is-pending {
+    background: #d97706;
+}
+
+[data-theme="dark"] .wa-templates-status-badge.is-rejected {
+    background: #dc2626;
 }
 
 [data-theme="dark"] .integration-body {

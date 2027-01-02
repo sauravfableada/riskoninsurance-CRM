@@ -203,14 +203,7 @@ class WhatsappConfigController extends Controller
             'use_for_module' => 'nullable|string|max:255',
         ]);
 
-        $module = $data['use_for_module'] ?? null;
-        if (filled($module)) {
-            WhatsappMessageTemplate::where('id', '!=', $template->id)
-                ->whereRaw('LOWER(TRIM(use_for_module)) = ?', [strtolower(trim((string) $module))])
-                ->update(['use_for_module' => null]);
-        }
-
-        $template->use_for_module = $module;
+        $template->use_for_module = $data['use_for_module'] ?? null;
         $template->save();
 
         return response()->json(['status' => 'ok']);
