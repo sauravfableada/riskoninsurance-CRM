@@ -139,6 +139,8 @@ class WhatsappEventDispatcher
             ->whereRaw('LOWER(TRIM(use_for_module)) = ?', [strtolower($event)])
             ->where('is_active', true)
             ->whereRaw('UPPER(TRIM(status)) = ?', ['APPROVED'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->first();
     }
 
