@@ -1218,17 +1218,20 @@
                             @endif
 
                             @php
-                                $waDailyLimitReached = $authUser
-                                    && (\App\Models\Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') !== '1'
-                                    && (\App\Services\PersonalWhatsAppQuota::usage(1)['limit_reached'] ?? false);
+                                $waUsage = (!$isCustomerUser && $authUser && (\App\Models\Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') !== '1')
+                                    ? \App\Services\PersonalWhatsAppQuota::usage(1)
+                                    : null;
+                                $waDailyLimitReached = (bool) ($waUsage['limit_reached'] ?? false);
                             @endphp
                             @if($waDailyLimitReached)
-                                <a href="{{ route('settings.index') }}#whatsapp-configure"
+                                <button type="button"
                                    class="notification-btn wa-limit-blink-btn text-danger"
-                                   title="Personal WhatsApp daily limit (100/100) reached. Click to enable WhatsApp Business API."
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#waLimitExceededModal"
+                                   title="Personal WhatsApp daily limit ({{ $waUsage['sent'] ?? 100 }}/{{ $waUsage['limit'] ?? 100 }}) reached. Click for details."
                                    aria-label="Personal WhatsApp daily limit reached">
                                     <i class="fa-brands fa-whatsapp"></i>
-                                </a>
+                                </button>
                             @endif
 
                             <div class="dropdown">
@@ -1545,6 +1548,79 @@
             </div>
         </div>
     </div>
+
+    @if(!empty($waDailyLimitReached))
+    <div class="modal fade" id="waLimitExceededModal" tabindex="-1" aria-labelledby="waLimitExceededModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header border-0 text-white px-4 py-3 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-brands fa-whatsapp fs-4 text-white"></i>
+                        <h5 class="modal-title fw-bold mb-0 text-white" id="waLimitExceededModalLabel" style="font-size: 1.1rem;">Personal WhatsApp Limit Exceeded</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" style="filter: invert(1) grayscale(100%) brightness(200%); opacity: .85;" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body p-4 bg-light">
+                    <div class="p-3 mb-3 rounded-3 d-flex align-items-start gap-2" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.88rem; line-height: 1.45;">
+                        <i class="fa-solid fa-triangle-exclamation fs-5 mt-1 flex-shrink-0" style="color: #dc2626;"></i>
+                        <div>
+                            Your <strong>Personal WhatsApp</strong> daily messaging limit has been exceeded. To continue sending WhatsApp messages without interruption, please enable the <strong>WhatsApp Meta Business API</strong>.
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3 p-3 mb-3 shadow-sm" style="border: 1px solid #e2e8f0; border-left: 5px solid #dc2626 !important;">
+                        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                            <span class="text-secondary fw-medium" style="font-size: 0.9rem;">Daily Usage</span>
+                            <span class="fw-bold text-danger" style="font-size: 0.9rem;">{{ $waUsage['sent'] ?? 100 }} / {{ $waUsage['limit'] ?? 100 }} messages sent</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                            <span class="text-secondary fw-medium" style="font-size: 0.9rem;">Remaining Today</span>
+                            <span class="fw-bold text-dark" style="font-size: 0.9rem;">{{ $waUsage['remaining'] ?? 0 }} messages</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                            <span class="text-secondary fw-medium" style="font-size: 0.9rem;">WhatsApp Meta Business API</span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Disabled</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between pt-2">
+                            <span class="text-secondary fw-medium" style="font-size: 0.9rem;">Personal Quota Resets</span>
+                            <span class="fw-semibold text-dark" style="font-size: 0.85rem;">{{ $waUsage['resets_at'] ?? 'Midnight UTC' }}</span>
+                        </div>
+                    </div>
+
+                    @if($authUser?->isAdmin())
+                        <div class="p-3 rounded-3 d-flex align-items-start gap-2 bg-white border" style="font-size: 0.84rem; color: #475569; line-height: 1.45;">
+                            <i class="fa-solid fa-circle-info mt-1 flex-shrink-0 text-primary"></i>
+                            <div>
+                                Click <strong>Enable WhatsApp Meta Business API</strong> below to open <strong>Settings → WhatsApp Configure Settings</strong>, turn on the toggle, and keep your Meta Business credentials connected.
+                            </div>
+                        </div>
+                    @else
+                        <div class="p-3 rounded-3 d-flex align-items-start gap-2 bg-white border" style="font-size: 0.84rem; color: #475569; line-height: 1.45;">
+                            <i class="fa-solid fa-circle-info mt-1 flex-shrink-0 text-primary"></i>
+                            <div>
+                                Please contact your <strong>Administrator</strong> to enable the <strong>WhatsApp Meta Business API</strong> under <strong>Settings → WhatsApp Configure Settings</strong>.
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="modal-footer border-0 bg-white px-4 py-3 d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
+                    @if($authUser?->isAdmin())
+                        <a href="{{ route('settings.index') }}#whatsapp-configure"
+                           id="waLimitRedirectBtn"
+                           class="btn btn-success btn-sm px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <span>Enable WhatsApp Meta Business API</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
     @endauth
 
     <div class="modal fade status-comment-modal" id="statusCommentModal" tabindex="-1" aria-hidden="true">
@@ -2490,6 +2566,26 @@ document.addEventListener('DOMContentLoaded', function () {
                     width: '100%',
                     minimumResultsForSearch: Infinity
                 });
+            }
+        });
+    }
+    var waRedirectBtn = document.getElementById('waLimitRedirectBtn');
+    if (waRedirectBtn) {
+        waRedirectBtn.addEventListener('click', function (event) {
+            var waTabBtn = document.querySelector('#settingsTabs button[data-bs-target="#whatsapp-configure"]');
+            if (waTabBtn && window.bootstrap) {
+                event.preventDefault();
+                var modalEl = document.getElementById('waLimitExceededModal');
+                if (modalEl) {
+                    var modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+                    if (modalInstance) modalInstance.hide();
+                }
+                window.bootstrap.Tab.getOrCreateInstance(waTabBtn).show();
+                history.replaceState(null, '', '#whatsapp-configure');
+                var waPane = document.getElementById('whatsapp-configure');
+                if (waPane) {
+                    waPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
         });
     }
