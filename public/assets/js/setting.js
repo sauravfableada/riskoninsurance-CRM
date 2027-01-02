@@ -327,7 +327,7 @@ function syncEventMetaTemplateOptions(templates) {
         $select.empty().append('<option value="">Select an approved template</option>');
         approved.forEach(function (tpl) {
             var label = tpl.name + ' · ' + (tpl.language || 'en');
-            $select.append($('<option>', {value: tpl.name, text: label}));
+            $select.append($('<option>', { value: tpl.name, text: label }));
         });
         if (current && approved.some(function (tpl) { return tpl.name === current; })) $select.val(current);
     });
@@ -352,6 +352,14 @@ function bindTemplateExpandButtons() {
 }
 
 function updateTemplateModule(templateId, value) {
+    if (value) {
+        $('.wa-template-module-select').each(function () {
+            if (String($(this).data('template-id')) !== String(templateId) && $(this).val() === value) {
+                $(this).val('');
+            }
+        });
+    }
+
     $.ajax({
         url: '/whatsapp-templates/' + templateId + '/module',
         method: 'POST',
