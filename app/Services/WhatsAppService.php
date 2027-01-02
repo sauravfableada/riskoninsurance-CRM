@@ -348,33 +348,28 @@ class WhatsAppService
         return $this->sendTemplate($toNumber, $template->name, $variables, $module, $moduleId);
     }
 
-    public function sendDocumentTemplate(string $toNumber, string $templateName, array $variables, string $pdfPath, ?string $module = null, ?int $moduleId = null, string $disk = 'public'): bool
-    {
+    public function sendDocumentBytes(
+        string $toNumber,
+        string $templateName,
+        array $variables,
+        string $pdfBytes,
+        string $fileName = 'document.pdf',
+        ?string $module = null,
+        ?int $moduleId = null
+    ): bool {
         $cfg = $this->config();
         $template = WhatsappMessageTemplate::where('name', $templateName)->where('is_active', true)->whereRaw('UPPER(status) = ?', ['APPROVED'])->first();
-        if (!$cfg || !$this->isConfigured() || !$template) {
-            Log::warning('WhatsApp document template skipped: config/template missing', [
+        if (!$cfg || !$this->isConfigured() || !$template || $pdfBytes === '') {
+            Log::warning('WhatsApp document template skipped: config/template/bytes missing', [
                 'template' => $templateName,
                 'module' => $module,
                 'module_id' => $moduleId,
             ]);
             return false;
         }
-        $resolvedDisk = \Illuminate\Support\Facades\Storage::disk($disk)->exists($pdfPath)
-            ? $disk
-            : (\Illuminate\Support\Facades\Storage::disk('public')->exists($pdfPath) ? 'public' : (\Illuminate\Support\Facades\Storage::disk('local')->exists($pdfPath) ? 'local' : null));
-        if (!$resolvedDisk) {
-            Log::warning('WhatsApp document PDF missing on disk; falling back to text template', [
-                'template' => $templateName,
-                'pdf_path' => $pdfPath,
-                'module_id' => $moduleId,
-            ]);
-            return $this->sendTemplate($toNumber, $templateName, $variables, $module, $moduleId);
-        }
         try {
-            $fileName = basename($pdfPath);
             $upload = $this->httpClient()->withToken($cfg->access_token)
-                ->attach('file', \Illuminate\Support\Facades\Storage::disk($resolvedDisk)->get($pdfPath), $fileName, ['Content-Type' => 'application/pdf'])
+                ->attach('file', $pdfBytes, $fileName, ['Content-Type' => 'application/pdf'])
                 ->post("https://graph.facebook.com/v19.0/{$cfg->phone_number_id}/media", ['messaging_product'=>'whatsapp','type'=>'application/pdf']);
             $mediaId = $upload->json('id');
             if (!$upload->successful() || !$mediaId) {
@@ -406,5 +401,24 @@ class WhatsAppService
             Log::error('WhatsApp document template send failed', ['template'=>$templateName,'module'=>$module,'module_id'=>$moduleId,'error'=>$e->getMessage()]);
             return false;
         }
+    }
+
+    public function sendDocumentTemplate(string $toNumber, string $templateName, array $variables, string $pdfPath, ?string $module = null, ?int $moduleId = null, string $disk = 'public'): bool
+    {
+        $resolvedDisk = \Illuminate\Support\Facades\Storage::disk($disk)->exists($pdfPath)
+            ? $disk
+            : (\Illuminate\Support\Facades\Storage::disk('public')->exists($pdfPath) ? 'public' : (\Illuminate\Support\Facades\Storage::disk('local')->exists($pdfPath) ? 'local' : null));
+        if (!$resolvedDisk) {
+            Log::warning('WhatsApp document PDF missing on disk; falling back to text template', [
+                'template' => $templateName,
+                'pdf_path' => $pdfPath,
+                'module_id' => $moduleId,
+            ]);
+            return $this->sendTemplate($toNumber, $templateName, $variables, $module, $moduleId);
+        }
+
+        $bytes = \Illuminate\Support\Facades\Storage::disk($resolvedDisk)->get($pdfPath);
+
+        return $this->sendDocumentBytes($toNumber, $templateName, $variables, $bytes, basename($pdfPath), $module, $moduleId);
     }
 }
