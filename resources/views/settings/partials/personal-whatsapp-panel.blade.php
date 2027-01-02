@@ -512,9 +512,8 @@
         button.addEventListener('click', () => {
             const eventKey = button.dataset.createMetaTemplate;
             const audience = button.dataset.templateAudience || 'client';
-            const body = eventKey === 'policy_created'
-                ? document.getElementById('wa-document-message')?.value
-                : document.getElementById(`wa-${audience}-${eventKey}`)?.value;
+            const body = document.getElementById(`wa-${audience === 'staff' ? 'staff' : 'personal'}-${eventKey}`)?.value
+                || (eventKey === 'policy_created' ? document.getElementById('wa-document-message')?.value : '');
             const mainTab = document.querySelector('button[data-bs-target="#whatsapp-configure"]');
             const templateTab = document.getElementById('wa-templates-tab');
             mainTab?.click();
@@ -526,7 +525,15 @@
                 const bodyField = document.getElementById('wa-meta-template-body');
                 const documentHeader = document.getElementById('wa-meta-document-header');
                 const categoryField = document.getElementById('wa-meta-template-category');
-                if (nameField) nameField.value = `riskon_${eventKey}${audience === 'staff' ? '_team' : ''}`;
+                const baseName = `riskon_${eventKey}${audience === 'staff' ? '_team' : ''}`;
+                const existingNames = Array.from(document.querySelectorAll('.wa-event-meta-template option')).map((o) => o.value);
+                let suggestedName = baseName;
+                if (existingNames.includes(suggestedName)) {
+                    let version = 2;
+                    while (existingNames.includes(`${baseName}_v${version}`)) version += 1;
+                    suggestedName = `${baseName}_v${version}`;
+                }
+                if (nameField) nameField.value = suggestedName;
                 if (bodyField && body) bodyField.value = body;
                 if (documentHeader) documentHeader.checked = eventKey === 'policy_created';
                 if (categoryField) categoryField.value = ['birthday', 'anniversary'].includes(eventKey) ? 'MARKETING' : 'UTILITY';
