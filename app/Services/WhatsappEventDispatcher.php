@@ -15,11 +15,21 @@ class WhatsappEventDispatcher
 {
     public function send(string $event, ?string $phone, array $values, ?int $recordId = null, ?string $pdfPath = null, array $staff = []): void
     {
+        $businessApiEnabled = (Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') === '1';
         $rule = WhatsappEventAutomation::where('event_key', $event)->first();
-        if (!$rule?->is_enabled) {
-            Log::info('WhatsApp automation skipped because rule is disabled or missing', ['event' => $event, 'record_id' => $recordId]);
+        $mappedBusinessTemplate = $businessApiEnabled ? $this->resolveMappedModuleTemplate($event) : null;
+        $allowBusinessSend = $businessApiEnabled && (($rule?->is_enabled && $rule?->meta_enabled) || $mappedBusinessTemplate !== null);
+        $allowPersonalSend = !$businessApiEnabled && (bool) ($rule?->is_enabled && $rule?->personal_enabled);
+
+        if (!$allowBusinessSend && !$allowPersonalSend) {
+            Log::info('WhatsApp automation skipped because rule is disabled or missing', [
+                'event' => $event,
+                'record_id' => $recordId,
+                'business_api_enabled' => $businessApiEnabled,
+            ]);
             return;
         }
+
         $resolvedPdf = $this->resolvePdf($pdfPath);
         $phone = $this->normalize($phone);
         $company = Setting::where('key', 'company_name')->value('value') ?: config('app.name');
@@ -35,12 +45,11 @@ class WhatsappEventDispatcher
                 'customer_name'=>(string)($values['client_name'] ?? 'Client'),
             ]);
         }
-        $businessApiEnabled = (Setting::where('key', 'whatsapp_integration_enabled')->value('value') ?? '0') === '1';
 
         if ($phone) {
-            if ($businessApiEnabled && $rule->meta_enabled) {
+            if ($allowBusinessSend) {
                 try {
-                    $template = $this->resolveMetaTemplate($event, $rule);
+                    $template = $this->resolveMetaTemplate($event, $rule) ?: $mappedBusinessTemplate;
                     if ($template) {
                         $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', $template->name)->where('status', 'sent')->exists();
                         if (!$alreadySent) {
@@ -57,12 +66,12 @@ class WhatsappEventDispatcher
                             'record_id' => $recordId,
                             'to' => $phone,
                         ]);
-                        $fallbackText = $this->render($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $values);
+                        $fallbackText = $this->render($rule?->personal_template ?: WhatsappEventAutomation::defaults($event)[0], $values);
                         app(WhatsAppService::class)->sendText($phone, $fallbackText, $event, $recordId);
                     }
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
-            if (!$businessApiEnabled && $rule->personal_enabled) {
+            if ($allowPersonalSend) {
                 $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', 'personal_whatsapp')->where('status', 'sent')->exists();
                 if (!$alreadySent) {
                     $this->sendPersonal(
@@ -101,7 +110,7 @@ class WhatsappEventDispatcher
             ]);
             $staffPhone = $this->normalize($user->whatsapp ?: $user->phone);
             if (!$staffPhone) continue;
-            if ($businessApiEnabled && $rule->meta_enabled) {
+            if ($allowBusinessSend && $rule?->meta_enabled) {
                 try {
                     $template = $this->resolveMetaTemplate($event, $rule, $teamEvent);
                     if ($template) {
@@ -109,7 +118,7 @@ class WhatsappEventDispatcher
                     }
                 } catch (\Throwable $e) { Log::warning('WhatsApp event Meta staff send failed', ['event'=>$event,'error'=>$e->getMessage()]); }
             }
-            if (!$businessApiEnabled && $rule->personal_enabled) {
+            if ($allowPersonalSend) {
                 $messageTemplate = $teamEvent
                     ? ($rule->staff_template ?: WhatsappEventAutomation::teamDefaults($event)[0])
                     : ($rule->personal_template ?: WhatsappEventAutomation::defaults($event)[0]);
@@ -118,9 +127,18 @@ class WhatsappEventDispatcher
         }
     }
 
-    private function resolveMetaTemplate(string $event, WhatsappEventAutomation $rule, bool $teamRecipient = false): ?\App\Models\WhatsappMessageTemplate
+    private function resolveMappedModuleTemplate(string $event): ?\App\Models\WhatsappMessageTemplate
     {
-        $configuredName = $teamRecipient ? $rule->meta_staff_template_name : $rule->meta_template_name;
+        return \App\Models\WhatsappMessageTemplate::query()
+            ->whereRaw('LOWER(TRIM(use_for_module)) = ?', [strtolower($event)])
+            ->where('is_active', true)
+            ->whereRaw('UPPER(TRIM(status)) = ?', ['APPROVED'])
+            ->first();
+    }
+
+    private function resolveMetaTemplate(string $event, ?WhatsappEventAutomation $rule, bool $teamRecipient = false): ?\App\Models\WhatsappMessageTemplate
+    {
+        $configuredName = $teamRecipient ? $rule?->meta_staff_template_name : $rule?->meta_template_name;
         if (filled($configuredName)) {
             $tpl = \App\Models\WhatsappMessageTemplate::where('name', $configuredName)
                 ->where('is_active', true)
@@ -135,11 +153,7 @@ class WhatsappEventDispatcher
             return null;
         }
 
-        $mapped = \App\Models\WhatsappMessageTemplate::query()
-            ->whereRaw('LOWER(TRIM(use_for_module)) = ?', [strtolower($event)])
-            ->where('is_active', true)
-            ->whereRaw('UPPER(TRIM(status)) = ?', ['APPROVED'])
-            ->first();
+        $mapped = $this->resolveMappedModuleTemplate($event);
         if ($mapped) {
             return $mapped;
         }
@@ -250,44 +264,127 @@ class WhatsappEventDispatcher
 
     private function metaParameters(string $event, array $values, \App\Models\WhatsappMessageTemplate $template, bool $teamRecipient = false): array
     {
-        $components = is_array($template->components_json) ? $template->components_json : [];
-        foreach ($components as $component) {
-            if (strtoupper((string)($component['type'] ?? '')) !== 'BODY') continue;
-            $bodyText = (string)($component['text'] ?? '');
-            preg_match_all('/\{\{\s*(\d+)\s*\}\}/', $bodyText, $matches);
-            $placeholderNumbers = array_values(array_unique(array_map('intval', $matches[1] ?? [])));
-            sort($placeholderNumbers, SORT_NUMERIC);
-            $examples = data_get($component, 'example.body_text.0', []);
-            $reverse = array_flip(WhatsAppMetaTemplateCreator::SAMPLES);
-            if ($placeholderNumbers === []) return [];
-            if (is_array($examples) && count($examples) === count($placeholderNumbers) && $examples !== []) {
-                $keys = array_map(fn ($sample) => $reverse[(string)$sample] ?? null, $examples);
-                if (!in_array(null, $keys, true)) {
-                    return array_map(fn ($key) => (string)($values[$key] ?? ''), $keys);
-                }
-            }
-            break;
-        }
-
-        $keys = $teamRecipient ? match ($event) {
+        $defaultKeys = $teamRecipient ? match ($event) {
             'followup_created' => ['recipient_name', 'recipient_role', 'client_name', 'date', 'purpose', 'notes', 'priority', 'status', 'company_name'],
             'meeting_created' => ['recipient_name', 'recipient_role', 'client_name', 'title', 'date', 'meeting_type', 'location', 'agenda', 'status', 'company_name'],
             default => ['recipient_name', 'recipient_role', 'client_name', 'company_name'],
         } : match ($event) {
-            'policy_created' => ['client_name', 'policy_number', 'premium_amount', 'expiry_date', 'company_name'],
+            'policy_created' => ['client_name', 'policy_number', 'policy_type', 'insurance_company', 'premium_amount', 'start_date', 'expiry_date', 'company_name'],
             'policy_expiring' => ['client_name', 'policy_type', 'policy_number', 'insurance_company', 'days_remaining_text', 'expiry_date', 'premium_amount', 'company_name'],
             'followup_created' => ['client_name', 'date', 'purpose', 'notes', 'priority', 'status', 'staff_name', 'company_name'],
             'meeting_created' => ['client_name', 'title', 'date', 'meeting_type', 'location', 'agenda', 'status', 'staff_name', 'company_name'],
             'birthday', 'anniversary' => ['client_name', 'occasion_date', 'company_name'],
             default => ['client_name', 'company_name'],
         };
-        return array_map(fn (string $key) => (string) ($values[$key] ?? ''), $keys);
+
+        $components = is_array($template->components_json) ? $template->components_json : [];
+        foreach ($components as $component) {
+            if (strtoupper((string) ($component['type'] ?? '')) !== 'BODY') continue;
+            $bodyText = (string) ($component['text'] ?? '');
+
+            // Check positional placeholders {{1}}, {{2}}, ...
+            preg_match_all('/\{\{\s*(\d+)\s*\}\}/', $bodyText, $matches, PREG_OFFSET_CAPTURE);
+            if (!empty($matches[1])) {
+                $placeholderNumbers = array_values(array_unique(array_map(fn ($m) => (int) $m[0], $matches[1])));
+                sort($placeholderNumbers, SORT_NUMERIC);
+                $expectedCount = count($placeholderNumbers);
+
+                $examples = data_get($component, 'example.body_text.0', []);
+                $reverse = array_flip(WhatsAppMetaTemplateCreator::SAMPLES);
+                if (is_array($examples) && count($examples) === $expectedCount && $examples !== []) {
+                    $keys = array_map(fn ($sample) => $reverse[(string) $sample] ?? null, $examples);
+                    if (!in_array(null, $keys, true)) {
+                        return array_map(fn ($key) => (string) ($values[$key] ?? '-'), $keys);
+                    }
+                }
+
+                // Infer each positional variable from preceding text in template body, falling back to unused default keys.
+                $usedKeys = [];
+                $resolved = [];
+                foreach ($placeholderNumbers as $idx => $num) {
+                    $pattern = '/\{\{\s*' . $num . '\s*\}\}/';
+                    $snippet = '';
+                    if (preg_match($pattern, $bodyText, $m, PREG_OFFSET_CAPTURE)) {
+                        $offset = $m[0][1];
+                        $snippet = strtolower(substr($bodyText, max(0, $offset - 60), min(60, $offset)));
+                    }
+                    $key = $this->inferKeyFromSnippet($snippet, $event, $usedKeys);
+                    if ($key === null) {
+                        foreach ($defaultKeys as $candidate) {
+                            if (!in_array($candidate, $usedKeys, true)) {
+                                $key = $candidate;
+                                break;
+                            }
+                        }
+                    }
+                    $usedKeys[] = $key;
+                    $resolved[] = (string) ($key ? ($values[$key] ?? '-') : '-');
+                }
+
+                return $resolved;
+            }
+
+            // Check named placeholders {{client_name}}, {{policy_number}}, ...
+            preg_match_all('/\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/', $bodyText, $namedMatches);
+            $namedParams = array_values(array_unique($namedMatches[1] ?? []));
+            if (!empty($namedParams)) {
+                $namedValues = [];
+                foreach ($namedParams as $paramName) {
+                    $lower = strtolower($paramName);
+                    $namedValues[$paramName] = (string) ($values[$lower] ?? $values[$paramName] ?? '-');
+                }
+                return $namedValues;
+            }
+
+            return [];
+        }
+
+        return array_map(fn (string $key) => (string) ($values[$key] ?? '-'), $defaultKeys);
+    }
+
+    private function inferKeyFromSnippet(string $snippet, string $event, array $usedKeys): ?string
+    {
+        $rules = [
+            'policy_number' => ['policy no', 'policy number', 'policy #'],
+            'policy_type' => ['policy type', 'plan type', 'coverage type', 'insurance type'],
+            'insurance_company' => ['insurance company', 'insurer', 'company name'],
+            'premium_amount' => ['premium', 'amount', '₹', 'rs'],
+            'start_date' => ['start date', 'starts', 'commencement', 'from date'],
+            'expiry_date' => ['expir', 'end date', 'renewal date', 'due date', 'valid till'],
+            'days_remaining_text' => ['remaining', 'days left', 'expires in'],
+            'client_name' => ['dear ', 'hello ', 'hi ', 'customer', 'client', 'proposer', 'holder'],
+            'company_name' => ['regards', 'team ', 'from ', 'contact '],
+            'purpose' => ['purpose'],
+            'notes' => ['note'],
+            'priority' => ['priority'],
+            'status' => ['status'],
+            'staff_name' => ['assigned', 'staff', 'agent'],
+            'title' => ['meeting:', 'title'],
+            'location' => ['location', 'link'],
+            'agenda' => ['agenda'],
+            'occasion_date' => ['occasion'],
+            'date' => ['date'],
+        ];
+
+        foreach ($rules as $key => $needles) {
+            if (in_array($key, $usedKeys, true)) continue;
+            foreach ($needles as $needle) {
+                if (str_contains($snippet, $needle)) {
+                    return $key;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function normalize(?string $phone): ?string
     {
         if (!$phone) return null;
         $number = preg_replace('/\D+/', '', $phone);
+        if (strlen($number) === 11 && str_starts_with($number, '0')) {
+            $number = substr($number, 1);
+        }
         if (strlen($number) === 10) $number = '91'.$number;
         return preg_match('/^[1-9]\d{7,14}$/', $number) ? $number : null;
     }
