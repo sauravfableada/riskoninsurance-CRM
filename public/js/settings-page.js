@@ -171,13 +171,21 @@
             savedTab = "";
         }
 
-        const targetTab = window.location.hash || savedTab;
-        if (targetTab && window.bootstrap) {
-            const trigger = settingsTabs.querySelector('[data-bs-target="' + targetTab + '"]');
-            if (trigger) {
-                window.bootstrap.Tab.getOrCreateInstance(trigger).show();
+        const activateHashTab = function (hash) {
+            if (hash && window.bootstrap) {
+                const trigger = settingsTabs.querySelector('[data-bs-target="' + hash + '"]');
+                if (trigger) {
+                    window.bootstrap.Tab.getOrCreateInstance(trigger).show();
+                }
             }
-        }
+        };
+
+        const targetTab = window.location.hash || savedTab;
+        activateHashTab(targetTab);
+
+        window.addEventListener("hashchange", function () {
+            activateHashTab(window.location.hash);
+        });
 
         settingsTabs.querySelectorAll("[data-bs-target]").forEach(function (button) {
             button.addEventListener("shown.bs.tab", function (event) {
