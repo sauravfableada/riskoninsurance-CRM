@@ -54,8 +54,14 @@ class WhatsappEventDispatcher
                         $alreadySent = $event === 'policy_created' && $recordId && WhatsappLog::where('module', $event)->where('module_id', $recordId)->where('to_number', $phone)->where('template_name', $template->name)->where('status', 'sent')->exists();
                         if (!$alreadySent) {
                             $params = $this->metaParameters($event, $values, $template);
-                            if ($event === 'policy_created' && $resolvedPdf && $this->templateHasDocumentHeader($template)) {
-                                app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $resolvedPdf['path'], $event, $recordId, $resolvedPdf['disk']);
+                            if ($this->templateHasDocumentHeader($template)) {
+                                if ($resolvedPdf) {
+                                    app(WhatsAppService::class)->sendDocumentTemplate($phone, $template->name, $params, $resolvedPdf['path'], $event, $recordId, $resolvedPdf['disk']);
+                                } else {
+                                    $pdfBytes = $this->buildFallbackPolicyPdfBytes($event, $values, $recordId);
+                                    $fileSlug = preg_replace('/[^a-zA-Z0-9_-]+/', '_', (string) ($values['policy_number'] ?? $recordId ?? 'document'));
+                                    app(WhatsAppService::class)->sendDocumentBytes($phone, $template->name, $params, $pdfBytes, "Policy_{$fileSlug}.pdf", $event, $recordId);
+                                }
                             } else {
                                 app(WhatsAppService::class)->sendTemplate($phone, $template->name, $params, $event, $recordId);
                             }
@@ -164,6 +170,43 @@ class WhatsappEventDispatcher
             ->whereRaw('UPPER(TRIM(status)) = ?', ['APPROVED'])
             ->orderBy('id')
             ->first();
+    }
+
+    private function buildFallbackPolicyPdfBytes(string $event, array $values, ?int $recordId = null): string
+    {
+        try {
+            if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+                $company = e((string) ($values['company_name'] ?? 'Riskon Insurance'));
+                $client = e((string) ($values['client_name'] ?? 'Client'));
+                $policyNo = e((string) ($values['policy_number'] ?? $recordId ?? '-'));
+                $policyType = e((string) ($values['policy_type'] ?? 'Insurance'));
+                $insurer = e((string) ($values['insurance_company'] ?? '-'));
+                $premium = e((string) ($values['premium_amount'] ?? '-'));
+                $startDate = e((string) ($values['start_date'] ?? '-'));
+                $expiryDate = e((string) ($values['expiry_date'] ?? '-'));
+
+                $html = "<div style='font-family:DejaVu Sans,sans-serif;padding:24px;'>"
+                    . "<h2 style='margin:0 0 8px;color:#0f172a;'>{$company}</h2>"
+                    . "<p style='margin:0 0 18px;color:#475569;font-size:13px;'>Policy Summary (" . e($event) . ")</p>"
+                    . "<table width='100%' cellpadding='8' cellspacing='0' border='1' style='border-collapse:collapse;border-color:#cbd5e1;font-size:13px;'>"
+                    . "<tr><th align='left' width='38%'>Client Name</th><td>{$client}</td></tr>"
+                    . "<tr><th align='left'>Policy Number</th><td>{$policyNo}</td></tr>"
+                    . "<tr><th align='left'>Policy Type</th><td>{$policyType}</td></tr>"
+                    . "<tr><th align='left'>Insurance Company</th><td>{$insurer}</td></tr>"
+                    . "<tr><th align='left'>Premium Amount</th><td>INR {$premium}</td></tr>"
+                    . "<tr><th align='left'>Start Date</th><td>{$startDate}</td></tr>"
+                    . "<tr><th align='left'>Expiry Date</th><td>{$expiryDate}</td></tr>"
+                    . "</table>"
+                    . "<p style='margin-top:18px;color:#64748b;font-size:11px;'>Generated automatically by {$company} CRM.</p>"
+                    . "</div>";
+
+                return \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->output();
+            }
+        } catch (\Throwable $e) {
+            Log::warning('DomPDF fallback generation failed; using minimal PDF bytes', ['error' => $e->getMessage()]);
+        }
+
+        return "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 200 200]/Parent 2 0 R>>endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000054 00000 n \n0000000103 00000 n \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n169\n%%EOF";
     }
 
     private function templateHasDocumentHeader(\App\Models\WhatsappMessageTemplate $template): bool
